@@ -76,15 +76,22 @@ def main() -> int:
     for name, c_json, p_dir, map_fn, showcase_fn in cases:
         out_case = TMP_OUT / f"out_{name}"
         run_cmd([str(SCRIPTS / "render_course.py"), "--course", str(c_json), "--base-pdf", str(p_dir / "base_clean.pdf"), "--out-dir", str(out_case)])
-        run_cmd([str(SCRIPTS / "export_formats.py"), "--course", str(c_json), "--base-png", str(p_dir / "base_clean.png"), "--features", str(p_dir / "features.json"), "--map-file", map_fn, "--out-dir", str(out_case)])
-        run_cmd([
+        exp_args = [str(SCRIPTS / "export_formats.py"), "--course", str(c_json), "--base-png", str(p_dir / "base_clean.png"), "--features", str(p_dir / "features.json"), "--map-file", map_fn, "--out-dir", str(out_case)]
+        if name == "forest_long":
+            exp_args.extend(["--osim-area", "demo_forest", "--osim-group", "M"])
+        run_cmd(exp_args)
+        val_args = [
             str(SCRIPTS / "validate_course.py"),
             "--course", str(out_case / "course_export.json"),
             "--features", str(p_dir / "features.json"),
             "--ppen", str(out_case / "course.ppen"),
             "--iof3", str(out_case / "course_iof3.xml"),
             "--html", str(out_case / "course_reviewer.html"),
-        ])
+        ]
+        if name == "forest_long":
+            assert (out_case / "course_osim.json").exists(), f"Missing course_osim.json in {out_case}"
+            val_args.extend(["--osim", str(out_case / "course_osim.json")])
+        run_cmd(val_args)
         for req in ["pure_course_map.png", "event_sheet.png", "control_descriptions.pdf", "control_descriptions.png", "verify_contact_sheet.png", "course_export.json", "course.ppen", "course_iof3.xml", "course_reviewer.html"]:
             assert (out_case / req).exists(), f"Missing {req} in {out_case}"
         if showcase_fn:
@@ -93,7 +100,7 @@ def main() -> int:
         print(f"  PASS {name}")
 
     # 4. Negative regression tests (validate_course.py MUST catch and return non-zero)
-    print("[4/5] Running 4 negative redline regression checks...")
+    print("[4/5] Running 7 negative redline regression checks...")
     base_sprint = json.loads((DEMOS / "course_campus_sprint.json").read_text(encoding="utf-8"))
 
     # (a) Control placed deep inside building (70..150, 260..340 -> shifted -10 => 60..140, 250..330)
@@ -129,7 +136,32 @@ def main() -> int:
     p_bad_d = TMP_OUT / "bad_mask.json"
     p_bad_d.write_text(json.dumps(bad_mask), encoding="utf-8")
     run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_d)], expect_fail=True)
-    print("  PASS all 4 negative redline traps")
+
+    # (e) 707 taped start route cutting through a 521 building (340..450, 70..160 -> shifted -10 => 330..440, 60..150)
+    bad_taped = copy.deepcopy(base_sprint)
+    bad_taped["start_taped_route"]["nw"] = [[385.0, 45.0], [385.0, 175.0], [670.0, 135.0]]
+    p_bad_e = TMP_OUT / "bad_taped.json"
+    p_bad_e.write_text(json.dumps(bad_taped), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_e), "--features", str(p_omap / "features.json")], expect_fail=True)
+
+    # (f) Non-adjacent leg piercing another control circle
+    bad_pierce = copy.deepcopy(base_sprint)
+    mx = (bad_pierce["points"][1]["x_m"] + bad_pierce["points"][2]["x_m"]) / 2.0 + 2.0
+    my = (bad_pierce["points"][1]["y_m_from_north"] + bad_pierce["points"][2]["y_m_from_north"]) / 2.0 + 2.0
+    bad_pierce["points"][10]["x_m"] = mx
+    bad_pierce["points"][10]["y_m_from_north"] = my
+    bad_pierce["points"][10]["y_m"] = bad_pierce["map_height_m"] - my
+    p_bad_f = TMP_OUT / "bad_pierce.json"
+    p_bad_f.write_text(json.dumps(bad_pierce), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_f)], expect_fail=True)
+
+    # (g) Unverified placeholder feature description
+    bad_todo = copy.deepcopy(base_sprint)
+    bad_todo["points"][3]["feature_cn"] = "待核对地物"
+    p_bad_g = TMP_OUT / "bad_todo.json"
+    p_bad_g.write_text(json.dumps(bad_todo, ensure_ascii=False), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_g)], expect_fail=True)
+    print("  PASS all 7 negative redline traps")
 
     # 5. Summary
     print("[5/5] ALL EVALS PASSED!")

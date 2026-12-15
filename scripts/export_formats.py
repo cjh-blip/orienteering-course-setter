@@ -4,6 +4,7 @@ Multi-format course exporter:
   2. course.ppen          - Purple Pen XML (with <special-object kind="out-of-bounds">)
   3. course_iof3.xml      - IOF XML 3.0 CourseData
   4. course_reviewer.html - Self-contained offline interactive HTML reviewer
+  5. course_osim.json     - Optional O-SIM native 3D simulator JSON (--osim-area)
 """
 from __future__ import annotations
 
@@ -357,6 +358,80 @@ img.src = "data:image/png;base64,{b64}";
 """
 
 
+def infer_osim_kind(pt: dict[str, Any]) -> str:
+    """Map IOF 2018 CD code / Chinese feature name to O-SIM native kind enum."""
+    if pt.get("osim_kind"):
+        return str(pt["osim_kind"])
+    d_col = str((pt.get("iof_cols") or {}).get("D") or "").strip()
+    text = f"{pt.get('feature_cn', '')} {pt.get('feature_en', '')}".lower()
+
+    d_map = {
+        "1.10": "knoll",
+        "1.13": "smallDepression",
+        "1.14": "pit",
+        "1.6": "earthBank",
+        "2.1": "cliff",
+        "2.4": "boulder",
+        "2.5": "cluster",
+        "4.9": "tree",
+        "4.17": "tree",
+        "5.1": "road",
+        "5.2": "road",
+        "5.11": "building",
+    }
+    for prefix, kind in d_map.items():
+        if d_col == prefix or d_col.startswith(prefix + "."):
+            return kind
+
+    kw_rules = (
+        (("石群", "石堆", "cluster"), "cluster"),
+        (("巨石", "大石", "孤石", "boulder"), "boulder"),
+        (("小洼地", "浅洼", "depression"), "smallDepression"),
+        (("土坑", "深坑", "pit"), "pit"),
+        (("土丘", "山头", "knoll"), "knoll"),
+        (("土坎", "earthbank", "bank"), "earthBank"),
+        (("陡崖", "峭壁", "岩壁", "cliff"), "cliff"),
+        (("树", "tree"), "tree"),
+        (("道路", "小路", "岔口", "road", "path", "track"), "road"),
+        (("水", "池", "溪", "pond", "water"), "water"),
+        (("楼", "亭", "building"), "building"),
+    )
+    for kws, kind in kw_rules:
+        if any(k in text for k in kws):
+            return kind
+    return "field"
+
+
+def build_osim_json(course: dict[str, Any], area: str, group: str, title: str | None = None) -> dict[str, Any]:
+    """Export O-SIM native center-origin (x East, z South) 3D simulator course JSON."""
+    w_m = float(course["map_width_m"])
+    h_m = float(course["map_height_m"])
+    cx0, cz0 = w_m / 2.0, h_m / 2.0
+
+    def to_osim_pt(pt: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "x": round(float(pt["x_m"]) - cx0, 2),
+            "z": round(get_nw_y(pt) - cz0, 2),
+            "code": str(pt["code"]),
+            "kind": infer_osim_kind(pt),
+            "level": int(pt.get("level", 0)),
+            "description": str(pt.get("feature_cn") or pt.get("description") or pt["id"]),
+        }
+
+    pts = course["points"]
+    return {
+        "version": 1,
+        "area": area,
+        "group": group,
+        "title": title or str(course.get("event_name") or course.get("short_title") or "Orienteering Course"),
+        "scale": int(course.get("scale", 10000)),
+        "controls": [to_osim_pt(p) for p in pts[1:-1]],
+        "zones": [],
+        "start": to_osim_pt(pts[0]),
+        "finish": to_osim_pt(pts[-1]),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Export course JSON, Purple Pen .ppen, IOF XML 3.0, and HTML reviewer")
     ap.add_argument("--course", required=True, type=Path)
@@ -364,6 +439,8 @@ def main() -> None:
     ap.add_argument("--out-dir", required=True, type=Path)
     ap.add_argument("--features", type=Path, default=None)
     ap.add_argument("--map-file", type=str, default="base_map.omap")
+    ap.add_argument("--osim-area", type=str, default=None, help="If set, also export O-SIM native course_osim.json")
+    ap.add_argument("--osim-group", type=str, default=None, help="O-SIM group tag (default S for sprint else M)")
     args = ap.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -375,6 +452,10 @@ def main() -> None:
     (args.out_dir / "course.ppen").write_text(build_ppen_xml(course, f_meta, args.map_file), encoding="utf-8")
     (args.out_dir / "course_iof3.xml").write_text(build_iof3_xml(course), encoding="utf-8")
     (args.out_dir / "course_reviewer.html").write_text(build_html_reviewer(course, args.base_png), encoding="utf-8")
+    if args.osim_area:
+        group = args.osim_group or ("S" if str(course.get("discipline", "")).lower() == "sprint" else "M")
+        osim_obj = build_osim_json(course, args.osim_area, group)
+        (args.out_dir / "course_osim.json").write_text(json.dumps(osim_obj, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Exported JSON / .ppen / IOF XML 3.0 / HTML reviewer -> {args.out_dir}")
 
 

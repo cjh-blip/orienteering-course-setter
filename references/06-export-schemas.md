@@ -77,3 +77,54 @@
 - `<Map><Scale>` + `<MapPositionTopLeft>` + `<MapPositionBottomRight>`（单位 `mm`）。
 - `<Control type="Start|Control|Finish">` 含 `<Id>` 与 `<MapPosition x="..." y="..." unit="mm"/>`（SW 原点向上，供 Livelox / OCAD / 计分软件直读）。
 - `<Course>` 含 `<Length>`（米）与有序 `<CourseControl>` 及 `<LegLength>`。
+
+---
+
+## 四、O-SIM 原生 3D 模拟器 JSON 导出协议（`course_osim.json`）
+
+经实测底图矢量中心反查验证（最大残差 `0.00 m`），O-SIM 采用地图中心为原点的 Three.js 平面坐标系（`+x` 向东、`+z` 向南，对 `2000×2000 m` 底图范围为 `[-1000, +1000]`）：
+
+- **双口径换算公式**：
+  - `x_osim = x_m - map_width_m / 2.0`
+  - `z_osim = y_m_from_north - map_height_m / 2.0 = map_height_m / 2.0 - y_m`
+
+```json
+{
+  "version": 1,
+  "area": "qingshiling",
+  "group": "M",
+  "title": "全图 · 练习副本",
+  "scale": 10000,
+  "controls": [
+    {
+      "x": -604.0,
+      "z": -588.8,
+      "code": "48",
+      "kind": "boulder",
+      "level": 0,
+      "description": "巨石北侧"
+    }
+  ],
+  "zones": [],
+  "start": {
+    "x": -853.68,
+    "z": -641.27,
+    "code": "S",
+    "kind": "road",
+    "level": 0,
+    "description": "道路"
+  },
+  "finish": {
+    "x": 562.5,
+    "z": 723.14,
+    "code": "F",
+    "kind": "road",
+    "level": 0,
+    "description": "道路"
+  }
+}
+```
+
+- **常用点位 `kind` 枚举**（优先选用 O-SIM 编辑器可直接吸附的离散点状特征）：
+  `road`、`boulder`、`cluster`、`smallDepression`、`pit`、`knoll`、`tree`、`earthBank`、`cliff`、`building`、`water`、`field`。
+- 使用 `export_formats.py --osim-area <area> [--osim-group M]` 可直接写出 `course_osim.json`，并由 `validate_course.py --osim <course_osim.json>` 校验协议与坐标一致性。

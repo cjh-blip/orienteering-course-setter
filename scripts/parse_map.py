@@ -918,7 +918,9 @@ def parse_pdf(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | None
                 features["cliffs_201"].append({"pts": pts_m})
 
     clean_pdf, clean_png, grid_png = out_dir / "base_clean.pdf", out_dir / "base_clean.png", out_dir / "base_grid.png"
-    shutil.copy2(in_path, clean_pdf)
+    if clean_pdf.exists():
+        clean_pdf.chmod(0o666)
+    shutil.copyfile(in_path, clean_pdf)
     page.get_pixmap(dpi=180, alpha=False).save(clean_png)
     doc.close()
     _render_grid_png(clean_pdf, grid_png, w_m, h_m, grid_step)

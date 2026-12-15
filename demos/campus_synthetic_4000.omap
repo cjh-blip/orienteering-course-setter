@@ -19,7 +19,7 @@
     <color priority="42" name="Lower paved base" c="0.06" m="0.23" y="0.33" k="0" opacity="1" />
   </colors>
   <barrier version="6" required="0.6.0">
-    <symbols count="11">
+    <symbols count="17">
       <symbol type="4" id="1" code="501.1" name="Paved"><area_symbol inner_color="29" min_area="0" patterns="0" /></symbol>
       <symbol type="4" id="2" code="401.0" name="Open"><area_symbol inner_color="39" min_area="0" patterns="0" /></symbol>
       <symbol type="16" id="3" code="521.0" name="Building"><combined_symbol parts="2"><part private="true"><symbol type="4" code="521.0"><area_symbol inner_color="22" min_area="0" patterns="0" /></symbol></part><part private="true"><symbol type="2" code="521.1"><line_symbol color="11" line_width="180" /></symbol></part></combined_symbol></symbol>
@@ -27,15 +27,20 @@
       <symbol type="4" id="5" code="411.0" name="Veg"><area_symbol inner_color="31" min_area="0" patterns="0" /></symbol>
       <symbol type="16" id="6" code="301.4" name="Water"><combined_symbol parts="2"><part private="true"><symbol type="4" code="301.4"><area_symbol inner_color="25" min_area="0" patterns="0" /></symbol></part><part private="true"><symbol type="2" code="301.5"><line_symbol color="5" line_width="150" /></symbol></part></combined_symbol></symbol>
       <symbol type="4" id="7" code="522.0" name="Canopy"><area_symbol inner_color="23" min_area="0" patterns="0" /></symbol>
-      <symbol type="2" id="8" code="515.0" name="Wall"><line_symbol color="11" line_width="400" /></symbol>
+      <symbol type="2" id="8" code="515.0" name="Wall"><line_symbol color="11" line_width="400" segment_length="0" mid_symbols_per_spot="0" /></symbol>
       <symbol type="1" id="9" code="417.0" name="Tree"><point_symbol inner_radius="450" inner_color="12" outer_width="120" outer_color="11" /></symbol>
-      <symbol type="2" id="10" code="532.0" name="Stair"><line_symbol color="16" line_width="400" segment_length="600"><mid_symbol><symbol type="1" /></mid_symbol></line_symbol></symbol>
+      <symbol type="2" id="10" code="532.0" name="Stair"><line_symbol color="16" line_width="400" segment_length="600" end_length="0" mid_symbols_per_spot="1" show_at_least_one_symbol="true"><mid_symbol><symbol type="1" code=""><point_symbol rotatable="true"><element><symbol type="2" code=""><line_symbol color="11" line_width="150" /></symbol><object type="1"><coords count="2">0 -280;0 280;</coords></object></element></point_symbol></symbol></mid_symbol></line_symbol></symbol>
       <symbol type="4" id="11" code="512.311" name="Lower"><area_symbol inner_color="29" min_area="0" patterns="1"><pattern type="1" angle="0.785398" line_spacing="650" color="18" line_width="280" /></area_symbol></symbol>
       <symbol type="4" id="12" code="501.2" name="PavedBase"><area_symbol inner_color="42" min_area="0" patterns="0" /></symbol>
+      <symbol type="2" id="13" code="512.100" name="UnderpassEntrance"><line_symbol color="11" line_width="0" segment_length="1000" end_length="500" mid_symbols_per_spot="1" show_at_least_one_symbol="true"><mid_symbol><symbol type="1" code=""><point_symbol rotatable="true"><element><symbol type="4" code=""><area_symbol inner_color="11" /></symbol><object type="1"><coords count="3">-220 -220;220 0;-220 220 2;</coords></object></element></point_symbol></symbol></mid_symbol></line_symbol></symbol>
+      <symbol type="2" id="14" code="512.200" name="UnderpassDash"><line_symbol color="11" line_width="180" dashed="true" dash_length="250" break_length="200" /></symbol>
+      <symbol type="2" id="15" code="518.0" name="Fence"><line_symbol color="11" line_width="240" segment_length="2200" end_length="400" mid_symbols_per_spot="2" mid_symbol_distance="380" show_at_least_one_symbol="true"><mid_symbol><symbol type="1" code=""><point_symbol rotatable="true"><element><symbol type="2" code=""><line_symbol color="11" line_width="160" /></symbol><object type="1"><coords count="2">-140 -260;140 260;</coords></object></element></point_symbol></symbol></mid_symbol></line_symbol></symbol>
+      <symbol type="4" id="16" code="402.0" name="OpenScattered"><area_symbol inner_color="39" min_area="0" patterns="1"><pattern type="2" angle="0.785398" line_spacing="1200" point_distance="1200"><symbol type="1" code=""><point_symbol inner_radius="210" inner_color="18" /></symbol></pattern></area_symbol></symbol>
+      <symbol type="8" id="17" code="1.0" name="MapText"><text_symbol><font size="3600" /><text color="11" /></text_symbol></symbol>
     </symbols>
     <parts count="1" current="0">
       <part name="default">
-        <objects count="32">
+        <objects count="39">
       <object type="1" symbol="12"><coords count="4">5000 5000;215000 5000;215000 135000;5000 135000 2;</coords></object>
       <object type="1" symbol="2"><coords count="4">172500 30000;207500 30000;207500 110000;172500 110000 2;</coords></object>
       <object type="1" symbol="2"><coords count="4">15000 22500;57500 22500;57500 57500;15000 57500 2;</coords></object>
@@ -58,16 +63,23 @@
       <object type="1" symbol="5"><coords count="4">112500 40000;121250 40000;121250 46250;112500 46250 2;</coords></object>
       <object type="1" symbol="5"><coords count="4">162500 42500;170000 42500;170000 57500;162500 57500 2;</coords></object>
       <object type="1" symbol="11"><coords count="4">85000 40000;112500 40000;112500 46250;85000 46250 2;</coords></object>
+      <object type="1" symbol="14"><coords count="2">85000 40000;112500 40000;</coords></object>
+      <object type="1" symbol="14"><coords count="2">85000 46250;112500 46250;</coords></object>
+      <object type="1" symbol="13"><coords count="2">85000 41500;85000 44750;</coords></object>
+      <object type="1" symbol="13"><coords count="2">112500 41500;112500 44750;</coords></object>
       <object type="1" symbol="7"><coords count="4">125000 86250;143750 86250;143750 92500;125000 92500 2;</coords></object>
       <object type="1" symbol="8"><coords count="2">37500 75000;41250 75000;</coords></object>
       <object type="1" symbol="8"><coords count="2">117500 105000;125000 105000;</coords></object>
+      <object type="1" symbol="15"><coords count="2">162500 30000;170500 30000;</coords></object>
       <object type="1" symbol="10"><coords count="2">80000 67500;85000 67500;</coords></object>
       <object type="1" symbol="10"><coords count="2">162500 88750;168750 88750;</coords></object>
+      <object type="1" symbol="16"><coords count="4">17500 31250;25000 31250;25000 48750;17500 48750 2;</coords></object>
       <object type="1" symbol="9"><coords count="1">23750 26250;</coords></object>
       <object type="1" symbol="9"><coords count="1">102500 51250;</coords></object>
       <object type="1" symbol="9"><coords count="1">140000 47500;</coords></object>
       <object type="1" symbol="9"><coords count="1">51250 105000;</coords></object>
       <object type="1" symbol="9"><coords count="1">167500 115000;</coords></object>
+      <object type="4" symbol="17"><coords count="1">180000 70000;</coords><text>STADIUM</text></object>
         </objects>
       </part>
     </parts>

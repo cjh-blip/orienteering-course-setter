@@ -17,7 +17,7 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: sports-design
 ---
 
@@ -44,7 +44,7 @@ metadata:
 除非用户明确要求 **“全自动 / auto”**（此时内部自动执行全部核验后直出四件套），否则严格执行以下**两阶段门禁**：
 
 ### Stage 1：底图解析 → 分区诊断与剧本定调（暂停等待总定线员拍板）
-1. **统一解析输入底图**：运行 `scripts/parse_map.py` 生成洁净底图 `base_clean.{pdf,png}`、带坐标网格底图 `base_grid.png` 与语义特征库 `features.json`。
+1. **统一解析输入底图**：运行 `scripts/parse_map.py`（支持通用 0 静默丢弃 `.omap` XML 渲染，也支持传入 `--base-pdf <oom_exported.pdf>` 走外部矢量底图混用旁路）生成洁净底图 `base_clean.{pdf,png}`、带坐标网格底图 `base_grid.png`、符号覆盖审计 `symbol_coverage.md` 与语义特征库 `features.json`。
 2. **目视审图**：用视觉读取 `base_grid.png`（及复杂核心区局部切片），严禁未看图凭空编造坐标。
 3. **输出 Stage 1 方案包**并暂停等待用户确认/调整：
    - **五区地形诊断**：标出全图高价值微地形/复杂院落区、天然障碍屏障、可做会场（Arena）的开阔区。
@@ -54,7 +54,7 @@ metadata:
 ### Stage 2：矢量吸附 → 硬校验 → 实景拼图目检自修 → 四件套交付
 1. **精确地物吸附**：所有点位坐标必须贴附 `features.json` 中的真实矢量特征（或栅格高清定位点），写明每个点位的 IOF 2018 八栏图形描述编码（参考 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。
 2. **自动化几何与障碍硬校验**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`。
-3. **出图与强制实景核验**：运行 `scripts/render_course.py` 生成 `pure_course_map.{pdf,png}`、`event_sheet.{pdf,png}` 与 `verify_contact_sheet.png`。**必须亲自查看 `verify_contact_sheet.png` 和两张主图**：
+3. **出图与强制实景核验**：运行 `scripts/render_course.py` 生成 `pure_course_map.{pdf,png}`、`event_sheet.{pdf,png}`、独立 300 DPI `control_descriptions.{pdf,png}` 与 `verify_contact_sheet.png`。**必须亲自查看 `verify_contact_sheet.png` 和两张主图**：
    - 核对每个蓝色十字靶心是否精准落在预定地物特征上（有无 5–25 m 飘点）；
    - 核对 `704` 编号、图例、顶部横幅、点标表底部有无裁切或遮挡；
    - 发现任何飘点或排版缺陷必须回改坐标/参数并重出图重验，严禁带伤交付。
@@ -75,20 +75,20 @@ metadata:
 7. **禁止违法捷径诱骗**：短距离绝不布设紧贴 `2–3 m` 宽 `520` 橄榄绿花坛或低矮 `518` 围栏诱导偷穿的擦边腿。
 8. **多层建筑零歧义**：`512` 架空层/天桥/楼梯点位必须能从单层特征+G栏符号唯一判定上下层。
 9. **双口径坐标严格守恒**：所有点、白边顶点、禁区顶点、选路点必须同时满足 `y_m + y_m_from_north == map_height_m`。
-10. **`.omap` 与 `symbols.xml` 工程铁律**：解析 `.omap` 按顶点 `flags & 2` 控制 `closePath` 防止全图飞线；`14.1/14.3` 终点指示行须置于点标表 cols 2–7 避免压字。
+10. **`.omap` 与 IOF 2018 点标表工程铁律**：解析 `.omap` 按顶点 `flags & 2` 控制 `closePath` 防止全图飞线，严禁硬编码线符号/点阵（须按 XML `mid_symbol`/`pattern type="2"`/真实虚线周期通用渲染）；绘制 IOF 2018 点标表时，`lines`/`beziers` 必须显式 `closePath=False`，采用严格 `1:1` 正方格（每 3 点加粗分隔线），并将 `13.6` / `14.1` / `14.3` 跨全表 8 栏居中绘制、把距离文字居中落于符号中段留白处。
 
 ---
 
 ## 四、脚本工具速查
 
 ```bash
-# 1. 解析任意底图（.omap / .pdf / .png|.jpg）
-python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000]
+# 1. 解析任意底图（.omap / .pdf / .png|.jpg；可选 --strict-omap 零静默丢弃拦截或 --base-pdf 外部导出混用）
+python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000] [--strict-omap] [--base-pdf <oom_exported.pdf>]
 
 # 2. 校验路线几何、双口径、禁区/建筑/水体碰撞（+ 可选 XML/HTML 校验）
 python scripts/validate_course.py --course <course.json> --features <work_dir/features.json>
 
-# 3. 渲染白边纯净图、IOF 2018 赛事成图与逐点实景核验拼图
+# 3. 渲染白边纯净图、IOF 2018 赛事成图、独立 300 DPI 点标说明表与逐点实景核验拼图
 python scripts/render_course.py --course <course.json> --base-pdf <work_dir/base_clean.pdf> --out-dir <out_dir>
 
 # 4. 导出双口径 JSON、Purple Pen (.ppen)、IOF XML 3.0 与离线 HTML 审图器

@@ -262,63 +262,105 @@ def draw_overprint(
         page.insert_text(fitz.Point(tx, ty), lbl, fontname="helv", fontsize=fs_pt, color=IOF_PURPLE, fill_opacity=0.96)
 
 
-def draw_cd_table(page: fitz.Page, sym_lib: IOFSymbolRenderer, course: dict[str, Any], stats: dict[str, Any], x0: float, y0: float, col_w: float) -> float:
+def draw_cd_table(page: fitz.Page, sym_lib: IOFSymbolRenderer, course: dict[str, Any], stats: dict[str, Any], x0: float, y0: float, cell_pt: float) -> float:
+    """Draw official IOF 2018 graphical control description sheet (strict 1:1 square cells, black ink)."""
     points = course["points"]
-    cell = col_w / 8.0
-    row_h = cell * (0.68 if len(points) > 18 else 0.78)
-    dark = (0.08, 0.08, 0.10)
-    total_rows = 3 + len(points)
+    cell = cell_pt
+    row_h = cell
+    col_w = 8.0 * cell
+    ink = (0.05, 0.05, 0.06)
+    has_taped_start = stats["taped_start_m"] > 0
+    header_rows = 3 if has_taped_start else 2
+    total_rows = header_rows + len(points)
     total_h = total_rows * row_h
 
-    def put_c(text: str, ci: int, ry: float, span: int = 1, fs: float = 6.6, bold: bool = False, color=dark):
+    def put_center(text: str, cx_pt: float, ry: float, fs: float, bold: bool = False, color=ink):
         fn = "hebo" if bold else "helv"
         tw = fitz.get_text_length(text, fontname=fn, fontsize=fs)
-        page.insert_text(fitz.Point(x0 + ci * cell + (span * cell - tw) * 0.5, ry + row_h * 0.70), text, fontname=fn, fontsize=fs, color=color)
+        tx = cx_pt - tw * 0.5
+        ty = ry + 0.5 * row_h + fs * 0.34
+        page.insert_text(fitz.Point(tx, ty), text, fontname=fn, fontsize=fs, color=color)
+
+    def put_span(text: str, col_i: int, r_y: float, span: int = 1, fs: float = 8.5, bold: bool = False, color=ink):
+        fn = "hebo" if bold else "helv"
+        max_w = span * cell - 3.0
+        cur_fs = fs
+        while cur_fs > 5.8 and fitz.get_text_length(text, fontname=fn, fontsize=cur_fs) > max_w:
+            cur_fs -= 0.4
+        cx_pt = x0 + (col_i + 0.5 * span) * cell
+        put_center(text, cx_pt, r_y, cur_fs, bold=bold, color=color)
 
     shape = page.new_shape()
     shape.draw_rect(fitz.Rect(x0, y0, x0 + col_w, y0 + total_h))
-    shape.finish(color=IOF_PURPLE, fill=(1, 1, 1), width=1.1)
+    shape.finish(color=None, fill=(1.0, 1.0, 1.0))
+
+    # Horizontal rules: thick after Title(1), Class(2), optional 13.6(3), Start, every 3rd control, and before Finish
+    last_ctrl_border_r = total_rows - 1
+    start_border_r = header_rows + 1
+    major_rows = set(range(1, start_border_r + 1)) | {last_ctrl_border_r}
     for r in range(1, total_rows):
         ry = y0 + r * row_h
+        ctrl_num = r - start_border_r  # 1..control_count below controls 1..N
+        is_major = r in major_rows
+        is_tri = (1 <= ctrl_num < stats["control_count"] and ctrl_num % 3 == 0)
+        lw = 1.05 if is_major else (1.10 if is_tri else 0.45)
         shape.draw_line(fitz.Point(x0, ry), fitz.Point(x0 + col_w, ry))
-        shape.finish(color=IOF_PURPLE, width=0.55 if r not in (3, len(points) + 2) else 1.0, closePath=False)
+        shape.finish(color=ink, width=lw, closePath=False)
+
+    # Row 2 (Class | Distance | Climb): cols at c=2 and c=5 only
+    for c in (2, 5):
+        cx = x0 + c * cell
+        shape.draw_line(fitz.Point(cx, y0 + 1.0 * row_h), fitz.Point(cx, y0 + 2.0 * row_h))
+        shape.finish(color=ink, width=0.55, closePath=False)
+
+    # Control rows (S and 1..N): columns A..H (c=1..7), skipping full-width Row 1, optional Row 3, and Finish row
+    y_ctrl_start = y0 + header_rows * row_h
+    y_ctrl_end = y0 + (total_rows - 1) * row_h
     for c in range(1, 8):
         cx = x0 + c * cell
-        ys = y0 + (row_h if c == 2 else 3 * row_h)
-        ye = y0 + (total_rows - 1) * row_h
-        if c == 5:
-            ys = y0 + row_h
-        shape.draw_line(fitz.Point(cx, ys), fitz.Point(cx, ye))
-        shape.finish(color=IOF_PURPLE, width=0.45, closePath=False)
+        shape.draw_line(fitz.Point(cx, y_ctrl_start), fitz.Point(cx, y_ctrl_end))
+        shape.finish(color=ink, width=0.65 if c == 2 else 0.45, closePath=False)
+
+    if has_taped_start:
+        ry_13_6 = y0 + 2.0 * row_h
+        sym_lib.draw_symbol(shape, "13.6", x0 + 4.0 * cell, ry_13_6 + 0.5 * row_h, cell, color=ink)
 
     fin_sym = "14.1" if course.get("taped_finish") else "14.3"
     for idx, pt in enumerate(points):
-        ry = y0 + (3 + idx) * row_h
+        ry = y0 + (header_rows + idx) * row_h
         cols = pt.get("iof_cols", {})
         if pt["id"] == "S":
-            sym_lib.draw_symbol(shape, "start", x0 + 0.5 * cell, ry + 0.5 * row_h, cell * 0.76, color=dark)
+            sym_lib.draw_symbol(shape, "start", x0 + 0.5 * cell, ry + 0.5 * row_h, cell * 0.90, color=ink)
         elif pt["id"] == "F":
-            sym_lib.draw_symbol(shape, fin_sym, x0 + 5.1 * cell, ry + 0.5 * row_h, cell * 0.62, color=dark)
-        for ci, key in enumerate(["D", "E", "F", "G", "H"]):
+            sym_lib.draw_symbol(shape, fin_sym, x0 + 4.0 * cell, ry + 0.5 * row_h, cell, color=ink)
+        for ci, key in enumerate(["C", "D", "E", "F", "G", "H"]):
             val = cols.get(key, "")
             if val:
-                sym_lib.draw_symbol(shape, val, x0 + (3 + ci + 0.5) * cell, ry + 0.5 * row_h, cell * 0.76, color=dark)
+                sym_lib.draw_symbol(shape, val, x0 + (2 + ci + 0.5) * cell, ry + 0.5 * row_h, cell * 0.92, color=ink)
+
+    shape.draw_rect(fitz.Rect(x0, y0, x0 + col_w, y0 + total_h))
+    shape.finish(color=ink, fill=None, width=1.25)
     shape.commit(overlay=True)
 
-    title_short = course.get("discipline", "COURSE").upper()
-    put_c(f"CLASS {title_short}", 0, y0, span=8, fs=7.8, bold=True, color=IOF_PURPLE)
-    put_c(course.get("class_name", "M21E"), 0, y0 + row_h, span=2, fs=7.0, bold=True)
-    put_c(f"{stats['straight_distance_km']:.2f} km", 2, y0 + row_h, span=3, fs=7.0, bold=True)
-    put_c(f"{stats['control_count']} ctrl", 5, y0 + row_h, span=3, fs=6.8, bold=True)
-    taped_txt = f"--- {int(round(stats['taped_start_m']))} m --->" if stats["taped_start_m"] > 0 else "Mass / Timed Start"
-    put_c(taped_txt, 0, y0 + 2 * row_h, span=8, fs=6.6, bold=True)
+    title_txt = course.get("short_title") or course.get("event_name", "ORIENTEERING")[:24]
+    climb_m = int(round(float(course.get("climb_m", 0))))
+    put_span(title_txt, 0, y0, span=8, fs=9.5, bold=True)
+    put_span(course.get("class_name", "M21E"), 0, y0 + row_h, span=2, fs=8.5, bold=True)
+    put_span(f"{stats['straight_distance_km']:.1f} km", 2, y0 + row_h, span=3, fs=8.5, bold=True)
+    put_span(f"{climb_m} m", 5, y0 + row_h, span=3, fs=8.5, bold=True)
+    if has_taped_start:
+        put_center(f"{int(round(stats['taped_start_m']))} m", x0 + 4.0 * cell, y0 + 2.0 * row_h, fs=8.0, bold=True)
+
     for idx, pt in enumerate(points):
-        ry = y0 + (3 + idx) * row_h
-        if pt["id"] not in ("S", "F"):
-            put_c(str(pt["id"]), 0, ry, fs=6.8, bold=True)
-            put_c(str(pt["code"]), 1, ry, fs=6.8)
-        elif pt["id"] == "F":
-            put_c(f"{int(round(stats['legs'][-1]['distance_m']))} m", 0, ry, span=2, fs=6.2, bold=True)
+        ry = y0 + (header_rows + idx) * row_h
+        if pt["id"] == "S":
+            continue
+        if pt["id"] == "F":
+            fin_dist = int(round(stats["legs"][-1]["distance_m"]))
+            put_center(f"{fin_dist} m", x0 + 4.0 * cell, ry, fs=8.0, bold=True)
+        else:
+            put_span(str(pt["id"]), 0, ry, fs=9.0, bold=True)
+            put_span(str(pt["code"]), 1, ry, fs=9.0, bold=False)
     return y0 + total_h
 
 
@@ -429,10 +471,13 @@ def main() -> None:
     ppage.get_pixmap(dpi=args.dpi, alpha=False).save(pure_png)
     pure_doc.close()
 
-    # 2. Full Event Sheet
-    left_mm, banner_mm, margin_mm = 78.0, 13.0, 6.0
-    row_h_mm = (left_mm / 8.0) * (0.68 if len(course["points"]) > 18 else 0.78)
-    left_tot_mm = (3 + len(course["points"])) * row_h_mm + 54.0
+    # 2. Full Event Sheet (strict 48.0 mm IOF 2018 square-cell CD table)
+    table_cell_mm = 6.0
+    table_w_mm = table_cell_mm * 8.0  # 48.0 mm
+    left_mm, banner_mm, margin_mm = 54.0, 13.0, 6.0
+    header_rows = 3 if stats["taped_start_m"] > 0 else 2
+    est_table_h_mm = (header_rows + len(course["points"])) * table_cell_mm
+    left_tot_mm = est_table_h_mm + 46.0
     # Fit large forest maps cleanly while preserving exact scale on pure_course_map
     fit_scale = 1.0
     if map_w_mm > 320.0 or map_h_mm > 220.0:
@@ -461,46 +506,66 @@ def main() -> None:
     bshape.finish(color=IOF_PURPLE, width=1.6, closePath=False)
     bshape.commit(overlay=True)
     epage.insert_text(fitz.Point(margin_mm * MM_TO_PT, 8.6 * MM_TO_PT), f"{course.get('event_name', 'ORIENTEERING EVENT').upper()}  |  {course.get('standard', 'ISOM 2017-2')}", fontname="hebo", fontsize=12.5, color=(1, 1, 1))
-    epage.insert_text(fitz.Point((sheet_w_mm - 76.0) * MM_TO_PT, 8.2 * MM_TO_PT), f"Scale 1:{scale:,}   {course.get('discipline', '').upper()}", fontname="helv", fontsize=9.5, color=(0.86, 0.90, 0.96))
+    contour_part = f"   Contour {course['contour_interval_m']}m" if course.get("contour_interval_m") else ""
+    meta_txt = f"Scale 1:{scale:,}{contour_part}   {course.get('discipline', '').upper()}"
+    meta_w = fitz.get_text_length(meta_txt, fontname="helv", fontsize=9.5)
+    epage.insert_text(fitz.Point((sheet_w_mm - margin_mm) * MM_TO_PT - meta_w, 8.2 * MM_TO_PT), meta_txt, fontname="helv", fontsize=9.5, color=(0.86, 0.90, 0.96))
 
-    tbl_bot = draw_cd_table(epage, sym_lib, course, stats, margin_mm * MM_TO_PT, (banner_mm + 4.0) * MM_TO_PT, left_mm * MM_TO_PT)
-    lx, ly = margin_mm * MM_TO_PT, tbl_bot + 5.0 * MM_TO_PT
+    tbl_bot = draw_cd_table(epage, sym_lib, course, stats, margin_mm * MM_TO_PT, (banner_mm + 4.0) * MM_TO_PT, table_cell_mm * MM_TO_PT)
+    lx, ly = margin_mm * MM_TO_PT, tbl_bot + 4.0 * MM_TO_PT
     lshape = epage.new_shape()
-    bw = (left_mm * MM_TO_PT) / 3.0 - 2.0
+    gap_pt = 2.0
+    bw = (table_w_mm * MM_TO_PT - 2.0 * gap_pt) / 3.0
+    ink = (0.05, 0.05, 0.06)
     for ri in range(3):
-        bx = lx + ri * (bw + 3.0)
-        lshape.draw_rect(fitz.Rect(bx, ly, bx + bw, ly + 10.0 * MM_TO_PT))
-        lshape.finish(color=IOF_PURPLE, width=0.6)
-        epage.insert_text(fitz.Point(bx + 3.0, ly + 6.5), f"R{ri+1}", fontname="hebo", fontsize=7.2, color=IOF_PURPLE)
+        bx = lx + ri * (bw + gap_pt)
+        lshape.draw_rect(fitz.Rect(bx, ly, bx + bw, ly + 8.5 * MM_TO_PT))
+        lshape.finish(color=ink, width=0.6)
+        epage.insert_text(fitz.Point(bx + 2.5, ly + 6.5), f"R{ri+1}", fontname="hebo", fontsize=7.0, color=ink)
 
-    sy = ly + 15.0 * MM_TO_PT
+    sy = ly + 13.0 * MM_TO_PT
     total_bar_m = 200 if scale <= 5000 else 500
     seg_disp_mm = (total_bar_m / 4.0 / m_per_mm) * fit_scale
     for k in range(4):
         sxk = lx + k * seg_disp_mm * MM_TO_PT
-        lshape.draw_rect(fitz.Rect(sxk, sy, sxk + seg_disp_mm * MM_TO_PT, sy + 2.3 * MM_TO_PT))
+        lshape.draw_rect(fitz.Rect(sxk, sy, sxk + seg_disp_mm * MM_TO_PT, sy + 2.2 * MM_TO_PT))
         lshape.finish(color=(0.1, 0.1, 0.12), fill=(0.1, 0.1, 0.12) if k % 2 == 0 else (1, 1, 1), width=0.5)
-    nx_a, ny_a = lx + 64.0 * MM_TO_PT, sy + 1.0 * MM_TO_PT
-    lshape.draw_polyline([fitz.Point(nx_a, ny_a - 7.0 * MM_TO_PT), fitz.Point(nx_a - 2.8 * MM_TO_PT, ny_a + 3.2 * MM_TO_PT), fitz.Point(nx_a, ny_a + 1.0 * MM_TO_PT)])
+
+    ny_leg = sy + 11.5 * MM_TO_PT
+    nx_a, ny_a = lx + 47.0 * MM_TO_PT, ny_leg + 4.2 * MM_TO_PT
+    lshape.draw_polyline([fitz.Point(nx_a, ny_a - 6.0 * MM_TO_PT), fitz.Point(nx_a - 2.6 * MM_TO_PT, ny_a + 3.0 * MM_TO_PT), fitz.Point(nx_a, ny_a + 1.0 * MM_TO_PT)])
     lshape.finish(color=None, fill=(0.05, 0.35, 0.72), closePath=True)
-    lshape.draw_polyline([fitz.Point(nx_a, ny_a - 7.0 * MM_TO_PT), fitz.Point(nx_a + 2.8 * MM_TO_PT, ny_a + 3.2 * MM_TO_PT), fitz.Point(nx_a, ny_a + 1.0 * MM_TO_PT)])
+    lshape.draw_polyline([fitz.Point(nx_a, ny_a - 6.0 * MM_TO_PT), fitz.Point(nx_a + 2.6 * MM_TO_PT, ny_a + 3.0 * MM_TO_PT), fitz.Point(nx_a, ny_a + 1.0 * MM_TO_PT)])
     lshape.finish(color=(0.05, 0.35, 0.72), fill=(1, 1, 1), width=0.6, closePath=True)
     lshape.commit(overlay=True)
 
     for k in range(5):
         lbl = f"{int(k * total_bar_m / 4)}" + ("m" if k == 4 else "")
-        epage.insert_text(fitz.Point(lx + k * seg_disp_mm * MM_TO_PT - 2.0, sy + 6.2 * MM_TO_PT), lbl, fontname="helv", fontsize=6.8, color=(0.15, 0.18, 0.22))
-    epage.insert_text(fitz.Point(nx_a - 2.3, ny_a + 7.5 * MM_TO_PT), "N", fontname="hebo", fontsize=8.0, color=(0.05, 0.35, 0.72))
+        tw = fitz.get_text_length(lbl, fontname="helv", fontsize=6.5)
+        tx = lx + k * seg_disp_mm * MM_TO_PT - (tw if k == 4 else tw * 0.5)
+        epage.insert_text(fitz.Point(max(lx, tx), sy + 6.0 * MM_TO_PT), lbl, fontname="helv", fontsize=6.5, color=(0.15, 0.18, 0.22))
+    epage.insert_text(fitz.Point(nx_a - 2.4, ny_a + 7.2 * MM_TO_PT), "N", fontname="hebo", fontsize=8.0, color=(0.05, 0.35, 0.72))
 
-    ny_l = sy + 12.0 * MM_TO_PT
-    epage.insert_text(fitz.Point(lx, ny_l), f"Course: {stats['straight_distance_km']:.2f} km (~{stats['est_run_km']:.2f} km run)", fontname="hebo", fontsize=7.2, color=IOF_PURPLE)
-    epage.insert_text(fitz.Point(lx, ny_l + 9.5), "Purple Hatch (709) = Out-of-Bounds", fontname="helv", fontsize=6.6, color=(0.25, 0.28, 0.32))
+    epage.insert_text(fitz.Point(lx, ny_leg), f"Course: {stats['straight_distance_km']:.2f} km", fontname="hebo", fontsize=7.0, color=IOF_PURPLE)
+    epage.insert_text(fitz.Point(lx, ny_leg + 9.0), f"Est. run: ~{stats['est_run_km']:.2f} km", fontname="helv", fontsize=6.4, color=(0.25, 0.28, 0.32))
+    epage.insert_text(fitz.Point(lx, ny_leg + 17.0), "Hatch (709) = Out-of-Bounds", fontname="helv", fontsize=6.2, color=(0.25, 0.28, 0.32))
 
     ev_pdf, ev_png = args.out_dir / "event_sheet.pdf", args.out_dir / "event_sheet.png"
     ev_doc.save(ev_pdf)
-    epage.get_pixmap(dpi=args.dpi, alpha=False).save(ev_png)
+    ev_page_pix = epage.get_pixmap(dpi=args.dpi, alpha=False)
+    ev_page_pix.save(ev_png)
     ev_doc.close()
     base_doc.close()
+
+    # Standalone 300 DPI IOF 2018 Control Description Sheet
+    cd_pad_mm = 4.0
+    cd_doc = fitz.open()
+    cd_page = cd_doc.new_page(width=(table_w_mm + 2.0 * cd_pad_mm) * MM_TO_PT, height=(est_table_h_mm + 2.0 * cd_pad_mm) * MM_TO_PT)
+    cd_page.draw_rect(cd_page.rect, color=None, fill=(1.0, 1.0, 1.0))
+    draw_cd_table(cd_page, sym_lib, course, stats, cd_pad_mm * MM_TO_PT, cd_pad_mm * MM_TO_PT, table_cell_mm * MM_TO_PT)
+    cd_doc.save(args.out_dir / "control_descriptions.pdf")
+    cd_page.get_pixmap(dpi=300, alpha=False).save(args.out_dir / "control_descriptions.png")
+    cd_doc.close()
 
     # 3. Contact sheet
     render_contact_sheet(course, stats, pure_pdf, args.out_dir / "verify_contact_sheet.png", cx0, cy0, cw, ch)

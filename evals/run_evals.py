@@ -44,14 +44,22 @@ def main() -> int:
     print("[1/5] Generating synthetic demo maps and tactical SVGs...")
     run_cmd([str(SCRIPTS / "generate_demo_maps.py")])
 
-    # 2. Parse all 3 input channels
-    print("[2/5] Testing 3 parse_map.py input channels (.pdf, .omap, .png)...")
+    # 2. Parse all 3 input channels + hybrid --base-pdf bypass
+    print("[2/5] Testing 3 parse_map.py input channels (.pdf, .omap --strict-omap, .png) + --base-pdf hybrid...")
     p_pdf = TMP_OUT / "parsed_forest"
     p_omap = TMP_OUT / "parsed_campus_omap"
     p_png = TMP_OUT / "parsed_campus_png"
+    p_hybrid = TMP_OUT / "parsed_campus_hybrid"
     run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "forest_synthetic_10000.pdf"), "--out-dir", str(p_pdf), "--scale", "10000"])
-    run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.omap"), "--out-dir", str(p_omap), "--scale", "4000"])
+    run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.omap"), "--out-dir", str(p_omap), "--scale", "4000", "--strict-omap"])
+    omap_meta = json.loads((p_omap / "features.json").read_text(encoding="utf-8"))
+    assert omap_meta.get("silent_drops") == 0, f"Unexpected silent_drops: {omap_meta.get('silent_drops')}"
+    assert (p_omap / "symbol_coverage.md").exists(), "Missing symbol_coverage.md for .omap input"
     run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.png"), "--out-dir", str(p_png), "--scale", "4000", "--width-m", "860", "--height-m", "540"])
+    run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.omap"), "--base-pdf", str(p_omap / "base_clean.pdf"), "--out-dir", str(p_hybrid), "--scale", "4000"])
+    hyb_meta = json.loads((p_hybrid / "features.json").read_text(encoding="utf-8"))
+    assert hyb_meta.get("render_backend") == "external_base_pdf", f"Bad render_backend: {hyb_meta.get('render_backend')}"
+    assert len(hyb_meta["features"]["buildings_521"]) > 0, "Hybrid mode failed to extract buildings_521"
 
     # 3. E2E positive tests across all 3 disciplines
     print("[3/5] Running E2E validate -> render -> export across Middle, Long, and Sprint...")
@@ -60,6 +68,7 @@ def main() -> int:
         ("forest_long", DEMOS / "course_forest_long.json", p_pdf, "forest_synthetic_10000.pdf", "forest_long_event.png"),
         ("campus_sprint", DEMOS / "course_campus_sprint.json", p_omap, "campus_synthetic_4000.omap", "campus_sprint_event.png"),
         ("campus_sprint_raster", DEMOS / "course_campus_sprint.json", p_png, "campus_synthetic_4000.png", None),
+        ("campus_sprint_hybrid", DEMOS / "course_campus_sprint.json", p_hybrid, "campus_synthetic_4000.omap", None),
     ]
     for name, c_json, p_dir, map_fn, showcase_fn in cases:
         out_case = TMP_OUT / f"out_{name}"
@@ -73,7 +82,7 @@ def main() -> int:
             "--iof3", str(out_case / "course_iof3.xml"),
             "--html", str(out_case / "course_reviewer.html"),
         ])
-        for req in ["pure_course_map.png", "event_sheet.png", "verify_contact_sheet.png", "course_export.json", "course.ppen", "course_iof3.xml", "course_reviewer.html"]:
+        for req in ["pure_course_map.png", "event_sheet.png", "control_descriptions.pdf", "control_descriptions.png", "verify_contact_sheet.png", "course_export.json", "course.ppen", "course_iof3.xml", "course_reviewer.html"]:
             assert (out_case / req).exists(), f"Missing {req} in {out_case}"
         if showcase_fn:
             shutil.copy2(out_case / "event_sheet.png", SHOWCASE / showcase_fn)

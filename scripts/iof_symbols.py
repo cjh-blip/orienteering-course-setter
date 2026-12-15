@@ -79,14 +79,30 @@ class IOFSymbolRenderer:
                 ]
                 if len(pts) < 2:
                     continue
+                cap = 0 if elem.attrib.get("ends") == "flat" else 1
+                join = 0 if elem.attrib.get("corners") == "sharp" else 1
                 if tag == "lines":
                     shape.draw_polyline(pts)
-                    shape.finish(color=color, width=lw, stroke_opacity=opacity, lineCap=1, lineJoin=1, closePath=False)
+                    shape.finish(color=color, width=lw, stroke_opacity=opacity, lineCap=cap, lineJoin=join, closePath=False)
                 elif tag == "polygon":
                     shape.draw_polyline(pts)
-                    shape.finish(color=color, width=lw, stroke_opacity=opacity, lineJoin=1, closePath=True)
+                    shape.finish(color=color, width=lw, stroke_opacity=opacity, lineJoin=join, closePath=True)
                 else:
                     shape.draw_polyline(pts)
+                    shape.finish(color=None, fill=color, fill_opacity=opacity, closePath=True)
+            elif tag in ("beziers", "filled-beziers"):
+                pts = [
+                    _pt(cx_pt, cy_pt, scale, float(p.attrib["x"]), float(p.attrib["y"]))
+                    for p in elem.findall("point")
+                ]
+                if len(pts) < 4:
+                    continue
+                cap = 0 if elem.attrib.get("ends") == "flat" else 1
+                for i in range(0, len(pts) - 3, 3):
+                    shape.draw_bezier(pts[i], pts[i + 1], pts[i + 2], pts[i + 3])
+                if tag == "beziers":
+                    shape.finish(color=color, width=lw, stroke_opacity=opacity, lineCap=cap, closePath=False)
+                else:
                     shape.finish(color=None, fill=color, fill_opacity=opacity, closePath=True)
             elif tag in ("circle", "filled-circle"):
                 c = elem.find("point")
@@ -319,14 +335,25 @@ class IOFSymbolRenderer:
         elif sid == "12.2":  # Refreshment cup
             poly([(-50, 48), (50, 48), (34, -55), (-34, -55)], closed=True)
             poly([(-42, 12), (42, 12)], w_mul=0.7)
-        elif sid in ("14.1", "14.3"):  # Wide finish row symbols
-            poly([(-580, 0), (-360, 0)])
-            poly([(-280, 0), (-60, 0)])
-            poly([(20, 0), (240, 0)])
-            poly([(200, 40), (265, 0), (200, -40)])
-            circ(460, 0, 56)
-            if sid == "14.3":
-                circ(460, 0, 32)
+        elif sid == "13.6":  # Map issue point to Start (full 8-col width [-800, 800] with center text gap)
+            poly([(-760, -50), (-760, 50)], w_mul=1.15)
+            for x0d, x1d in [(-760, -660), (-630, -510), (-480, -360), (-330, -215), (215, 330), (360, 480), (510, 620)]:
+                poly([(x0d, 0), (x1d, 0)], w_mul=1.15)
+            poly([(555, 70), (625, 0), (555, -70)], w_mul=1.15)
+            poly([(700, 70), (760.6, -35), (639.4, -35)], closed=True)
+        elif sid == "14.1":  # Taped route to finish (full 8-col width [-800, 800] with center text gap)
+            circ(-700, 0, 70)
+            for x0d, x1d in [(-625, -510), (-480, -360), (-330, -215), (215, 330), (360, 480), (510, 620)]:
+                poly([(x0d, 0), (x1d, 0)], w_mul=1.15)
+            poly([(555, 70), (625, 0), (555, -70)], w_mul=1.15)
+            circ(700, 0, 70)
+            circ(700, 0, 50)
+        elif sid == "14.3":  # Navigate to finish, no tapes (full 8-col width [-800, 800] with center text gap)
+            circ(-700, 0, 70)
+            poly([(-555, 70), (-625, 0), (-555, -70)], w_mul=1.15)
+            poly([(555, 70), (625, 0), (555, -70)], w_mul=1.15)
+            circ(700, 0, 70)
+            circ(700, 0, 50)
         else:
             # Generic fallback circle so unknown codes never crash rendering
             circ(0, 0, 38)

@@ -241,10 +241,13 @@ def build_forest_synthetic() -> None:
     mid_json = {
         "schema_version": "1.0",
         "event_name": "Synthetic Forest Middle Championship",
+        "short_title": "Forest Middle",
         "standard": "ISOM 2017-2",
         "discipline": "middle",
         "class_name": "M21E",
         "scale": scale,
+        "climb_m": 165,
+        "contour_interval_m": 5,
         "map_width_m": w_m,
         "map_height_m": h_m,
         "taped_finish": True,
@@ -298,10 +301,13 @@ def build_forest_synthetic() -> None:
     long_json = {
         "schema_version": "1.0",
         "event_name": "Synthetic Forest Long EOC Master",
+        "short_title": "Forest Long EOC",
         "standard": "ISOM 2017-2",
         "discipline": "long",
         "class_name": "M21E",
         "scale": scale,
+        "climb_m": 340,
+        "contour_interval_m": 5,
         "map_width_m": w_m,
         "map_height_m": h_m,
         "taped_finish": True,
@@ -435,13 +441,20 @@ def build_campus_synthetic() -> None:
 
     # Underpass / canopies (512.311 & 522.0) & walls (515.0) & stairs (532.0) & trees (417.0)
     add_obj(11, rect_m(340, 160, 450, 185))
+    add_obj(14, [(340, 160), (450, 160)], closed=False)
+    add_obj(14, [(340, 185), (450, 185)], closed=False)
+    add_obj(13, [(340, 166), (340, 179)], closed=False)
+    add_obj(13, [(450, 166), (450, 179)], closed=False)
     add_obj(7, rect_m(500, 345, 575, 370))
     add_obj(8, [(150, 300), (165, 300)], closed=False)
     add_obj(8, [(470, 420), (500, 420)], closed=False)
+    add_obj(15, [(650, 120), (682, 120)], closed=False)
     add_obj(10, [(320, 270), (340, 270)], closed=False)
     add_obj(10, [(650, 355), (675, 355)], closed=False)
+    add_obj(16, rect_m(70, 125, 100, 195))
     for tx, ty in [(95, 105), (410, 205), (560, 190), (205, 420), (670, 460)]:
         add_obj(9, [(tx, ty)], closed=False)
+    objs_xml.append('      <object type="4" symbol="17"><coords count="1">180000 70000;</coords><text>STADIUM</text></object>')
 
     col_xml = "\n".join(
         f'    <color priority="{p}" name="{nm}" c="{c}" m="{m}" y="{y}" k="{k}" opacity="1" />'
@@ -455,7 +468,7 @@ def build_campus_synthetic() -> None:
 {col_xml}
   </colors>
   <barrier version="6" required="0.6.0">
-    <symbols count="11">
+    <symbols count="17">
       <symbol type="4" id="1" code="501.1" name="Paved"><area_symbol inner_color="29" min_area="0" patterns="0" /></symbol>
       <symbol type="4" id="2" code="401.0" name="Open"><area_symbol inner_color="39" min_area="0" patterns="0" /></symbol>
       <symbol type="16" id="3" code="521.0" name="Building"><combined_symbol parts="2"><part private="true"><symbol type="4" code="521.0"><area_symbol inner_color="22" min_area="0" patterns="0" /></symbol></part><part private="true"><symbol type="2" code="521.1"><line_symbol color="11" line_width="180" /></symbol></part></combined_symbol></symbol>
@@ -463,11 +476,16 @@ def build_campus_synthetic() -> None:
       <symbol type="4" id="5" code="411.0" name="Veg"><area_symbol inner_color="31" min_area="0" patterns="0" /></symbol>
       <symbol type="16" id="6" code="301.4" name="Water"><combined_symbol parts="2"><part private="true"><symbol type="4" code="301.4"><area_symbol inner_color="25" min_area="0" patterns="0" /></symbol></part><part private="true"><symbol type="2" code="301.5"><line_symbol color="5" line_width="150" /></symbol></part></combined_symbol></symbol>
       <symbol type="4" id="7" code="522.0" name="Canopy"><area_symbol inner_color="23" min_area="0" patterns="0" /></symbol>
-      <symbol type="2" id="8" code="515.0" name="Wall"><line_symbol color="11" line_width="400" /></symbol>
+      <symbol type="2" id="8" code="515.0" name="Wall"><line_symbol color="11" line_width="400" segment_length="0" mid_symbols_per_spot="0" /></symbol>
       <symbol type="1" id="9" code="417.0" name="Tree"><point_symbol inner_radius="450" inner_color="12" outer_width="120" outer_color="11" /></symbol>
-      <symbol type="2" id="10" code="532.0" name="Stair"><line_symbol color="16" line_width="400" segment_length="600"><mid_symbol><symbol type="1" /></mid_symbol></line_symbol></symbol>
+      <symbol type="2" id="10" code="532.0" name="Stair"><line_symbol color="16" line_width="400" segment_length="600" end_length="0" mid_symbols_per_spot="1" show_at_least_one_symbol="true"><mid_symbol><symbol type="1" code=""><point_symbol rotatable="true"><element><symbol type="2" code=""><line_symbol color="11" line_width="150" /></symbol><object type="1"><coords count="2">0 -280;0 280;</coords></object></element></point_symbol></symbol></mid_symbol></line_symbol></symbol>
       <symbol type="4" id="11" code="512.311" name="Lower"><area_symbol inner_color="29" min_area="0" patterns="1"><pattern type="1" angle="0.785398" line_spacing="650" color="18" line_width="280" /></area_symbol></symbol>
       <symbol type="4" id="12" code="501.2" name="PavedBase"><area_symbol inner_color="42" min_area="0" patterns="0" /></symbol>
+      <symbol type="2" id="13" code="512.100" name="UnderpassEntrance"><line_symbol color="11" line_width="0" segment_length="1000" end_length="500" mid_symbols_per_spot="1" show_at_least_one_symbol="true"><mid_symbol><symbol type="1" code=""><point_symbol rotatable="true"><element><symbol type="4" code=""><area_symbol inner_color="11" /></symbol><object type="1"><coords count="3">-220 -220;220 0;-220 220 2;</coords></object></element></point_symbol></symbol></mid_symbol></line_symbol></symbol>
+      <symbol type="2" id="14" code="512.200" name="UnderpassDash"><line_symbol color="11" line_width="180" dashed="true" dash_length="250" break_length="200" /></symbol>
+      <symbol type="2" id="15" code="518.0" name="Fence"><line_symbol color="11" line_width="240" segment_length="2200" end_length="400" mid_symbols_per_spot="2" mid_symbol_distance="380" show_at_least_one_symbol="true"><mid_symbol><symbol type="1" code=""><point_symbol rotatable="true"><element><symbol type="2" code=""><line_symbol color="11" line_width="160" /></symbol><object type="1"><coords count="2">-140 -260;140 260;</coords></object></element></point_symbol></symbol></mid_symbol></line_symbol></symbol>
+      <symbol type="4" id="16" code="402.0" name="OpenScattered"><area_symbol inner_color="39" min_area="0" patterns="1"><pattern type="2" angle="0.785398" line_spacing="1200" point_distance="1200"><symbol type="1" code=""><point_symbol inner_radius="210" inner_color="18" /></symbol></pattern></area_symbol></symbol>
+      <symbol type="8" id="17" code="1.0" name="MapText"><text_symbol><font size="3600" /><text color="11" /></text_symbol></symbol>
     </symbols>
     <parts count="1" current="0">
       <part name="default">
@@ -520,10 +538,13 @@ def build_campus_synthetic() -> None:
     sprint_json = {
         "schema_version": "1.0",
         "event_name": "Synthetic Campus Sprint M21E",
+        "short_title": "Campus Sprint",
         "standard": "ISSprOM 2019-2",
         "discipline": "sprint",
         "class_name": "M21E",
         "scale": scale,
+        "climb_m": 25,
+        "contour_interval_m": 2,
         "map_width_m": w_real,
         "map_height_m": h_real,
         "taped_finish": False,

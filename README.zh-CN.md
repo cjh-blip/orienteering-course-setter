@@ -19,7 +19,7 @@
 ## 核心能力
 
 1. **三通道通用底图解析（`scripts/parse_map.py`）**
-   - **OpenOrienteering Mapper（`.omap`）**：原生 XML 解析，支持 CMYK 图层优先级排序、三次贝塞尔采样、镂空环（`even-odd`）、严格遵循 `flags & 2` 闭合控制（杜绝未闭合线段飞线），自动提取建筑 `521`、橄榄绿 `520`、绿篱 `411`、水体 `301`、架空穿廊 `512`、雨棚 `522`、阶梯 `532` 与孤立大树 `417`。
+   - **OpenOrienteering Mapper（`.omap`）**：零静默丢弃通用 OOM XML 渲染引擎（支持 `--strict-omap` 与 `symbol_coverage.md` 覆盖审计），覆盖 CMYK 图层优先级排序、三次贝塞尔采样、镂空环（`even-odd`）、严格遵循 `flags & 2` 闭合控制、真实 XML `dash_length/break_length` 虚线周期、通用 `start/end/mid/dash_symbol` 切向挂载（含 `mid_symbols_per_spot`）、`pattern type="2"` 二维点阵填充、`text_symbol` 字体渲染及可选 `--base-pdf` 外部底图混用旁路，自动提取建筑 `521`、橄榄绿 `520`、绿篱 `411`、水体 `301`、架空穿廊 `512`、雨棚 `522`、阶梯 `532`、围墙/围栏 `515/518/513`、穿越点 `519` 与孤立大树 `417`。
    - **矢量 PDF（`.pdf`）**：自动换算比例尺与实景米坐标，按色彩语义抽取水体、建筑、橄榄绿、密林、陡崖与石块。
    - **栅格图片（`.png` / `.jpg`）**：生成带米制网格的可读底图并扫描障碍像素簇，支持无矢量源文件兜底。
 
@@ -28,7 +28,7 @@
    - **Stage 2（精确吸附 → 硬校验 → 实景拼图目检 → 四件套交付）**：矢量吸附落点，跑完 `validate_course.py` 硬拦截，生成每点 `55×55 m` / `130×130 m` 实景放大核验拼图逐格排查漂移后出图导出。
 
 3. **完整四件套专业交付（`scripts/render_course.py`, `scripts/export_formats.py`）**
-   - **专业成图**：纯净白边竞赛图（零侧栏 `pure_course_map.{pdf,png}`）、含 IOF 2018 八栏图形点标表赛事图（`event_sheet.{pdf,png}`）及逐点实景核验拼图（`verify_contact_sheet.png`）。
+   - **专业成图**：纯净白边竞赛图（零侧栏 `pure_course_map.{pdf,png}`）、含严格 `1:1` 正方格 IOF 2018 八栏图形点标表赛事图（`event_sheet.{pdf,png}`）、独立 300 DPI 点标说明表（`control_descriptions.{pdf,png}`）及逐点实景核验拼图（`verify_contact_sheet.png`）。
    - **离线交互审图器（`course_reviewer.html`）**：支持白边开关、多 `709` 禁区开关、A/B/C 多选路叠加与实时 SW/NW 双口径坐标读数。
    - **双口径 JSON（`course_export.json`）**：同时维护 `y_m`（SW）与 `y_m_from_north`（NW），直连 3D 定向模拟器。
    - **定向圈工业标准导出**：**Purple Pen（`.ppen`）**（含 `<special-object kind="out-of-bounds">` 临时禁区）+ **IOF XML 3.0（`CourseData`）**。

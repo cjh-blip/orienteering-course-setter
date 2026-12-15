@@ -19,7 +19,7 @@ Built to break naive AI "TSP perimeter loop" defaults by enforcing real internat
 ## Key Capabilities
 
 1. **Three Input Base-Map Channels (`scripts/parse_map.py`)**
-   - **OpenOrienteering Mapper (`.omap`)**: Native XML parser with CMYK Z-order priority, Bezier curve sampling, courtyard hole rings (`even-odd`), `flags & 2` open/closed subpath fidelity, and semantic feature extraction (`521`, `520`, `411`, `301`, `512`, `522`, `532`, `515`, `417`).
+   - **OpenOrienteering Mapper (`.omap`)**: Faithful generic OOM XML renderer (0 silent drops, `--strict-omap` audit + `symbol_coverage.md`), supporting CMYK Z-order priority, cubic Bezier sampling, courtyard hole rings (`even-odd`), `flags & 2` open/closed subpath fidelity, exact XML `dash_length`/`break_length` cycles, generic `start`/`end`/`mid`/`dash_symbol` placement (`mid_symbols_per_spot`, `rotatable`), `pattern type="2"` 2D point-lattice clipping, `text_symbol` CJK rendering, optional `--base-pdf` hybrid bypass, and semantic feature extraction (`521`, `520`, `411`, `301`, `512`, `522`, `532`, `515`, `518`, `513`, `519`, `417`).
    - **Vector PDF (`.pdf`)**: Exact scale-to-meter mapping + automatic extraction of water, olive green, dense forest, buildings, cliffs, and boulders.
    - **Raster PNG / JPG**: Grid-overlay wrapping + coarse obstacle cell clustering for collision checks.
 
@@ -28,7 +28,7 @@ Built to break naive AI "TSP perimeter loop" defaults by enforcing real internat
    - **Stage 2 (Precision Snap → Audit → 4-Piece Delivery)**: Snaps controls to extracted features, validates redlines, renders zoomed per-control contact sheets (`55×55 m` sprint / `130×130 m` forest) for drift inspection, and exports all deliverables.
 
 3. **Complete 4-Piece Championship Output Suite (`scripts/render_course.py`, `scripts/export_formats.py`)**
-   - **Competition Maps**: Pure sculpted white-edge course map (`pure_course_map.{pdf,png}`), full landscape event sheet with IOF 2018 graphical control descriptions (`event_sheet.{pdf,png}`), and zoomed verification grid (`verify_contact_sheet.png`).
+   - **Competition Maps**: Pure sculpted white-edge course map (`pure_course_map.{pdf,png}`), full landscape event sheet with strict `1:1` square-cell IOF 2018 graphical control descriptions (`event_sheet.{pdf,png}`), standalone 300 DPI control-description sheet (`control_descriptions.{pdf,png}`), and zoomed verification grid (`verify_contact_sheet.png`).
    - **Interactive Offline HTML Reviewer (`course_reviewer.html`)**: White-edge toggle, multi-`709` OOB overlay, A/B/C route-choice comparison, and live dual-origin coordinate HUD.
    - **Dual-Origin Course JSON (`course_export.json`)**: Compatible with 3D simulators (maintaining `y_m + y_m_from_north == map_height_m`).
    - **Standard Exchange Formats**: **Purple Pen (`.ppen`)** with `<special-object kind="out-of-bounds">` + **IOF XML 3.0 (`CourseData`)**.

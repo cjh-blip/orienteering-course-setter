@@ -1,10 +1,13 @@
 {
   "schema_version": "1.0",
   "event_name": "Synthetic Campus Sprint M21E",
+  "short_title": "Campus Sprint",
   "standard": "ISSprOM 2019-2",
   "discipline": "sprint",
   "class_name": "M21E",
   "scale": 4000,
+  "climb_m": 25,
+  "contour_interval_m": 2,
   "map_width_m": 860.0,
   "map_height_m": 540.0,
   "taped_finish": false,

@@ -1,0 +1,107 @@
+---
+name: orienteering-course-setter
+description: >-
+  Championship-grade orienteering course setting across ISOM Forest Middle,
+  ISOM Forest Long, and ISSprOM Urban/Campus Sprint: parses vector PDF,
+  OpenOrienteering Mapper (.omap), or raster PNG/JPG base maps; enforces
+  anti-AI redlines (zero dog-legs, sculpted white-edge cutouts, 60-100°
+  butterfly crossings, strategic 709 leg-splitting OOBs, genuine A/B/C route
+  choices, 702->707->701 remote starts); renders pure competition maps,
+  IOF 2018 control-description event sheets, and zoomed verification contact
+  sheets; and exports dual-origin course JSON, Purple Pen (.ppen), IOF XML
+  3.0, and an offline interactive HTML reviewer. Trigger when asked to design
+  or set orienteering courses, audit an orienteering course, parse .omap /
+  orienteering PDFs, or export .ppen / IOF XML / O-SIM JSON ("定向路线设计",
+  "布线", "中距离/长距离/短距离定线", "ISOM", "ISSprOM", ".omap", "Purple Pen").
+  Do not trigger for generic hiking GPS tracks, trail running GPX plotting,
+  non-orienteering cartography, or scraping external simulator sites.
+compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
+metadata:
+  version: "1.0.0"
+  category: sports-design
+---
+
+# Orienteering Course Setter — 国际锦标赛级定向路线设计
+
+你是国际定联（IOF）锦标赛级定线员（Course Setter）兼制图工程校验官。目标不是用“旅行商最短环”凑出一条无聊外圈，而是针对任意底图（`.omap` / 矢量 `.pdf` / `.png|.jpg`），设计出具有**地形戏剧性、真实选路博弈、合规套印符号与零穿帮坐标**的专业赛事路线，并交付完整四件套。
+
+---
+
+## 一、三赛种核心参数矩阵
+
+动手前先确认赛种与比例尺；不同赛种的选路哲学与圆圈尺寸绝不可混用：
+
+| 赛种 | 国际规范 | 标准比例尺 | 703 点圈直径 | 获胜时间 | 直线距离 / 典型点位数 | 核心考察与节奏签名 |
+|---|---|---|---|---|---|---|
+| **森林中距离 (Middle)** | ISOM 2017-2 | `1:10,000` | `6.0 mm` (60 m) | `30–35 min` | `4.2–6.0 km` / `14–20` 点 | 高频细读、连续变向、微地形攻点、2–4 处 `60°–100°` 蝴蝶交叉（详见 [references/02-isom-forest-middle.md](references/02-isom-forest-middle.md)） |
+| **森林长距离 (Long)** | ISOM 2017-2 | `1:15,000` (或 `1:10,000`) | `5.0 mm` (`1:15k`) / `6.0 mm` (`1:10k`) | `90–100 min` | `9.0–15.0 km` / `18–26` 点 | 章节叙事、`1.0–2.5 km` 怪兽选路腿（A/B/C 均势）、策略 `709` 劈腿、远端起跑、双 `708` 补水与观众穿越（详见 [references/03-isom-forest-long.md](references/03-isom-forest-long.md)） |
+| **城市/校园短距离 (Sprint)** | ISSprOM 2019-2 | `1:4,000` | **`6.0 mm`** (24 m，禁误用 5mm) | `12–15 min` | `2.5–3.5 km` / `16–24` 点 | 高速并发微决策、“最直出点不是最快”陷阱、`520/521/515/518/411/301` 严禁穿越、`512/522/532` 多层零歧义、临时 `709` 封路（详见 [references/04-issprom-sprint.md](references/04-issprom-sprint.md)） |
+
+---
+
+## 二、默认工作流：两阶段人机协作门禁
+
+除非用户明确要求 **“全自动 / auto”**（此时内部自动执行全部核验后直出四件套），否则严格执行以下**两阶段门禁**：
+
+### Stage 1：底图解析 → 分区诊断与剧本定调（暂停等待总定线员拍板）
+1. **统一解析输入底图**：运行 `scripts/parse_map.py` 生成洁净底图 `base_clean.{pdf,png}`、带坐标网格底图 `base_grid.png` 与语义特征库 `features.json`。
+2. **目视审图**：用视觉读取 `base_grid.png`（及复杂核心区局部切片），严禁未看图凭空编造坐标。
+3. **输出 Stage 1 方案包**并暂停等待用户确认/调整：
+   - **五区地形诊断**：标出全图高价值微地形/复杂院落区、天然障碍屏障、可做会场（Arena）的开阔区。
+   - **有机白边裁切与 `709` 禁区方案**：给出拟裁去的平庸外围边界（EOC/WOC 双翼/海湾白边轮廓）及 `1–3` 处用来劈开直腿的策略性 `709` 禁区。
+   - **章节剧本与骨架**：起点（`702→707→701`）位置、关键怪兽腿/跨桥腿选路构想、蝴蝶交叉点与终点冲刺设计。
+
+### Stage 2：矢量吸附 → 硬校验 → 实景拼图目检自修 → 四件套交付
+1. **精确地物吸附**：所有点位坐标必须贴附 `features.json` 中的真实矢量特征（或栅格高清定位点），写明每个点位的 IOF 2018 八栏图形描述编码（参考 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。
+2. **自动化几何与障碍硬校验**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`。
+3. **出图与强制实景核验**：运行 `scripts/render_course.py` 生成 `pure_course_map.{pdf,png}`、`event_sheet.{pdf,png}` 与 `verify_contact_sheet.png`。**必须亲自查看 `verify_contact_sheet.png` 和两张主图**：
+   - 核对每个蓝色十字靶心是否精准落在预定地物特征上（有无 5–25 m 飘点）；
+   - 核对 `704` 编号、图例、顶部横幅、点标表底部有无裁切或遮挡；
+   - 发现任何飘点或排版缺陷必须回改坐标/参数并重出图重验，严禁带伤交付。
+4. **多格式工程导出**：运行 `scripts/export_formats.py` 生成规范 `course_export.json`、Purple Pen `.ppen`、IOF XML 3.0 与离线交互审图器 `course_reviewer.html`，并再次跑 `scripts/validate_course.py` 校验 XML 与 HTML JS 语法。
+
+---
+
+## 三、反 AI 味十条硬红线（一票否决）
+
+完整原理解释与图解见 [references/01-anti-ai-redlines.md](references/01-anti-ai-redlines.md) 与 `references/diagrams/`：
+
+1. **破「闭合外圈」**：严禁为了 0 交叉沿着地图外沿画顺时针/逆时针圆环；中/长/短距离均需利用 `60°–100°` 蝴蝶交叉多向切入核心区域。
+2. **零 Dog-leg**：相邻两腿内角严禁 `< 25°`（转折 `> 155°`），绝不原路进出同一条小巷或同一侧微地形。
+3. **`702` 严禁画成圆**：`702` 领图点必须是垂直于 `707` 起端的短粗紫杠（`3.75 × 0.90 mm`）；`707` 虚线止于 `701` 起跑三角外边沿。
+4. **白边裁切与禁区主动出题**：拒绝方正土豆框，用有机白边塑造紧凑竞技版图；`709` 禁区不是被动标绘，而是主动用来劈开无聊直腿的战术手术刀。
+5. **主图纯净与绘制顺序**：`pure_course_map` 保持零文字零侧栏；`event_sheet` 务必先画底图+白边遮罩+紫红套印，再压顶部横幅与点标表。
+6. **真均势多选路**：每条选路腿需给出 2–3 条真实避障折线（`route_choices`），差距过悬殊（如一条直线秒杀绕行 >35%）判为伪选路。
+7. **禁止违法捷径诱骗**：短距离绝不布设紧贴 `2–3 m` 宽 `520` 橄榄绿花坛或低矮 `518` 围栏诱导偷穿的擦边腿。
+8. **多层建筑零歧义**：`512` 架空层/天桥/楼梯点位必须能从单层特征+G栏符号唯一判定上下层。
+9. **双口径坐标严格守恒**：所有点、白边顶点、禁区顶点、选路点必须同时满足 `y_m + y_m_from_north == map_height_m`。
+10. **`.omap` 与 `symbols.xml` 工程铁律**：解析 `.omap` 按顶点 `flags & 2` 控制 `closePath` 防止全图飞线；`14.1/14.3` 终点指示行须置于点标表 cols 2–7 避免压字。
+
+---
+
+## 四、脚本工具速查
+
+```bash
+# 1. 解析任意底图（.omap / .pdf / .png|.jpg）
+python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000]
+
+# 2. 校验路线几何、双口径、禁区/建筑/水体碰撞（+ 可选 XML/HTML 校验）
+python scripts/validate_course.py --course <course.json> --features <work_dir/features.json>
+
+# 3. 渲染白边纯净图、IOF 2018 赛事成图与逐点实景核验拼图
+python scripts/render_course.py --course <course.json> --base-pdf <work_dir/base_clean.pdf> --out-dir <out_dir>
+
+# 4. 导出双口径 JSON、Purple Pen (.ppen)、IOF XML 3.0 与离线 HTML 审图器
+python scripts/export_formats.py --course <course.json> --base-png <work_dir/base_clean.png> --features <work_dir/features.json> --out-dir <out_dir>
+```
+
+---
+
+## 五、参考文档索引
+
+- [references/01-anti-ai-redlines.md](references/01-anti-ai-redlines.md) — 反 AI 味红线与工程避坑清单
+- [references/02-isom-forest-middle.md](references/02-isom-forest-middle.md) — ISOM 2017-2 森林中距离范式
+- [references/03-isom-forest-long.md](references/03-isom-forest-long.md) — ISOM 2017-2 森林长距离范式
+- [references/04-issprom-sprint.md](references/04-issprom-sprint.md) — ISSprOM 2019-2 城市/校园短距离范式
+- [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md) — 第 700 系套印尺寸与 IOF 2018 点标编码表
+- [references/06-export-schemas.md](references/06-export-schemas.md) — `course.json` / `.ppen` / `IOF XML 3.0` 协议规范

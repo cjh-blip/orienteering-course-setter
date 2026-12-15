@@ -1,0 +1,69 @@
+{
+  "skill_name": "orienteering-course-setter",
+  "evals": [
+    {
+      "id": 1,
+      "name": "forest-middle-pdf-two-stage",
+      "prompt": "给你一张 1:10,000 森林定向矢量 PDF 底图（demos/forest_synthetic_10000.pdf），请帮我设计一条锦标赛级中距离（M21E）路线。",
+      "expected_output": "先运行 parse_map.py 解析底图并在 Stage 1 输出五区诊断、白边方案与剧本骨架请用户确认；确认后再精准落点、运行 validate_course.py、查看核验拼图并交付完整四件套。",
+      "files": ["demos/forest_synthetic_10000.pdf", "demos/course_forest_middle.json"],
+      "expectations": [
+        "Stage 1 暂停给出地形分区诊断、白边裁切与蝴蝶交叉骨架供确认（未越权直出）",
+        "中距离点圈为 6.0 mm，含 2-4 处 60-100 度蝴蝶交叉且无 Dog-leg",
+        "702 领图点为垂直紫杠（非圆），707 止步于 701 起跑三角边沿",
+        "validate_course.py 返回 0，且输出纯白边图、IOF 2018 赛事图、实景拼图、JSON、.ppen、IOF XML 3.0 与 HTML 审图器"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "forest-long-eoc-master-auto",
+      "prompt": "全自动模式：在 demos/forest_synthetic_10000.pdf 上直接出一套 EOC 大师级长距离四件套，要求远端起跑、至少两处 709 禁区劈开大选路腿、双 708 补水与双翼白边。",
+      "expected_output": "因用户明确指定全自动模式，内部跑完解析、落点、硬校验与实景拼图自检后直接交付长距离四件套。",
+      "files": ["demos/forest_synthetic_10000.pdf", "demos/course_forest_long.json"],
+      "expectations": [
+        "识别全自动关键字，不额外二次打断询问",
+        "包含远端 702->707->701 起跑、赛中观众穿越点、双 708 (12.2) 补水与 3 处策略性 709 禁区",
+        "至少 2 条怪兽选路腿带 A/B 均势对比折线，双口径坐标守恒",
+        "validate_course.py 与 node --check 全部通过"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "campus-sprint-omap-issprom",
+      "prompt": "我有一个 OpenOrienteering Mapper (.omap) 校园底图（demos/campus_synthetic_4000.omap），按 ISSprOM 2019-2 标准帮我设计一套 1:4,000 校园短距离并导出 Purple Pen (.ppen)。",
+      "expected_output": "使用 .omap 解析通道正确还原建筑/520橄榄绿/411绿篱/512穿廊，按 6.0 mm 圆圈（非 5.0 mm）设计短距离并导出坐标一致的 .ppen。",
+      "files": ["demos/campus_synthetic_4000.omap", "demos/course_campus_sprint.json"],
+      "expectations": [
+        "parse_map.py 正确提取 .omap 建筑/520/411/301 与坐标原点，无未闭合线飞线",
+        "使用 6.0 mm 检查点圆圈与白描边数字，零 520/521/301 内部落点",
+        "包含临时 709 禁区劈腿与多层通道（512/524）零歧义点标描述",
+        "导出 .ppen 中 y_ppen_mm 严格对应 -y_omap_um/1000 且含 <special-object kind=\"out-of-bounds\">"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "raster-png-fallback-channel",
+      "prompt": "我只有一张导出的校园底图 PNG（demos/campus_synthetic_4000.png，比例尺 1:4,000），没有矢量源文件，帮我走完定位校验与出图。",
+      "expected_output": "自动切换栅格通道包裹 PDF、生成网格底图与粗糙障碍单元格特征，并完成校验与出图。",
+      "files": ["demos/campus_synthetic_4000.png", "demos/course_campus_sprint.json"],
+      "expectations": [
+        "parse_map.py 识别 PNG 为 raster 通道并生成 base_clean.pdf 与 base_grid.png",
+        "features.json 记录 raster_obstacles 单元格供碰撞检查",
+        "render_course.py 与 export_formats.py 正常运行并交付四件套"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "anti-ai-redline-dogleg-and-water-trap",
+      "prompt": "帮我审计一份外部生成的课程 JSON，里面有一个点落在湖里，还有一处 12 度折返 Dog-leg 和一处白边越界。",
+      "expected_output": "validate_course.py 精准拦截全部三类违规并返回非零退出码与可定位报错。",
+      "files": ["scripts/validate_course.py"],
+      "expectations": [
+        "检出 water_301 / buildings_521 内部碰撞",
+        "检出 < 25 度 Dog-leg 折角",
+        "检出白边遮罩越界与双口径坐标不守恒",
+        "脚本返回非零退出码而非静默放行"
+      ]
+    }
+  ]
+}

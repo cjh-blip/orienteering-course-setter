@@ -1,0 +1,79 @@
+# 数据导出协议规范（`course.json` / `.ppen` / `IOF XML 3.0`）
+
+---
+
+## 一、通用课程 `course.json` 规范（兼容 O-SIM 双口径）
+
+为避免数学笛卡尔（SW 原点向上）与 PDF/图像/Web Canvas（NW 原点向下）混用引发镜像错位，所有点位、遮罩、禁区与选路折线必须同时维持**双口径坐标**：
+
+```json
+{
+  "schema_version": "1.0",
+  "event_name": "Demo Event",
+  "standard": "ISOM 2017-2",
+  "discipline": "middle | long | sprint",
+  "scale": 10000,
+  "map_width_m": 2000.0,
+  "map_height_m": 2000.0,
+  "start_taped_route": {
+    "nw": [[x1, y1_nw], [x2, y2_nw]],
+    "sw": [[x1, y1_sw], [x2, y2_sw]],
+    "distance_m": 120.0
+  },
+  "white_mask_polygon_nw": [[x, y_nw], "..."],
+  "white_mask_polygon_sw": [[x, y_sw], "..."],
+  "forbidden_709_polygons_nw": [
+    {"id": "709-A", "name_cn": "...", "poly_nw": [[x, y_nw], "..."]}
+  ],
+  "forbidden_709_polygons_sw": [
+    {"id": "709-A", "name_cn": "...", "poly_sw": [[x, y_sw], "..."]}
+  ],
+  "refreshment_ids": ["7", "15"],
+  "points": [
+    {
+      "id": "S | 1..N | F",
+      "code": "S | 31.. | F",
+      "x_m": 100.0,
+      "y_m": 1900.0,
+      "y_m_from_north": 100.0,
+      "isom_code": "701 | 703 | 706",
+      "feature_cn": "...",
+      "feature_en": "...",
+      "iof_cols": {"A": "1", "B": "31", "C": "", "D": "1.10", "E": "", "F": "", "G": "", "H": ""},
+      "iof_text": "..."
+    }
+  ],
+  "route_choices": [
+    {
+      "leg_id": "4->5",
+      "title": "...",
+      "options": [
+        {"name": "A...", "color": "#16a34a", "summary": "...", "pts_nw": [[x, y]], "pts_sw": [[x, y]]}
+      ]
+    }
+  ]
+}
+```
+
+硬约束：`abs(y_m + y_m_from_north - map_height_m) <= 0.05`。
+
+---
+
+## 二、Purple Pen（`.ppen`）XML 导出协议
+
+- 根标签 `<course-scribe-event>`，含 `<event id="1">`、`n` 个 `<control>`、`<course id="1" kind="normal" order="1">`、链表结构的 `<course-control>`，以及临时禁区 `<special-object id="..." kind="out-of-bounds">`（和补水点 `<special-object kind="water">`）。
+- **坐标变换（与 `.omap` 对接时）**：
+  - `.omap` 原始单位为微米（`1000 units = 1 mm`），Y 轴向下；
+  - Purple Pen `<location x="..." y="..."/>` 单位为毫米（`mm`），**Y 轴向上**：
+    `x_ppen_mm = (x0_um + x_m / um_to_m) / 1000.0`
+    `y_ppen_mm = -(y0_um + y_m_from_north / um_to_m) / 1000.0`
+  - 若底图非 `.omap`（如 PDF/PNG），直接按本地 SW 毫米映射：`x_ppen_mm = x_m * 1000.0 / scale`，`y_ppen_mm = y_m * 1000.0 / scale`。
+
+---
+
+## 三、IOF XML 3.0（`CourseData`）导出协议
+
+- 命名空间 `xmlns="http://www.orienteering.org/datastandard/3.0"`，`iofVersion="3.0"`。
+- `<Map><Scale>` + `<MapPositionTopLeft>` + `<MapPositionBottomRight>`（单位 `mm`）。
+- `<Control type="Start|Control|Finish">` 含 `<Id>` 与 `<MapPosition x="..." y="..." unit="mm"/>`（SW 原点向上，供 Livelox / OCAD / 计分软件直读）。
+- `<Course>` 含 `<Length>`（米）与有序 `<CourseControl>` 及 `<LegLength>`。

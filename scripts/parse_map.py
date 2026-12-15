@@ -1,0 +1,583 @@
+"""
+Unified 3-channel orienteering base map parser & gridded visualizer:
+  Channel A: OpenOrienteering Mapper (.omap XML) -> clean vector PDF/PNG + grid + features.json
+  Channel B: Vector PDF (.pdf) -> clean vector PDF/PNG + grid + color-classified features.json
+  Channel C: Raster image (.png/.jpg/.jpeg) -> wrapped PDF/PNG + grid + coarse RGB obstacle cells
+
+All coordinates in `features.json` use local NW meters: x_m east, y_m south (0 at top-left).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import shutil
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+import fitz  # PyMuPDF
+from PIL import Image
+
+OOM_NS = {"m": "http://openorienteering.org/apps/mapper/xml/v2"}
+UM_TO_MM = 1.0 / 1000.0
+MM_TO_PT = 72.0 / 25.4
+UM_TO_PT = UM_TO_MM * MM_TO_PT
+
+
+def _cmyk_to_rgb(c: float, m: float, y: float, k: float) -> tuple[float, float, float]:
+    return (
+        round(max(0.0, min(1.0, (1.0 - c) * (1.0 - k))), 4),
+        round(max(0.0, min(1.0, (1.0 - m) * (1.0 - k))), 4),
+        round(max(0.0, min(1.0, (1.0 - y) * (1.0 - k))), 4),
+    )
+
+
+def _sample_cubic(p0, p1, p2, p3, steps: int = 7) -> list[tuple[float, float]]:
+    pts = []
+    for i in range(1, steps + 1):
+        t = i / steps
+        mt = 1.0 - t
+        pts.append((
+            (mt**3) * p0[0] + 3 * (mt**2) * t * p1[0] + 3 * mt * (t**2) * p2[0] + (t**3) * p3[0],
+            (mt**3) * p0[1] + 3 * (mt**2) * t * p1[1] + 3 * mt * (t**2) * p2[1] + (t**3) * p3[1],
+        ))
+    return pts
+
+
+def _expand_subpath(pts: list[tuple[float, float, int]]) -> list[tuple[float, float]]:
+    out: list[tuple[float, float]] = []
+    n = len(pts)
+    i = 0
+    while i < n:
+        x, y, flg = pts[i]
+        if not out:
+            out.append((x, y))
+        if (flg & 1) and i + 3 < n:
+            out.extend(_sample_cubic((x, y), pts[i + 1][:2], pts[i + 2][:2], pts[i + 3][:2], steps=7))
+            i += 3
+        else:
+            if out[-1] != (x, y):
+                out.append((x, y))
+            i += 1
+    return out
+
+
+def _parse_oom_coords(text: str | None) -> list[tuple[list[tuple[float, float]], bool]]:
+    if not text:
+        return []
+    raw: list[tuple[float, float, int]] = []
+    for tok in text.strip().split(";"):
+        tok = tok.strip()
+        if not tok:
+            continue
+        parts = tok.split()
+        if len(parts) < 2:
+            continue
+        raw.append((float(parts[0]), float(parts[1]), int(parts[2]) if len(parts) >= 3 else 0))
+    if not raw:
+        return []
+    subpaths: list[tuple[list[tuple[float, float]], bool]] = []
+    cur: list[tuple[float, float, int]] = []
+    for x, y, flg in raw:
+        cur.append((x, y, flg))
+        if flg & 16:  # HolePoint / subpath break
+            subpaths.append((_expand_subpath(cur), bool(cur[-1][2] & 2)))
+            cur = []
+    if cur:
+        subpaths.append((_expand_subpath(cur), bool(cur[-1][2] & 2)))
+    return [(sp, cl) for sp, cl in subpaths if len(sp) >= 1]
+
+
+def _poly_area_centroid(ring: list[tuple[float, float]]) -> tuple[float, float, float]:
+    if len(ring) < 3:
+        xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+        return (0.0, sum(xs) / len(xs), sum(ys) / len(ys))
+    a = cx = cy = 0.0
+    n = len(ring)
+    for i in range(n):
+        x0, y0 = ring[i]
+        x1, y1 = ring[(i + 1) % n]
+        cross = x0 * y1 - x1 * y0
+        a += cross
+        cx += (x0 + x1) * cross
+        cy += (y0 + y1) * cross
+    a *= 0.5
+    if abs(a) < 1e-6:
+        xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+        return (0.0, sum(xs) / len(xs), sum(ys) / len(ys))
+    return (abs(a), cx / (6.0 * a), cy / (6.0 * a))
+
+
+def _hatch_subpaths(subpaths_pt, angle_rad: float, spacing_pt: float, lw_pt: float, rgb, shape: fitz.Shape):
+    if spacing_pt <= 0.1 or not subpaths_pt:
+        return
+    ca, sa = math.cos(-angle_rad), math.sin(-angle_rad)
+    ica, isa = math.cos(angle_rad), math.sin(angle_rad)
+    rot_rings = []
+    min_y, max_y = float("inf"), float("-inf")
+    for ring in subpaths_pt:
+        if len(ring) < 3:
+            continue
+        rr = []
+        for x, y in ring:
+            rx, ry = x * ca - y * sa, x * sa + y * ca
+            rr.append((rx, ry))
+            min_y, max_y = min(min_y, ry), max(max_y, ry)
+        rot_rings.append(rr)
+    if not rot_rings or max_y <= min_y:
+        return
+    y = math.floor(min_y / spacing_pt) * spacing_pt
+    while y <= max_y:
+        xs = []
+        for rr in rot_rings:
+            n = len(rr)
+            for i in range(n):
+                x1, y1 = rr[i]
+                x2, y2 = rr[(i + 1) % n]
+                if (y1 <= y < y2) or (y2 <= y < y1):
+                    xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+        xs.sort()
+        for k in range(0, len(xs) - 1, 2):
+            xa, xb = xs[k], xs[k + 1]
+            if xb - xa >= 0.2:
+                shape.draw_line(fitz.Point(xa * ica - y * isa, xa * isa + y * ica),
+                                fitz.Point(xb * ica - y * isa, xb * isa + y * ica))
+        y += spacing_pt
+    shape.finish(color=rgb, width=max(0.25, lw_pt), lineCap=0, closePath=False)
+
+
+def _collect_oom_cmds(sym_el, subpaths_um, rotation, sym_by_id, colors, cmds, code_override=None):
+    stype = sym_el.attrib.get("type")
+    code = code_override or sym_el.attrib.get("code", "")
+    if stype == "16":
+        comb = sym_el.find("./m:combined_symbol", OOM_NS)
+        if comb is not None:
+            for part in comb.findall("./m:part", OOM_NS):
+                if part.attrib.get("private") == "true":
+                    sub = part.find("./m:symbol", OOM_NS)
+                    if sub is not None:
+                        _collect_oom_cmds(sub, subpaths_um, rotation, sym_by_id, colors, cmds, code)
+                else:
+                    ref = part.attrib.get("symbol")
+                    if ref and ref in sym_by_id:
+                        _collect_oom_cmds(sym_by_id[ref], subpaths_um, rotation, sym_by_id, colors, cmds, code)
+        return
+    if stype == "4":
+        area = sym_el.find("./m:area_symbol", OOM_NS)
+        if area is None:
+            return
+        ic = int(area.attrib.get("inner_color", "-1"))
+        if ic >= 0 and ic in colors:
+            cmds.append((ic, "area_fill", {"subpaths": subpaths_um, "rgb": colors[ic], "code": code}))
+        for pat in area.findall("./m:pattern", OOM_NS):
+            pc = int(pat.attrib.get("color", "-1"))
+            if pat.attrib.get("type", "1") == "1" and pc >= 0 and pc in colors:
+                cmds.append((pc, "area_hatch", {
+                    "subpaths": subpaths_um, "rgb": colors[pc],
+                    "angle": float(pat.attrib.get("angle", "0")),
+                    "spacing_um": float(pat.attrib.get("line_spacing", "1000")),
+                    "width_um": float(pat.attrib.get("line_width", "150")),
+                    "code": code,
+                }))
+        return
+    if stype == "2":
+        line = sym_el.find("./m:line_symbol", OOM_NS)
+        if line is None:
+            return
+        lc = int(line.attrib.get("color", "-1"))
+        lw = float(line.attrib.get("line_width", "0"))
+        has_dashes = line.attrib.get("dashed") == "true" or ("512.200" in code) or ("dash" in sym_el.attrib.get("name", "").lower())
+        if lc >= 0 and lw > 0 and lc in colors:
+            cmds.append((lc, "line", {"subpaths": subpaths_um, "rgb": colors[lc], "width_um": lw, "dashed": has_dashes, "code": code}))
+        borders = line.find("./m:borders", OOM_NS)
+        if borders is not None:
+            for bd in borders.findall("./m:border", OOM_NS):
+                bc = int(bd.attrib.get("color", "-1"))
+                bw = float(bd.attrib.get("width", "100"))
+                bshift = float(bd.attrib.get("shift", "0"))
+                if bc >= 0 and bw > 0 and bc in colors:
+                    cmds.append((bc, "line_border", {"subpaths": subpaths_um, "rgb": colors[bc], "width_um": bw, "shift_um": lw * 0.5 + bshift, "code": code}))
+        mid_wrap = line.find("./m:mid_symbol/m:symbol", OOM_NS)
+        if mid_wrap is not None:
+            cmds.append((11, "line_midsym", {"subpaths": subpaths_um, "seg_um": max(400.0, float(line.attrib.get("segment_length", "2000"))), "code": code}))
+        return
+    if stype == "1":
+        pt = sym_el.find("./m:point_symbol", OOM_NS)
+        if pt is None:
+            return
+        x0, y0 = subpaths_um[0][0][0]
+        ir = float(pt.attrib.get("inner_radius", "0"))
+        ic = int(pt.attrib.get("inner_color", "-1"))
+        ow = float(pt.attrib.get("outer_width", "0"))
+        oc = int(pt.attrib.get("outer_color", "-1"))
+        if ic >= 0 and ir > 0 and ic in colors:
+            cmds.append((ic, "pt_circle", {"x": x0, "y": y0, "r_um": ir, "fill": colors[ic], "stroke": None, "w_um": 0}))
+        if oc >= 0 and ow > 0 and oc in colors:
+            cmds.append((oc, "pt_circle", {"x": x0, "y": y0, "r_um": ir + ow * 0.5, "fill": None, "stroke": colors[oc], "w_um": ow}))
+        for el in pt.findall("./m:element", OOM_NS):
+            sub_s, sub_o = el.find("./m:symbol", OOM_NS), el.find("./m:object", OOM_NS)
+            if sub_s is None or sub_o is None:
+                continue
+            cs_el = sub_o.find("./m:coords", OOM_NS)
+            sub_cs = _parse_oom_coords(cs_el.text if cs_el is not None else "")
+            if not sub_cs:
+                continue
+            ca, sa = math.cos(-rotation), math.sin(-rotation)
+            trans = [([(x0 + px * ca - py * sa, y0 + px * sa + py * ca) for px, py in sp], cl) for sp, cl in sub_cs]
+            _collect_oom_cmds(sub_s, trans, 0.0, sym_by_id, colors, cmds, code)
+
+
+def _render_grid_png(clean_pdf: Path, out_grid: Path, w_m: float, h_m: float, grid_step_m: float, dpi: int = 160) -> None:
+    doc = fitz.open(clean_pdf)
+    page = doc[0]
+    w_pt, h_pt = page.rect.width, page.rect.height
+    m_to_pt = w_pt / w_m
+    shape = page.new_shape()
+    step = int(grid_step_m)
+    major = step * 5
+    for gx in range(0, int(w_m) + 1, step):
+        xp = gx * m_to_pt
+        shape.draw_line(fitz.Point(xp, 0), fitz.Point(xp, h_pt))
+        shape.finish(color=(0.0, 0.35, 0.78) if gx % major == 0 else (0.15, 0.55, 0.85),
+                     width=0.75 if gx % major == 0 else 0.3, stroke_opacity=0.6, closePath=False)
+        page.insert_text(fitz.Point(xp + 2, 11), f"{gx}", fontsize=8, color=(0, 0.25, 0.6))
+    for gy in range(0, int(h_m) + 1, step):
+        yp = gy * m_to_pt
+        shape.draw_line(fitz.Point(0, yp), fitz.Point(w_pt, yp))
+        shape.finish(color=(0.0, 0.35, 0.78) if gy % major == 0 else (0.15, 0.55, 0.85),
+                     width=0.75 if gy % major == 0 else 0.3, stroke_opacity=0.6, closePath=False)
+        page.insert_text(fitz.Point(3, yp + 9), f"{gy}", fontsize=8, color=(0, 0.25, 0.6))
+    shape.commit()
+    page.get_pixmap(dpi=dpi, alpha=False).save(out_grid)
+    doc.close()
+
+
+def _empty_features() -> dict[str, list]:
+    return {
+        "buildings_521": [], "oob_520": [], "impassable_veg_411": [], "water_301": [],
+        "existing_oob_709": [], "underpasses_512": [], "canopies_522": [], "stairs_532": [],
+        "impassable_walls_515": [], "impassable_fences_518": [], "passable_walls_513": [],
+        "prominent_trees_417": [], "manmade_531": [], "boulders_204": [], "cliffs_201": [],
+        "raster_obstacles": [],
+    }
+
+
+def parse_omap(in_path: Path, out_dir: Path, scale_override: int | None, grid_step: float) -> dict[str, Any]:
+    root = ET.parse(in_path).getroot()
+    georef = root.find(".//m:georeferencing", OOM_NS)
+    scale = scale_override or (int(georef.attrib.get("scale", "4000")) if georef is not None else 4000)
+    um_to_m = scale * 1e-6
+
+    colors = {
+        int(c.attrib["priority"]): _cmyk_to_rgb(float(c.attrib["c"]), float(c.attrib["m"]), float(c.attrib["y"]), float(c.attrib["k"]))
+        for c in root.findall(".//m:colors/m:color", OOM_NS)
+    }
+    sym_by_id = {s.attrib["id"]: s for s in root.findall(".//m:symbols/m:symbol", OOM_NS) if "id" in s.attrib}
+    parts = root.findall(".//m:parts/m:part", OOM_NS)
+    objs = (parts[0].findall("./m:objects/m:object", OOM_NS) or parts[0].findall(".//m:object", OOM_NS)) if parts else root.findall(".//m:object", OOM_NS)
+
+    raw_objs, raw_x, raw_y = [], [], []
+    for o in objs:
+        sid = o.attrib.get("symbol")
+        if sid is None or sid == "-3":
+            continue
+        cs_el = o.find("./m:coords", OOM_NS)
+        subpaths = _parse_oom_coords(cs_el.text if cs_el is not None else None)
+        if not subpaths:
+            continue
+        rot = float(o.attrib.get("rotation", "0") or 0.0)
+        raw_objs.append((sid, subpaths, rot))
+        for sp, _cl in subpaths:
+            for x, y in sp:
+                raw_x.append(x)
+                raw_y.append(y)
+
+    rx_s, ry_s = sorted(raw_x), sorted(raw_y)
+    qx1, qx99 = rx_s[int(0.005 * len(rx_s))], rx_s[min(len(rx_s) - 1, int(0.995 * len(rx_s)))]
+    qy1, qy99 = ry_s[int(0.005 * len(ry_s))], ry_s[min(len(ry_s) - 1, int(0.995 * len(ry_s)))]
+    buf_um = 80.0 / um_to_m
+    parsed_objs, all_x, all_y = [], [], []
+    for sid, subpaths, rot in raw_objs:
+        xs_o = [x for sp, _ in subpaths for x, _ in sp]
+        ys_o = [y for sp, _ in subpaths for _, y in sp]
+        if min(xs_o) < qx1 - buf_um or max(xs_o) > qx99 + buf_um or min(ys_o) < qy1 - buf_um or max(ys_o) > qy99 + buf_um:
+            continue
+        parsed_objs.append((sid, subpaths, rot))
+        all_x.extend(xs_o)
+        all_y.extend(ys_o)
+
+    pad_um = int(round(10.0 / um_to_m))
+    x0_um, y0_um = min(all_x) - pad_um, min(all_y) - pad_um
+    w_um, h_um = (max(all_x) - min(all_x)) + 2 * pad_um, (max(all_y) - min(all_y)) + 2 * pad_um
+    w_m, h_m = round(w_um * um_to_m, 2), round(h_um * um_to_m, 2)
+    w_pt, h_pt = w_um * UM_TO_PT, h_um * UM_TO_PT
+
+    to_pt = lambda xu, yu: fitz.Point((xu - x0_um) * UM_TO_PT, (yu - y0_um) * UM_TO_PT)
+    to_m = lambda xu, yu: (round((xu - x0_um) * um_to_m, 2), round((yu - y0_um) * um_to_m, 2))
+
+    cmds, features = [], _empty_features()
+    for sid, subpaths, rot in parsed_objs:
+        sym = sym_by_id.get(sid)
+        if sym is None:
+            continue
+        code = sym.attrib.get("code", "")
+        _collect_oom_cmds(sym, subpaths, rot, sym_by_id, colors, cmds, code)
+        outer = subpaths[0][0]
+        outer_m = [to_m(x, y) for x, y in outer]
+        if code.startswith("521") and len(outer) >= 3:
+            a, cx, cy = _poly_area_centroid(outer)
+            features["buildings_521"].append({"cx": to_m(cx, cy)[0], "cy": to_m(cx, cy)[1], "pts": outer_m})
+        elif code.startswith("520") and len(outer) >= 3:
+            a, cx, cy = _poly_area_centroid(outer)
+            features["oob_520"].append({"cx": to_m(cx, cy)[0], "cy": to_m(cx, cy)[1], "pts": outer_m})
+        elif code.startswith("411") and len(outer) >= 3:
+            a, cx, cy = _poly_area_centroid(outer)
+            features["impassable_veg_411"].append({"cx": to_m(cx, cy)[0], "cy": to_m(cx, cy)[1], "pts": outer_m})
+        elif code.startswith("301") and len(outer) >= 3:
+            a, cx, cy = _poly_area_centroid(outer)
+            features["water_301"].append({"cx": to_m(cx, cy)[0], "cy": to_m(cx, cy)[1], "pts": outer_m})
+        elif (code.startswith("709") or code.startswith("708")) and len(outer) >= 3:
+            a, cx, cy = _poly_area_centroid(outer)
+            features["existing_oob_709"].append({"code": code, "cx": to_m(cx, cy)[0], "cy": to_m(cx, cy)[1], "pts": outer_m})
+        elif code.startswith("512"):
+            features["underpasses_512"].append({"code": code, "pts": outer_m})
+        elif code.startswith("522") and len(outer) >= 3:
+            features["canopies_522"].append({"pts": outer_m})
+        elif code.startswith("532"):
+            features["stairs_532"].append({"pts": outer_m})
+        elif code.startswith("515"):
+            features["impassable_walls_515"].append({"pts": outer_m})
+        elif code.startswith("518"):
+            features["impassable_fences_518"].append({"pts": outer_m})
+        elif code.startswith("417"):
+            features["prominent_trees_417"].append({"x": outer_m[0][0], "y": outer_m[0][1]})
+        elif code.startswith("531"):
+            features["manmade_531"].append({"x": outer_m[0][0], "y": outer_m[0][1]})
+
+    cmds.sort(key=lambda item: item[0], reverse=True)
+    doc = fitz.open()
+    page = doc.new_page(width=w_pt, height=h_pt)
+    page.draw_rect(page.rect, color=None, fill=(1, 1, 1))
+    shape = page.new_shape()
+
+    for _p, kind, d in cmds:
+        if kind == "area_fill":
+            sps = [[to_pt(x, y) for x, y in sp] for sp, _ in d["subpaths"] if len(sp) >= 3]
+            if not sps:
+                continue
+            for sp in sps:
+                shape.draw_polyline(sp)
+                shape.draw_line(sp[-1], sp[0])
+            shape.finish(color=None, fill=d["rgb"], even_odd=True, closePath=True)
+        elif kind == "area_hatch":
+            sps = [[(to_pt(x, y).x, to_pt(x, y).y) for x, y in sp] for sp, _ in d["subpaths"] if len(sp) >= 3]
+            _hatch_subpaths(sps, d["angle"], d["spacing_um"] * UM_TO_PT, d["width_um"] * UM_TO_PT, d["rgb"], shape)
+        elif kind == "line":
+            dashes = "[3 2] 0" if d["dashed"] else None
+            for sp, is_closed in d["subpaths"]:
+                if len(sp) >= 2:
+                    shape.draw_polyline([to_pt(x, y) for x, y in sp])
+                    shape.finish(color=d["rgb"], width=max(0.25, d["width_um"] * UM_TO_PT), dashes=dashes, lineJoin=1, lineCap=1, closePath=is_closed)
+        elif kind == "line_border":
+            sh_pt = d["shift_um"] * UM_TO_PT
+            w_bd = max(0.22, d["width_um"] * UM_TO_PT)
+            for sp, is_closed in d["subpaths"]:
+                if len(sp) < 2:
+                    continue
+                pts = [to_pt(x, y) for x, y in sp]
+                for side in (-1.0, 1.0):
+                    off = []
+                    for i, pt_i in enumerate(pts):
+                        dx = pts[min(len(pts)-1, i+1)].x - pts[max(0, i-1)].x
+                        dy = pts[min(len(pts)-1, i+1)].y - pts[max(0, i-1)].y
+                        ln = math.hypot(dx, dy) or 1.0
+                        off.append(fitz.Point(pt_i.x + side * sh_pt * (-dy / ln), pt_i.y + side * sh_pt * (dx / ln)))
+                    shape.draw_polyline(off)
+                    shape.finish(color=d["rgb"], width=w_bd, lineJoin=1, lineCap=0, closePath=is_closed)
+        elif kind == "line_midsym" and (d["code"].startswith("532") or d["code"].startswith("518")):
+            seg_pt = d["seg_um"] * UM_TO_PT
+            half = 2.0 if d["code"].startswith("532") else 1.4
+            for sp, _ in d["subpaths"]:
+                if len(sp) < 2:
+                    continue
+                pts = [to_pt(x, y) for x, y in sp]
+                acc, nxt = 0.0, seg_pt * 0.5
+                for i in range(len(pts) - 1):
+                    p1, p2 = pts[i], pts[i + 1]
+                    seg = math.hypot(p2.x - p1.x, p2.y - p1.y)
+                    if seg < 1e-4:
+                        continue
+                    ux, uy = (p2.x - p1.x) / seg, (p2.y - p1.y) / seg
+                    while nxt <= acc + seg:
+                        t = (nxt - acc) / seg
+                        mx, my = p1.x + t * (p2.x - p1.x), p1.y + t * (p2.y - p1.y)
+                        shape.draw_line(fitz.Point(mx + uy * half, my - ux * half), fitz.Point(mx - uy * half, my + ux * half))
+                        nxt += seg_pt
+                    acc += seg
+            shape.finish(color=(0, 0, 0), width=0.4, lineCap=0, closePath=False)
+        elif kind == "pt_circle":
+            shape.draw_circle(to_pt(d["x"], d["y"]), max(0.35, d["r_um"] * UM_TO_PT))
+            shape.finish(color=d["stroke"], fill=d["fill"], width=max(0.25, d["w_um"] * UM_TO_PT) if d["stroke"] else 0)
+
+    shape.commit()
+    clean_pdf, clean_png, grid_png = out_dir / "base_clean.pdf", out_dir / "base_clean.png", out_dir / "base_grid.png"
+    doc.save(clean_pdf)
+    page.get_pixmap(dpi=180, alpha=False).save(clean_png)
+    doc.close()
+    _render_grid_png(clean_pdf, grid_png, w_m, h_m, grid_step)
+    return {
+        "channel": "omap", "source": str(in_path), "scale": scale, "um_to_m": um_to_m,
+        "x0_um": x0_um, "y0_um": y0_um, "width_m": w_m, "height_m": h_m,
+        "width_mm": round(w_um * UM_TO_MM, 2), "height_mm": round(h_um * UM_TO_MM, 2),
+        "counts": {k: len(v) for k, v in features.items()}, "features": features,
+    }
+
+
+def parse_pdf(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | None, height_m_ov: float | None, grid_step: float) -> dict[str, Any]:
+    doc = fitz.open(in_path)
+    page = doc[0]
+    w_pt, h_pt = page.rect.width, page.rect.height
+    w_mm, h_mm = w_pt / MM_TO_PT, h_pt / MM_TO_PT
+    w_m = width_m_ov or round(w_mm * scale / 1000.0, 2)
+    h_m = height_m_ov or round(h_mm * scale / 1000.0, 2)
+    pt_to_m_x, pt_to_m_y = w_m / w_pt, h_m / h_pt
+
+    features = _empty_features()
+    for d in page.get_drawings():
+        fill = d.get("fill")
+        stroke = d.get("color")
+        rect = d.get("rect")
+        if rect is None:
+            continue
+        rw_m, rh_m = rect.width * pt_to_m_x, rect.height * pt_to_m_y
+        pts_m = []
+        for item in d.get("items", []):
+            if item[0] == "l":
+                pts_m.append((round(item[1].x * pt_to_m_x, 2), round(item[1].y * pt_to_m_y, 2)))
+                pts_m.append((round(item[2].x * pt_to_m_x, 2), round(item[2].y * pt_to_m_y, 2)))
+            elif item[0] == "re":
+                r = item[1]
+                pts_m = [(round(r.x0 * pt_to_m_x, 2), round(r.y0 * pt_to_m_y, 2)),
+                         (round(r.x1 * pt_to_m_x, 2), round(r.y0 * pt_to_m_y, 2)),
+                         (round(r.x1 * pt_to_m_x, 2), round(r.y1 * pt_to_m_y, 2)),
+                         (round(r.x0 * pt_to_m_x, 2), round(r.y1 * pt_to_m_y, 2))]
+        if not pts_m:
+            pts_m = [(round(rect.x0 * pt_to_m_x, 2), round(rect.y0 * pt_to_m_y, 2)),
+                     (round(rect.x1 * pt_to_m_x, 2), round(rect.y0 * pt_to_m_y, 2)),
+                     (round(rect.x1 * pt_to_m_x, 2), round(rect.y1 * pt_to_m_y, 2)),
+                     (round(rect.x0 * pt_to_m_x, 2), round(rect.y1 * pt_to_m_y, 2))]
+        cx_m = round(((rect.x0 + rect.x1) * 0.5) * pt_to_m_x, 2)
+        cy_m = round(((rect.y0 + rect.y1) * 0.5) * pt_to_m_y, 2)
+
+        if fill:
+            r, g, b = fill[:3]
+            if b > 0.65 and r < 0.35:  # Cyan / Blue water
+                features["water_301"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
+            elif 0.25 <= r <= 0.65 and 0.35 <= g <= 0.65 and b < 0.22 and g >= r:  # Olive 520
+                features["oob_520"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
+            elif g > 0.45 and r < 0.25 and b < 0.35 and rw_m * rh_m > 25:  # Dense green 408/411
+                features["impassable_veg_411"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
+            elif r < 0.25 and g < 0.25 and b < 0.25 and rw_m < 14 and rh_m < 14:  # Boulder
+                features["boulders_204"].append({"x": cx_m, "y": cy_m})
+            elif 0.35 <= r <= 0.65 and abs(r - g) < 0.08 and abs(g - b) < 0.08 and rw_m * rh_m > 30:  # Building 521
+                features["buildings_521"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
+        elif stroke:
+            r, g, b = stroke[:3]
+            if r < 0.2 and g < 0.2 and b < 0.2 and (d.get("width") or 0) >= 1.2:
+                features["cliffs_201"].append({"pts": pts_m})
+
+    clean_pdf, clean_png, grid_png = out_dir / "base_clean.pdf", out_dir / "base_clean.png", out_dir / "base_grid.png"
+    shutil.copy2(in_path, clean_pdf)
+    page.get_pixmap(dpi=180, alpha=False).save(clean_png)
+    doc.close()
+    _render_grid_png(clean_pdf, grid_png, w_m, h_m, grid_step)
+    return {
+        "channel": "pdf", "source": str(in_path), "scale": scale,
+        "width_m": w_m, "height_m": h_m, "width_mm": round(w_mm, 2), "height_mm": round(h_mm, 2),
+        "counts": {k: len(v) for k, v in features.items()}, "features": features,
+    }
+
+
+def parse_raster(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | None, height_m_ov: float | None, grid_step: float) -> dict[str, Any]:
+    im = Image.open(in_path).convert("RGB")
+    pw, ph = im.size
+    # If physical size not given, assume standard 300 DPI print unless width_m/height_m provided
+    if width_m_ov and height_m_ov:
+        w_m, h_m = width_m_ov, height_m_ov
+        w_mm, h_mm = w_m * 1000.0 / scale, h_m * 1000.0 / scale
+    else:
+        dpi_x = (im.info.get("dpi") or (200, 200))[0] or 200
+        w_mm = pw * 25.4 / dpi_x
+        h_mm = ph * 25.4 / dpi_x
+        w_m = width_m_ov or round(w_mm * scale / 1000.0, 2)
+        h_m = height_m_ov or round(h_mm * scale / 1000.0, 2)
+
+    w_pt, h_pt = w_mm * MM_TO_PT, h_mm * MM_TO_PT
+    clean_pdf, clean_png, grid_png = out_dir / "base_clean.pdf", out_dir / "base_clean.png", out_dir / "base_grid.png"
+    im.save(clean_png)
+
+    doc = fitz.open()
+    page = doc.new_page(width=w_pt, height=h_pt)
+    page.insert_image(page.rect, filename=str(clean_png))
+    doc.save(clean_pdf)
+    doc.close()
+    _render_grid_png(clean_pdf, grid_png, w_m, h_m, grid_step)
+
+    # Scan coarse 4 m grid cells to catch water/building/olive-green obstacles on raster inputs
+    features = _empty_features()
+    cell_m = 4.0
+    cols = max(1, int(w_m / cell_m))
+    rows = max(1, int(h_m / cell_m))
+    small = im.resize((cols, rows), Image.Resampling.BILINEAR)
+    px = small.load()
+    for r_i in range(rows):
+        for c_i in range(cols):
+            r, g, b = px[c_i, r_i]
+            kind = None
+            if b > 175 and r < 90:
+                kind = "water"
+            elif 85 <= r <= 155 and 100 <= g <= 165 and b < 55 and g >= r:
+                kind = "olive_520"
+            elif 95 <= r <= 155 and abs(r - g) <= 14 and abs(g - b) <= 14:
+                kind = "building"
+            if kind:
+                x_m = round((c_i + 0.5) * cell_m, 2)
+                y_m = round((r_i + 0.5) * cell_m, 2)
+                features["raster_obstacles"].append({"kind": kind, "x": x_m, "y": y_m, "radius_m": cell_m * 0.6})
+
+    return {
+        "channel": "raster", "source": str(in_path), "scale": scale,
+        "width_m": w_m, "height_m": h_m, "width_mm": round(w_mm, 2), "height_mm": round(h_mm, 2),
+        "counts": {k: len(v) for k, v in features.items()}, "features": features,
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Parse .omap, vector .pdf, or raster image into unified base + features.json")
+    ap.add_argument("--input", required=True, type=Path, help="Input map (.omap, .pdf, .png, .jpg)")
+    ap.add_argument("--out-dir", required=True, type=Path, help="Output directory")
+    ap.add_argument("--scale", type=int, default=None, help="Map scale denominator (e.g. 10000, 15000, 4000)")
+    ap.add_argument("--width-m", type=float, default=None, help="Override map ground width in meters")
+    ap.add_argument("--height-m", type=float, default=None, help="Override map ground height in meters")
+    ap.add_argument("--grid-step", type=float, default=100.0, help="Coordinate grid spacing in meters (default 100)")
+    args = ap.parse_args()
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    ext = args.input.suffix.lower()
+    if ext == ".omap":
+        meta = parse_omap(args.input, args.out_dir, args.scale, args.grid_step)
+    elif ext == ".pdf":
+        meta = parse_pdf(args.input, args.out_dir, args.scale or 10000, args.width_m, args.height_m, args.grid_step)
+    elif ext in (".png", ".jpg", ".jpeg", ".bmp"):
+        meta = parse_raster(args.input, args.out_dir, args.scale or 4000, args.width_m, args.height_m, args.grid_step)
+    else:
+        raise SystemExit(f"Unsupported map format: {ext}")
+
+    (args.out_dir / "features.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    print(f"Parsed [{meta['channel']}] 1:{meta['scale']} ({meta['width_m']}x{meta['height_m']} m) -> {args.out_dir}")
+    print("Feature counts:", {k: v for k, v in meta["counts"].items() if v > 0})
+
+
+if __name__ == "__main__":
+    main()

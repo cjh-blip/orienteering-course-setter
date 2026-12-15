@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="sans-serif">
+  <rect width="640" height="260" fill="#0f172a"/>
+  <text x="20" y="28" fill="#f8fafc" font-size="15" font-weight="bold">Strategic 709 OOB: Turning a Straight Compass Drag into A/B/C Dilemmas</text>
+  <g transform="translate(24,48)">
+    <rect width="265" height="190" rx="6" fill="#1e293b" stroke="#475569"/>
+    <circle cx="48" cy="95" r="14" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+    <circle cx="218" cy="95" r="14" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+    <line x1="62" y1="95" x2="204" y2="95" stroke="#b01ca8" stroke-width="2.5"/>
+    <text x="132" y="78" fill="#f87171" font-size="12" text-anchor="middle">Trivial Straight Line</text>
+    <text x="132" y="182" fill="#94a3b8" font-size="11" text-anchor="middle">Zero route-choice decision</text>
+  </g>
+  <g transform="translate(345,48)">
+    <rect width="270" height="190" rx="6" fill="#1e293b" stroke="#22c55e"/>
+    <rect x="108" y="62" width="54" height="66" fill="#d946ef" fill-opacity="0.28" stroke="#d946ef" stroke-width="2"/>
+    <text x="135" y="99" fill="#f5d0fe" font-size="11" font-weight="bold" text-anchor="middle">709 OOB</text>
+    <circle cx="44" cy="95" r="13" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+    <circle cx="226" cy="95" r="13" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+    <path d="M55,86 Q135,20 215,86" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="6,4"/>
+    <path d="M55,104 Q135,170 215,104" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4"/>
+    <text x="135" y="34" fill="#4ade80" font-size="11" text-anchor="middle">Option A (Hilltop ~480m)</text>
+    <text x="135" y="158" fill="#38bdf8" font-size="11" text-anchor="middle">Option B (Path ~495m)</text>
+    <text x="135" y="182" fill="#94a3b8" font-size="11" text-anchor="middle">GOOD: Balanced split via tactical 709 barrier</text>
+  </g>
+</svg>

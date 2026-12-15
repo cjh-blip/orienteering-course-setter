@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="sans-serif">
+  <rect width="640" height="260" fill="#0f172a"/>
+  <text x="20" y="28" fill="#f8fafc" font-size="15" font-weight="bold">White-Edge Masking: Boxy Canvas vs. Sculpted Twin-Wing Arena</text>
+  <g transform="translate(24,48)">
+    <rect width="265" height="190" rx="6" fill="#1e293b" stroke="#475569"/>
+    <rect x="25" y="22" width="215" height="145" fill="#fde68a" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4"/>
+    <path d="M40,45 L220,45 L220,145 L40,145 Z" fill="none" stroke="#c026d3" stroke-width="2.5"/>
+    <text x="132" y="102" fill="#dc2626" font-size="13" font-weight="bold" text-anchor="middle">BAD: Full Box + Edge Loop</text>
+    <text x="132" y="182" fill="#94a3b8" font-size="11" text-anchor="middle">Exposes dead corners &amp; invites perimeter ring</text>
+  </g>
+  <g transform="translate(345,48)">
+    <rect width="270" height="190" rx="6" fill="#1e293b" stroke="#22c55e"/>
+    <polygon points="22,60 95,22 125,85 160,85 190,24 248,55 245,155 155,168 42,158" fill="#fef3c7" stroke="#64748b" stroke-width="1.5"/>
+    <path d="M55,135 L85,48 L195,140 L212,52 L105,125 Z" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+    <text x="142" y="20" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">GOOD: Deep Bay Cuts Twin Wings</text>
+    <text x="135" y="182" fill="#94a3b8" font-size="11" text-anchor="middle">White margin hides filler; frames valley jumps</text>
+  </g>
+</svg>

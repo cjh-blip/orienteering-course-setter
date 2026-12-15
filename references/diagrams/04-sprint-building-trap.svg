@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="sans-serif">
+  <rect width="640" height="260" fill="#0f172a"/>
+  <text x="20" y="28" fill="#f8fafc" font-size="15" font-weight="bold">ISSprOM Sprint Rule: "Most Obvious Exit Is NOT Fastest"</text>
+  <rect x="40" y="50" width="560" height="185" rx="6" fill="#f5d0a9"/>
+  <rect x="175" y="88" width="120" height="65" fill="#737373" stroke="#111827" stroke-width="2"/>
+  <rect x="330" y="75" width="75" height="90" fill="#7c8f32" stroke="#111827" stroke-width="2"/>
+  <text x="367" y="124" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">520 Olive DQ</text>
+  <rect x="295" y="153" width="35" height="32" fill="#d946ef" fill-opacity="0.35" stroke="#b01ca8" stroke-width="2"/>
+  <circle cx="135" cy="120" r="14" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+  <circle cx="465" cy="120" r="14" fill="none" stroke="#b01ca8" stroke-width="2.5"/>
+  <path d="M148,112 L168,70 L425,70 L455,110" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="6,4"/>
+  <path d="M135,134 L135,205 L465,205 L465,134" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4"/>
+  <text x="295" y="64" fill="#14532d" font-size="12" font-weight="bold" text-anchor="middle">Fastest: Immediate Reverse / North Alley</text>
+  <text x="295" y="223" fill="#1e3a8a" font-size="12" font-weight="bold" text-anchor="middle">Trap: Direct South Corridor Blocked by 709</text>
+</svg>

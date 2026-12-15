@@ -1,0 +1,128 @@
+"""
+End-to-end automated regression & negative-redline evaluation suite for orienteering-course-setter.
+Tests:
+  1. Synthetic demo map + SVG generation
+  2. All 3 input channels via parse_map.py (.pdf, .omap, .png)
+  3. All 3 disciplines (ISOM Middle, ISOM Long, ISSprOM Sprint) through validate -> render -> export
+  4. 4 negative regression traps (interior building/water hit, <25° dog-leg, dual-origin mismatch, out-of-mask)
+  5. Copies 3 showcase PNGs into demos/showcase/ for README presentation
+"""
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS = ROOT / "scripts"
+DEMOS = ROOT / "demos"
+TMP_OUT = ROOT / "evals" / "tmp_out"
+SHOWCASE = DEMOS / "showcase"
+
+
+def run_cmd(args: list[str], expect_fail: bool = False) -> subprocess.CompletedProcess:
+    proc = subprocess.run([sys.executable, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if expect_fail:
+        if proc.returncode == 0:
+            raise AssertionError(f"Expected failure but succeeded: {' '.join(args)}\n{proc.stdout}")
+    else:
+        if proc.returncode != 0:
+            raise AssertionError(f"Command failed ({proc.returncode}): {' '.join(args)}\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+    return proc
+
+
+def main() -> int:
+    if TMP_OUT.exists():
+        shutil.rmtree(TMP_OUT)
+    TMP_OUT.mkdir(parents=True, exist_ok=True)
+    SHOWCASE.mkdir(parents=True, exist_ok=True)
+
+    # 1. Generate original synthetic fixtures & tactical SVGs
+    print("[1/5] Generating synthetic demo maps and tactical SVGs...")
+    run_cmd([str(SCRIPTS / "generate_demo_maps.py")])
+
+    # 2. Parse all 3 input channels
+    print("[2/5] Testing 3 parse_map.py input channels (.pdf, .omap, .png)...")
+    p_pdf = TMP_OUT / "parsed_forest"
+    p_omap = TMP_OUT / "parsed_campus_omap"
+    p_png = TMP_OUT / "parsed_campus_png"
+    run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "forest_synthetic_10000.pdf"), "--out-dir", str(p_pdf), "--scale", "10000"])
+    run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.omap"), "--out-dir", str(p_omap), "--scale", "4000"])
+    run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.png"), "--out-dir", str(p_png), "--scale", "4000", "--width-m", "860", "--height-m", "540"])
+
+    # 3. E2E positive tests across all 3 disciplines
+    print("[3/5] Running E2E validate -> render -> export across Middle, Long, and Sprint...")
+    cases = [
+        ("forest_middle", DEMOS / "course_forest_middle.json", p_pdf, "forest_synthetic_10000.pdf", "forest_middle_event.png"),
+        ("forest_long", DEMOS / "course_forest_long.json", p_pdf, "forest_synthetic_10000.pdf", "forest_long_event.png"),
+        ("campus_sprint", DEMOS / "course_campus_sprint.json", p_omap, "campus_synthetic_4000.omap", "campus_sprint_event.png"),
+        ("campus_sprint_raster", DEMOS / "course_campus_sprint.json", p_png, "campus_synthetic_4000.png", None),
+    ]
+    for name, c_json, p_dir, map_fn, showcase_fn in cases:
+        out_case = TMP_OUT / f"out_{name}"
+        run_cmd([str(SCRIPTS / "render_course.py"), "--course", str(c_json), "--base-pdf", str(p_dir / "base_clean.pdf"), "--out-dir", str(out_case)])
+        run_cmd([str(SCRIPTS / "export_formats.py"), "--course", str(c_json), "--base-png", str(p_dir / "base_clean.png"), "--features", str(p_dir / "features.json"), "--map-file", map_fn, "--out-dir", str(out_case)])
+        run_cmd([
+            str(SCRIPTS / "validate_course.py"),
+            "--course", str(out_case / "course_export.json"),
+            "--features", str(p_dir / "features.json"),
+            "--ppen", str(out_case / "course.ppen"),
+            "--iof3", str(out_case / "course_iof3.xml"),
+            "--html", str(out_case / "course_reviewer.html"),
+        ])
+        for req in ["pure_course_map.png", "event_sheet.png", "verify_contact_sheet.png", "course_export.json", "course.ppen", "course_iof3.xml", "course_reviewer.html"]:
+            assert (out_case / req).exists(), f"Missing {req} in {out_case}"
+        if showcase_fn:
+            shutil.copy2(out_case / "event_sheet.png", SHOWCASE / showcase_fn)
+            shutil.copy2(out_case / "verify_contact_sheet.png", SHOWCASE / showcase_fn.replace("_event.png", "_contact.png"))
+        print(f"  PASS {name}")
+
+    # 4. Negative regression tests (validate_course.py MUST catch and return non-zero)
+    print("[4/5] Running 4 negative redline regression checks...")
+    base_sprint = json.loads((DEMOS / "course_campus_sprint.json").read_text(encoding="utf-8"))
+
+    # (a) Control placed deep inside building (70..150, 260..340 -> shifted -10 => 60..140, 250..330)
+    bad_bldg = copy.deepcopy(base_sprint)
+    bad_bldg["points"][2]["x_m"] = 100.0
+    bad_bldg["points"][2]["y_m_from_north"] = 290.0
+    bad_bldg["points"][2]["y_m"] = bad_bldg["map_height_m"] - 290.0
+    p_bad_a = TMP_OUT / "bad_bldg.json"
+    p_bad_a.write_text(json.dumps(bad_bldg), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_a), "--features", str(p_omap / "features.json")], expect_fail=True)
+
+    # (b) Dog-leg < 25°
+    bad_dog = copy.deepcopy(base_sprint)
+    bad_dog["points"][4]["x_m"] = bad_dog["points"][2]["x_m"] + 15.0
+    bad_dog["points"][4]["y_m_from_north"] = bad_dog["points"][2]["y_m_from_north"] + 2.0
+    bad_dog["points"][4]["y_m"] = bad_dog["map_height_m"] - bad_dog["points"][4]["y_m_from_north"]
+    p_bad_b = TMP_OUT / "bad_dog.json"
+    p_bad_b.write_text(json.dumps(bad_dog), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_b)], expect_fail=True)
+
+    # (c) Dual-origin mismatch
+    bad_dual = copy.deepcopy(base_sprint)
+    bad_dual["points"][1]["y_m"] = 999.0
+    p_bad_c = TMP_OUT / "bad_dual.json"
+    p_bad_c.write_text(json.dumps(bad_dual), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_c)], expect_fail=True)
+
+    # (d) Point outside white mask
+    bad_mask = copy.deepcopy(base_sprint)
+    bad_mask["points"][1]["x_m"] = 5.0
+    bad_mask["points"][1]["y_m_from_north"] = 5.0
+    bad_mask["points"][1]["y_m"] = bad_mask["map_height_m"] - 5.0
+    p_bad_d = TMP_OUT / "bad_mask.json"
+    p_bad_d.write_text(json.dumps(bad_mask), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_d)], expect_fail=True)
+    print("  PASS all 4 negative redline traps")
+
+    # 5. Summary
+    print("[5/5] ALL EVALS PASSED!")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

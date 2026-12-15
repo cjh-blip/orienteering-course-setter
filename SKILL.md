@@ -5,8 +5,8 @@ description: >-
   ISOM Forest Long, and ISSprOM Urban/Campus Sprint: parses vector PDF,
   OpenOrienteering Mapper (.omap), or raster PNG/JPG base maps; enforces
   anti-AI redlines (zero dog-legs, sculpted white-edge cutouts, 60-100°
-  butterfly crossings, strategic 709 leg-splitting OOBs, genuine A/B/C route
-  choices, 702->707->701 remote starts); renders pure competition maps,
+  butterfly crossings, native terrain/obstacle route choices without invented
+  709 OOBs, genuine A/B/C route choices, 702->707->701 remote starts); renders pure competition maps,
   IOF 2018 control-description event sheets, and zoomed verification contact
   sheets; and exports dual-origin course JSON, Purple Pen (.ppen), IOF XML
   3.0, and an offline interactive HTML reviewer. Trigger when asked to design
@@ -17,7 +17,7 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   category: sports-design
 ---
 
@@ -34,8 +34,8 @@ metadata:
 | 赛种 | 国际规范 | 标准比例尺 | 703 点圈直径 | 获胜时间 | 直线距离 / 典型点位数 | 核心考察与节奏签名 |
 |---|---|---|---|---|---|---|
 | **森林中距离 (Middle)** | ISOM 2017-2 | `1:10,000` | `6.0 mm` (60 m) | `30–35 min` | `4.2–6.0 km` / `14–20` 点 | 高频细读、连续变向、微地形攻点、2–4 处 `60°–100°` 蝴蝶交叉（详见 [references/02-isom-forest-middle.md](references/02-isom-forest-middle.md)） |
-| **森林长距离 (Long)** | ISOM 2017-2 | `1:15,000` (或 `1:10,000`) | `5.0 mm` (`1:15k`) / `6.0 mm` (`1:10k`) | `90–100 min` | `9.0–15.0 km` / `18–26` 点 | 章节叙事、`1.0–2.5 km` 怪兽选路腿（A/B/C 均势）、策略 `709` 劈腿、远端起跑、双 `708` 补水与观众穿越、末段 `100–200 m` 离散点状微地形正交收官（详见 [references/03-isom-forest-long.md](references/03-isom-forest-long.md)） |
-| **城市/校园短距离 (Sprint)** | ISSprOM 2019-2 | `1:4,000` | **`6.0 mm`** (24 m，禁误用 5mm) | `12–15 min` | `2.5–3.5 km` / `16–24` 点 | 高速并发微决策、“最直出点不是最快”陷阱、`520/521/515/518/411/301` 严禁穿越、`512/522/532` 多层零歧义、临时 `709` 封路（详见 [references/04-issprom-sprint.md](references/04-issprom-sprint.md)） |
+| **森林长距离 (Long)** | ISOM 2017-2 | `1:15,000` (或 `1:10,000`) | `5.0 mm` (`1:15k`) / `6.0 mm` (`1:10k`) | `90–100 min` | `9.0–15.0 km` / `18–26` 点 | 章节叙事、`1.0–2.5 km` 怪兽选路腿（依托既有深绿/峡谷/湖泊劈腿出 A/B/C 均势）、远端起跑、双 `708` 补水与观众穿越、末段 `100–200 m` 离散点状微地形正交收官（详见 [references/03-isom-forest-long.md](references/03-isom-forest-long.md)） |
+| **城市/校园短距离 (Sprint)** | ISSprOM 2019-2 | `1:4,000` | **`6.0 mm`** (24 m，禁误用 5mm) | `12–15 min` | `2.5–3.5 km` / `16–24` 点 | 高速并发微决策、“最直出点不是最快”陷阱、`520/521/515/518/411/301` 严禁穿越、`512/522/532` 多层零歧义、依托原生建筑/水系/520 绕行选路（详见 [references/04-issprom-sprint.md](references/04-issprom-sprint.md)） |
 
 ---
 
@@ -48,7 +48,7 @@ metadata:
 2. **目视审图**：用视觉读取 `base_grid.png`（及复杂核心区局部切片），严禁未看图凭空编造坐标。
 3. **输出 Stage 1 方案包**并暂停等待用户确认/调整：
    - **五区地形诊断**：标出全图高价值微地形/复杂院落区、天然障碍屏障、可做会场（Arena）的开阔区。
-   - **有机白边裁切与 `709` 禁区方案**：给出拟裁去的平庸外围边界（EOC/WOC 双翼/海湾白边轮廓），并按需（`0–3` 处，宁缺毋滥）评估是否需要用 `709` 劈开无脑直腿。
+   - **有机白边裁切与原生障碍识别**：给出拟裁去的平庸外围边界（EOC/WOC 双翼/海湾白边轮廓），识别底图已有的 `410/411` 深绿、`520` 橄榄绿、建筑、墙栏、水域等天然障碍；**默认 `0` 新增 `709`**，严禁为出题凭空画紫格子（仅主办方明确指定真实临时封禁区时才标绘）。
    - **章节剧本与骨架**：起点（`702→707→701`）位置、关键怪兽腿/跨桥腿选路构想、蝴蝶交叉点与终点冲刺设计。
 
 ### Stage 2：矢量吸附 → 硬校验 → 实景拼图目检自修 → 四件套交付
@@ -66,10 +66,10 @@ metadata:
 
 完整原理解释与图解见 [references/01-anti-ai-redlines.md](references/01-anti-ai-redlines.md) 与 `references/diagrams/`：
 
-1. **破「闭合外圈」**：严禁为了 0 交叉沿着地图外沿画顺时针/逆时针圆环；中/长/短距离均需利用 `60°–100°` 蝴蝶交叉多向切入核心区域。
+1. **破「闭合外圈」与分项目控制交叉**：严禁为了 0 交叉沿着地图外沿画顺时针/逆时针单调圆环。**森林中/长距离**应利用 `2–4` 处 `60°–100°` 蝴蝶交叉多向切入核心微地形；**高密度村落/街区短距离（Sprint）以读图清晰为先（`0–1` 处交叉上限）**，严禁在窄巷/密集建筑间强行反复折线交叉遮挡底图，改用 S/Z 型内区穿插、`60°–120°` 清晰转折与街区/水系选路破除外圈感（开阔校园最多 `0–2` 处大跨度干净交叉）。
 2. **零 Dog-leg 与禁连线穿圈**：相邻两腿内角严禁 `< 25°`（转折 `> 155°`），绝不原路进出同一条小巷或同一侧微地形；非邻接连线严禁穿切他点点圈（距他点 `< 0.55 × r_circle` 判 FAIL），且图廓留白应充足（森林 `>= 50 m`）。
 3. **`702`/`707` 严禁画成圆与穿障**：`702` 领图点必须是垂直于 `707` 起端的短粗紫杠（`3.75 × 0.90 mm`）；`707` 必经路线必须 100% 沿真实可跑通道与合法大门布设（严禁穿墙/穿楼/穿花坛/穿水体），并止于 `701` 起跑三角外边沿。
-4. **白边裁切与按需 `709` 禁区**：拒绝方正土豆框，用有机白边塑造紧凑竞技版图；`709` 按需使用（`0–3` 处，宁缺毋滥），仅在存在无脑直冲大道且封堵能制造真 A/B 均势选路时设置，在已有密集建筑/水体/梳式巷道的地形上严禁硬凑无意义禁区或半压池塘。
+4. **白边裁切与严禁凭空造 `709` 禁区**：拒绝方正土豆框，用有机白边塑造紧凑竞技版图；**默认 `0` 新增 `709`**——底图既有的 `410/411` 深绿、`520` 橄榄绿、建筑、墙体与水域本身就是合法禁区与天然屏障，严禁在林地/公园中凭空拍紫格子假禁区（仅当主办方明确提供真实临时封禁范围时才标绘）。
 5. **主图纯净与绘制顺序**：`pure_course_map` 保持零文字零侧栏；`event_sheet` 务必先画底图+白边遮罩+紫红套印，再压顶部横幅与点标表。
 6. **真均势多选路**：每条选路腿需给出 2–3 条真实避障折线（`route_choices`），差距过悬殊（如一条直线秒杀绕行 >35%）判为伪选路。
 7. **禁止违法捷径诱骗**：短距离绝不布设紧贴 `2–3 m` 宽 `520` 橄榄绿花坛或低矮 `518` 围栏诱导偷穿的擦边腿。

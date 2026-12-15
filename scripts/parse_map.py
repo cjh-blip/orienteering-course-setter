@@ -616,6 +616,7 @@ def parse_omap(
     grid_step: float,
     base_pdf: Path | None = None,
     strict_omap: bool = False,
+    omap_part: str = "auto",
 ) -> dict[str, Any]:
     root = ET.parse(in_path).getroot()
     georef = root.find(".//m:georeferencing", OOM_NS)
@@ -628,7 +629,37 @@ def parse_omap(
     }
     sym_by_id = {s.attrib["id"]: s for s in root.findall(".//m:symbols/m:symbol", OOM_NS) if "id" in s.attrib}
     parts = root.findall(".//m:parts/m:part", OOM_NS)
-    objs = (parts[0].findall("./m:objects/m:object", OOM_NS) or parts[0].findall(".//m:object", OOM_NS)) if parts else root.findall(".//m:object", OOM_NS)
+    omap_parts: list[dict[str, Any]] = []
+    selected_part: dict[str, Any] | None = None
+    if parts:
+        part_objs = [
+            (i, p.attrib.get("name", ""), p.findall("./m:objects/m:object", OOM_NS) or p.findall(".//m:object", OOM_NS))
+            for i, p in enumerate(parts)
+        ]
+        omap_parts = [{"index": i, "name": nm, "objects": len(po)} for i, nm, po in part_objs]
+        if omap_part == "auto":
+            best = max(part_objs, key=lambda x: len(x[2]))
+            selected_part = {"index": best[0], "name": best[1], "objects": len(best[2])}
+            objs = best[2]
+        elif omap_part == "all":
+            objs = [o for _i, _nm, po in part_objs for o in po]
+            selected_part = {"index": "all", "name": "all", "objects": len(objs)}
+        elif omap_part.isdigit():
+            idx = int(omap_part)
+            if not (0 <= idx < len(part_objs)):
+                raise SystemExit(f"Invalid --omap-part index {idx}; file has {len(part_objs)} parts")
+            chosen = part_objs[idx]
+            selected_part = {"index": chosen[0], "name": chosen[1], "objects": len(chosen[2])}
+            objs = chosen[2]
+        else:
+            matches = [x for x in part_objs if x[1] == omap_part]
+            if not matches:
+                raise SystemExit(f"Invalid --omap-part name {omap_part!r}; available={[x[1] for x in part_objs]}")
+            chosen = matches[0]
+            selected_part = {"index": chosen[0], "name": chosen[1], "objects": len(chosen[2])}
+            objs = chosen[2]
+    else:
+        objs = root.findall(".//m:object", OOM_NS)
 
     raw_objs, raw_x, raw_y = [], [], []
     sym_counts: Counter[str | None] = Counter(o.attrib.get("symbol") for o in objs)
@@ -737,6 +768,7 @@ def parse_omap(
         _render_grid_png(clean_pdf, grid_png, w_m, h_m, grid_step)
         return {
             "channel": "omap", "render_backend": "external_base_pdf", "silent_drops": 0,
+            "omap_parts": omap_parts, "selected_part": selected_part,
             "source": str(in_path), "scale": scale, "um_to_m": um_to_m,
             "x0_um": x0_um, "y0_um": y0_um, "width_m": w_m, "height_m": h_m,
             "width_mm": round(w_um * UM_TO_MM, 2), "height_mm": round(h_um * UM_TO_MM, 2),
@@ -823,6 +855,7 @@ def parse_omap(
     _write_symbol_coverage_report(sym_counts, sym_by_id, emitted_by_sid, silent_drops, out_dir / "symbol_coverage.md", in_path.name)
     return {
         "channel": "omap", "render_backend": "python_oom_xml", "silent_drops": len(silent_drops),
+        "omap_parts": omap_parts, "selected_part": selected_part,
         "source": str(in_path), "scale": scale, "um_to_m": um_to_m,
         "x0_um": x0_um, "y0_um": y0_um, "width_m": w_m, "height_m": h_m,
         "width_mm": round(w_um * UM_TO_MM, 2), "height_mm": round(h_um * UM_TO_MM, 2),
@@ -838,6 +871,7 @@ def parse_pdf(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | None
     w_m = width_m_ov or round(w_mm * scale / 1000.0, 2)
     h_m = height_m_ov or round(h_mm * scale / 1000.0, 2)
     pt_to_m_x, pt_to_m_y = w_m / w_pt, h_m / h_pt
+    min_veg_area_m2 = max(25.0, (scale / 1000.0) ** 2 * 1.2)
 
     features = _empty_features()
     for d in page.get_drawings():
@@ -872,7 +906,7 @@ def parse_pdf(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | None
                 features["water_301"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
             elif 0.25 <= r <= 0.65 and 0.35 <= g <= 0.65 and b < 0.22 and g >= r:
                 features["oob_520"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
-            elif g > 0.45 and r < 0.25 and b < 0.35 and rw_m * rh_m > 25:
+            elif g > 0.45 and r < 0.25 and b < 0.35 and rw_m * rh_m > min_veg_area_m2:
                 features["impassable_veg_411"].append({"cx": cx_m, "cy": cy_m, "pts": pts_m})
             elif r < 0.25 and g < 0.25 and b < 0.25 and rw_m < 14 and rh_m < 14:
                 features["boulders_204"].append({"x": cx_m, "y": cy_m})
@@ -931,9 +965,9 @@ def parse_raster(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | N
             kind = None
             if b > 175 and r < 90:
                 kind = "water"
-            elif 85 <= r <= 155 and 100 <= g <= 165 and b < 55 and g >= r:
+            elif 85 <= r <= 185 and 100 <= g <= 198 and b <= 105 and g >= r - 5 and (g - b) >= 45:
                 kind = "olive_520"
-            elif 95 <= r <= 155 and abs(r - g) <= 14 and abs(g - b) <= 14:
+            elif 62 <= r <= 155 and abs(r - g) <= 15 and abs(g - b) <= 15:
                 kind = "building"
             if kind:
                 x_m = round((c_i + 0.5) * cell_m, 2)
@@ -957,12 +991,13 @@ def main() -> None:
     ap.add_argument("--grid-step", type=float, default=100.0, help="Coordinate grid spacing in meters (default 100)")
     ap.add_argument("--base-pdf", type=Path, default=None, help="Optional OOM-exported vector PDF to bypass Python .omap rendering")
     ap.add_argument("--strict-omap", action="store_true", help="Exit non-zero if any .omap symbol produces 0 rendered primitives")
+    ap.add_argument("--omap-part", type=str, default="auto", help="Which .omap <part> to parse: auto (largest), all, index, or name")
     args = ap.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     ext = args.input.suffix.lower()
     if ext == ".omap":
-        meta = parse_omap(args.input, args.out_dir, args.scale, args.grid_step, base_pdf=args.base_pdf, strict_omap=args.strict_omap)
+        meta = parse_omap(args.input, args.out_dir, args.scale, args.grid_step, base_pdf=args.base_pdf, strict_omap=args.strict_omap, omap_part=args.omap_part)
     elif ext == ".pdf":
         meta = parse_pdf(args.input, args.out_dir, args.scale or 10000, args.width_m, args.height_m, args.grid_step)
     elif ext in (".png", ".jpg", ".jpeg", ".bmp"):

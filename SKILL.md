@@ -17,7 +17,7 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   category: sports-design
 ---
 
@@ -82,8 +82,8 @@ metadata:
 ## 四、脚本工具速查
 
 ```bash
-# 1. 解析任意底图（.omap / .pdf / .png|.jpg；可选 --strict-omap 零静默丢弃拦截或 --base-pdf 外部导出混用）
-python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000] [--strict-omap] [--base-pdf <oom_exported.pdf>]
+# 1. 解析任意底图（.omap / .pdf / .png|.jpg；可选 --strict-omap、--omap-part 或 --base-pdf 外部导出混用）
+python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000] [--strict-omap] [--omap-part auto|all|<idx>] [--base-pdf <oom_exported.pdf>]
 
 # 2. 校验路线几何、双口径、禁区/建筑/水体碰撞（+ 可选 XML/HTML 校验）
 python scripts/validate_course.py --course <course.json> --features <work_dir/features.json>

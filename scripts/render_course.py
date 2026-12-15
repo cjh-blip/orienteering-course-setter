@@ -380,7 +380,8 @@ def render_contact_sheet(course: dict[str, Any], stats: dict[str, Any], pure_pdf
     cols = 5
     rows = max(1, math.ceil((len(items) + 1) / cols))
     tile_px = 320
-    crop_m = 55.0 if int(course.get("scale", 10000)) <= 5000 else 130.0
+    scale_i = int(course.get("scale", 10000))
+    crop_m = 35.0 if scale_i <= 2500 else (55.0 if scale_i <= 5000 else 130.0)
     pad, header_h = 10, 42
     canvas = Image.new("RGB", (cols * tile_px + (cols + 1) * pad, header_h + rows * tile_px + (rows + 1) * pad), (24, 27, 32))
     draw = ImageDraw.Draw(canvas)
@@ -524,7 +525,7 @@ def main() -> None:
         epage.insert_text(fitz.Point(bx + 2.5, ly + 6.5), f"R{ri+1}", fontname="hebo", fontsize=7.0, color=ink)
 
     sy = ly + 13.0 * MM_TO_PT
-    total_bar_m = 200 if scale <= 5000 else 500
+    total_bar_m = 100 if scale <= 2500 else (200 if scale <= 5000 else 500)
     seg_disp_mm = (total_bar_m / 4.0 / m_per_mm) * fit_scale
     for k in range(4):
         sxk = lx + k * seg_disp_mm * MM_TO_PT

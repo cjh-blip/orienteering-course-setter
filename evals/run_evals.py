@@ -56,6 +56,9 @@ def main() -> int:
     assert omap_meta.get("silent_drops") == 0, f"Unexpected silent_drops: {omap_meta.get('silent_drops')}"
     assert (p_omap / "symbol_coverage.md").exists(), "Missing symbol_coverage.md for .omap input"
     run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.png"), "--out-dir", str(p_png), "--scale", "4000", "--width-m", "860", "--height-m", "540"])
+    png_meta = json.loads((p_png / "features.json").read_text(encoding="utf-8"))
+    png_kinds = {c["kind"] for c in png_meta["features"]["raster_obstacles"]}
+    assert {"water", "building", "olive_520"}.issubset(png_kinds), f"Missing raster obstacle kinds: {png_kinds}"
     run_cmd([str(SCRIPTS / "parse_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.omap"), "--base-pdf", str(p_omap / "base_clean.pdf"), "--out-dir", str(p_hybrid), "--scale", "4000"])
     hyb_meta = json.loads((p_hybrid / "features.json").read_text(encoding="utf-8"))
     assert hyb_meta.get("render_backend") == "external_base_pdf", f"Bad render_backend: {hyb_meta.get('render_backend')}"

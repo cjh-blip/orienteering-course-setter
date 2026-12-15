@@ -47,10 +47,12 @@ orienteering-course-setter/
 │   ├── 04-issprom-sprint.md
 │   ├── 05-iof-overprint-and-cd.md
 │   ├── 06-export-schemas.md
+│   ├── 07-athlete-testing-and-terrain-craft.md
+│   ├── 08-real-event-case-studies.md
 │   └── diagrams/               # Tactical SVG illustrations
 ├── scripts/
 │   ├── parse_map.py            # .omap / .pdf / .png|.jpg parser
-│   ├── validate_course.py      # Anti-AI & collision hard validator
+│   ├── validate_course.py      # Anti-AI hard redlines & craft_metrics validator
 │   ├── render_course.py        # Pure map, IOF 2018 event sheet & contact sheet renderer
 │   ├── export_formats.py       # JSON / .ppen / IOF XML 3.0 / HTML reviewer exporter
 │   ├── iof_symbols.py          # MIT geometric IOF 2018 control-description glyphs

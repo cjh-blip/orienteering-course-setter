@@ -15,6 +15,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -159,11 +160,13 @@ def validate(
 
     # 2. Leg lengths, dog-legs, crossings
     total_m = 0.0
+    leg_lengths: list[float] = []
     for i in range(len(points) - 1):
         d = math.hypot(float(points[i + 1]["x_m"]) - float(points[i]["x_m"]),
                        get_nw_y(points[i + 1]) - get_nw_y(points[i]))
         if d < 12.0:
             failures.append(f"Duplicate/too-short leg {points[i]['id']}->{points[i+1]['id']}: {d:.1f} m")
+        leg_lengths.append(d)
         total_m += d
 
     min_turn = 180.0
@@ -188,6 +191,19 @@ def validate(
             warnings.append(
                 f"Sharp hairpin turn at {points[i]['id']}: {ang:.1f} deg (< 50 deg) — verify terrain barrier justifies turnback; avoid pointless backtracking"
             )
+
+    max_consec_straight = 0
+    cur_consec_straight = 0
+    for _, ang, _ in turn_records:
+        if ang > 155.0:
+            cur_consec_straight += 1
+            max_consec_straight = max(max_consec_straight, cur_consec_straight)
+        else:
+            cur_consec_straight = 0
+    if max_consec_straight >= 3:
+        warnings.append(
+            f"Straight-line railroading: {max_consec_straight} consecutive interior angles > 155 deg (>= 3) — inject directional transitions"
+        )
 
     for idx in range(len(turn_records) - 1):
         id_k, ang_k, side_k = turn_records[idx]
@@ -266,16 +282,35 @@ def validate(
                         f"Leg {leg_lbl} grazes control {pt['id']} circle ({d_leg:.1f} m < {circle_r_m:.1f} m)"
                     )
 
-    # 3. Route choices containment & OOB check
+    # 3. Route choices containment, OOB & equity check
+    balanced_route_choices = 0
+    route_choice_ratios: list[float] = []
     for rc in course.get("route_choices", []):
+        opt_lens: list[float] = []
         for opt in rc.get("options", []):
-            for px, py in opt.get("pts_nw", []):
+            pts_nw = opt.get("pts_nw", [])
+            for px, py in pts_nw:
                 if mask and not pt_in_poly(px, py, mask):
                     failures.append(f"RouteChoice {rc['leg_id']} {opt['name']} ({px},{py}) outside white mask")
                 for oob in oobs_nw:
                     poly = oob.get("poly_nw", oob)
                     if len(poly) >= 3 and pt_in_poly(px, py, poly):
                         failures.append(f"RouteChoice {rc['leg_id']} {opt['name']} ({px},{py}) inside {oob.get('id', '709')}")
+            if len(pts_nw) >= 2:
+                olen = sum(
+                    math.hypot(float(pts_nw[k + 1][0]) - float(pts_nw[k][0]), float(pts_nw[k + 1][1]) - float(pts_nw[k][1]))
+                    for k in range(len(pts_nw) - 1)
+                )
+                opt_lens.append(olen)
+        if len(opt_lens) >= 2 and min(opt_lens) > 10.0:
+            ratio = max(opt_lens) / min(opt_lens)
+            route_choice_ratios.append(round(ratio, 2))
+            if ratio <= 1.35:
+                balanced_route_choices += 1
+            elif ratio > 1.45:
+                warnings.append(
+                    f"Pseudo route-choice on {rc.get('leg_id', '?')}: option length ratio {ratio:.2f} > 1.45 — check time/climb compensation"
+                )
 
     # 4. Feature collision audit (vector & raster)
     if features_path and features_path.exists():
@@ -404,12 +439,191 @@ def validate(
                             f"O-SIM coordinate mismatch at {pt['id']}: ({ox:.2f},{oz:.2f}) != ({pt['x_m']},{get_nw_y(pt)})"
                         )
 
+    # 4c. Craft metrics & athlete-testing diagnostics (non-breaking)
+    numbered_pts = [pt for pt in points if pt.get("id") not in ("S", "F")]
+    n_ctrl = len(numbered_pts)
+    trail_codes = {"5.1", "5.2", "5.3"}
+    terrain_prefixes = ("1.", "2.", "3.", "4.", "6.")
+    sprint_tech_codes = {"5.11", "5.23", "5.24", "5.8", "5.9", "4.6", "4.9", "5.20", "5.25", "5.10", "5.4", "5.12"}
+
+    trail_control_count = 0
+    terrain_feature_count = 0
+    sprint_tech_count = 0
+    max_consec_trail = 0
+    cur_consec_trail = 0
+    for pt in numbered_pts:
+        d_col = str((pt.get("iof_cols") or {}).get("D") or "").strip()
+        if d_col in trail_codes:
+            trail_control_count += 1
+            cur_consec_trail += 1
+            max_consec_trail = max(max_consec_trail, cur_consec_trail)
+        else:
+            cur_consec_trail = 0
+        if d_col.startswith(terrain_prefixes):
+            terrain_feature_count += 1
+        if d_col in sprint_tech_codes:
+            sprint_tech_count += 1
+
+    trail_control_ratio = round(trail_control_count / n_ctrl, 3) if n_ctrl else 0.0
+    terrain_feature_ratio = round(terrain_feature_count / n_ctrl, 3) if n_ctrl else 0.0
+    sprint_tech_ratio = round(sprint_tech_count / n_ctrl, 3) if n_ctrl else 0.0
+
+    if discipline in ("middle", "long", "relay") and trail_control_ratio > 0.35:
+        warnings.append(
+            f"High trail control ratio on {discipline}: {trail_control_count}/{n_ctrl} ({trail_control_ratio:.0%} > 35%) — anchor controls on contour/rock/vegetation features instead of roads/paths"
+        )
+    if discipline in ("middle", "long", "relay") and max_consec_trail >= 3:
+        warnings.append(
+            f"Consecutive trail-control run on {discipline}: {max_consec_trail} consecutive 5.1/5.2 controls (>= 3) — break road/path streaks with terrain controls"
+        )
+
+    leg_mean = statistics.mean(leg_lengths) if leg_lengths else 0.0
+    leg_std = statistics.stdev(leg_lengths) if len(leg_lengths) >= 2 else 0.0
+    leg_cv = round(leg_std / leg_mean, 3) if leg_mean > 0 else 0.0
+
+    if discipline == "sprint":
+        short_thresh_m, long_thresh_m = 110.0, 200.0
+    elif discipline == "long":
+        short_thresh_m = 250.0
+        long_thresh_m = 900.0 if scale >= 14000 else 700.0
+    else:
+        short_thresh_m, long_thresh_m = 180.0, 450.0
+
+    short_tech_legs = sum(1 for d in leg_lengths if d <= short_thresh_m)
+    long_macro_legs = sum(1 for d in leg_lengths if d >= long_thresh_m)
+
+    if discipline in ("middle", "long", "relay") and len(leg_lengths) >= 6:
+        if leg_cv < 0.25:
+            warnings.append(
+                f"Uniform leg rhythm on {discipline}: leg_length_cv={leg_cv:.2f} (< 0.25) — mix short technical punches with longer transition/route-choice legs"
+            )
+        if short_tech_legs == 0:
+            warnings.append(
+                f"Missing short technical legs (<= {short_thresh_m:.0f} m) on {discipline} — add precision micro-terrain cluster"
+            )
+        if long_macro_legs == 0:
+            warnings.append(
+                f"Missing long macro/transition legs (>= {long_thresh_m:.0f} m) on {discipline} — add gear-shift or route-choice leg"
+            )
+    elif discipline == "sprint" and len(leg_lengths) >= 6:
+        if leg_cv < 0.25:
+            warnings.append(
+                f"Uniform sprint rhythm: leg_length_cv={leg_cv:.2f} (< 0.25) — alternate 50-110 m micro-punches with >=200 m block-crossing legs"
+            )
+        if short_tech_legs < 2 or long_macro_legs == 0:
+            warnings.append(
+                f"Weak sprint tempo contrast: short_tech={short_tech_legs} (<=110 m), long_macro={long_macro_legs} (>=200 m)"
+            )
+
+    golden_turns = sum(1 for _, ang, _ in turn_records if 50.0 <= ang <= 135.0)
+    golden_turn_ratio = round(golden_turns / len(turn_records), 3) if turn_records else 1.0
+    butterfly_crossings = sum(1 for cr in crossings if 55.0 <= cr["angle_deg"] <= 115.0)
+
+    # Transparent 100-point craft breakdown
+    if discipline == "sprint":
+        purity_pts = round(min(25.0, 10.0 + 15.0 * min(1.0, sprint_tech_ratio / 0.75)), 1)
+    else:
+        if trail_control_ratio <= 0.15:
+            purity_pts = 25.0
+        elif trail_control_ratio <= 0.35:
+            purity_pts = round(25.0 - ((trail_control_ratio - 0.15) / 0.20) * 7.0, 1)
+        else:
+            purity_pts = round(max(0.0, 18.0 - ((trail_control_ratio - 0.35) / 0.35) * 18.0), 1)
+        if terrain_feature_ratio >= 0.70:
+            purity_pts = min(25.0, purity_pts)
+        elif terrain_feature_ratio < 0.45:
+            purity_pts = round(max(0.0, purity_pts - 4.0), 1)
+
+    cv_pts = 10.0 if leg_cv >= 0.45 else (8.0 if leg_cv >= 0.35 else (6.0 if leg_cv >= 0.25 else 2.0))
+    mix_pts = 0.0
+    if short_tech_legs >= (2 if discipline == "sprint" else 1):
+        mix_pts += 5.0
+    if long_macro_legs >= (2 if discipline == "long" else 1):
+        mix_pts += 5.0
+    elif long_macro_legs >= 1:
+        mix_pts += 3.0
+    rhythm_pts = round(cv_pts + mix_pts, 1)
+
+    geom_pts = 20.0
+    sharp_cnt = sum(1 for _, ang, _ in turn_records if ang < 50.0)
+    geom_pts -= min(6.0, sharp_cnt * 2.0)
+    if max_consec_straight >= 3:
+        geom_pts -= 5.0
+    if discipline != "sprint":
+        if len(crossings) == 0 and len(points) >= 12:
+            geom_pts -= 6.0
+        elif butterfly_crossings == 0 and len(crossings) > 0:
+            geom_pts -= 2.0
+    else:
+        if len(crossings) >= 3:
+            geom_pts -= 4.0
+    if golden_turn_ratio < 0.55:
+        geom_pts -= 3.0
+    geom_pts = round(max(0.0, geom_pts), 1)
+
+    rc_list = course.get("route_choices") or []
+    if discipline == "long":
+        rc_pts = 20.0 if balanced_route_choices >= 2 else (14.0 if balanced_route_choices == 1 or len(rc_list) >= 1 else 8.0)
+    else:
+        rc_pts = 20.0 if balanced_route_choices >= 1 else (15.0 if len(rc_list) >= 1 else 12.0)
+    if any(r > 1.45 for r in route_choice_ratios):
+        rc_pts = max(0.0, rc_pts - 5.0)
+    rc_pts = round(rc_pts, 1)
+
+    edge_warns = sum(1 for w in warnings if "from map edge" in w)
+    templated_warn = any("Templated control direction" in w for w in warnings)
+    safety_pts = (5.0 if mask else 1.0) + 3.0 + max(0.0, 4.0 - edge_warns * 2.0) + (0.0 if templated_warn else 3.0)
+    if failures:
+        safety_pts = 0.0
+    safety_pts = round(safety_pts, 1)
+
+    craft_score_breakdown = {
+        "terrain_and_feature_purity_25": purity_pts,
+        "rhythm_and_speed_change_20": rhythm_pts,
+        "geometry_and_anti_following_20": geom_pts,
+        "route_choice_equity_20": rc_pts,
+        "cartographic_and_safety_15": safety_pts,
+    }
+    craft_score_100 = round(max(0.0, min(100.0, sum(craft_score_breakdown.values()))), 1)
+    if failures:
+        craft_score_100 = round(min(craft_score_100, 45.0), 1)
+    craft_grade = (
+        "master" if craft_score_100 >= 85.0
+        else ("championship" if craft_score_100 >= 75.0 else ("passing" if craft_score_100 >= 60.0 else "needs_work"))
+    )
+
+    craft_metrics = {
+        "discipline": discipline,
+        "trail_control_count": trail_control_count,
+        "trail_control_ratio": trail_control_ratio,
+        "consecutive_trail_controls": max_consec_trail,
+        "terrain_feature_ratio": terrain_feature_ratio,
+        "sprint_tech_ratio": sprint_tech_ratio,
+        "leg_min_m": round(min(leg_lengths), 1) if leg_lengths else 0.0,
+        "leg_max_m": round(max(leg_lengths), 1) if leg_lengths else 0.0,
+        "leg_mean_m": round(leg_mean, 1),
+        "leg_length_cv": leg_cv,
+        "short_tech_legs": short_tech_legs,
+        "short_tech_threshold_m": short_thresh_m,
+        "long_macro_legs": long_macro_legs,
+        "long_macro_threshold_m": long_thresh_m,
+        "consecutive_straight_legs": max_consec_straight,
+        "golden_turn_ratio": golden_turn_ratio,
+        "butterfly_crossings_55_115": butterfly_crossings,
+        "route_choice_count": len(rc_list),
+        "route_choice_length_ratios": route_choice_ratios,
+        "craft_score_100": craft_score_100,
+        "craft_grade": craft_grade,
+        "craft_score_breakdown": craft_score_breakdown,
+    }
+
     return {
         "ok": len(failures) == 0,
         "straight_distance_km": round(total_m / 1000.0, 2),
         "control_count": len(points) - 2,
         "min_turn_deg": round(min_turn, 1),
         "crossings": crossings,
+        "craft_metrics": craft_metrics,
         "warnings": warnings,
         "failures": failures,
     }

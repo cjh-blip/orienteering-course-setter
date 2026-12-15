@@ -17,7 +17,7 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "1.2.2"
+  version: "2.0.0"
   category: sports-design
 ---
 
@@ -33,9 +33,10 @@ metadata:
 
 | 赛种 | 国际规范 | 标准比例尺 | 703 点圈直径 | 获胜时间 | 直线距离 / 典型点位数 | 核心考察与节奏签名 |
 |---|---|---|---|---|---|---|
-| **森林中距离 (Middle)** | ISOM 2017-2 | `1:10,000` | `6.0 mm` (60 m) | `30–35 min` | `4.2–6.0 km` / `14–20` 点 | 高频细读、连续变向、微地形攻点、2–4 处 `60°–100°` 蝴蝶交叉（详见 [references/02-isom-forest-middle.md](references/02-isom-forest-middle.md)） |
-| **森林长距离 (Long)** | ISOM 2017-2 | `1:15,000` (或 `1:10,000`) | `5.0 mm` (`1:15k`) / `6.0 mm` (`1:10k`) | `90–100 min` | `9.0–15.0 km` / `18–26` 点 | 章节叙事、`1.0–2.5 km` 怪兽选路腿（依托既有深绿/峡谷/湖泊劈腿出 A/B/C 均势）、远端起跑、双 `708` 补水与观众穿越、末段 `100–200 m` 离散点状微地形正交收官（详见 [references/03-isom-forest-long.md](references/03-isom-forest-long.md)） |
-| **城市/校园短距离 (Sprint)** | ISSprOM 2019-2 | `1:4,000` | **`6.0 mm`** (24 m，禁误用 5mm) | `12–15 min` | `2.5–3.5 km` / `16–24` 点 | 高速并发微决策、“最直出点不是最快”陷阱、`520/521/515/518/411/301` 严禁穿越、`512/522/532` 多层零歧义、依托原生建筑/水系/520 绕行选路（详见 [references/04-issprom-sprint.md](references/04-issprom-sprint.md)） |
+| **森林中距离 (Middle)** | ISOM 2017-2 | `1:10,000` | `6.0 mm` (60 m) | `30–35 min` | `4.2–6.0 km` / `14–20` 点 | **等高线优先（`5.1/5.2` 路边点 `<= 20%`，硬告警 `<= 35%`）**、高频变速变向、微地形攻点与兜底、2–4 处 `60°–100°` 蝴蝶交叉（详见 [references/02-isom-forest-middle.md](references/02-isom-forest-middle.md)） |
+| **森林长距离 (Long)** | ISOM 2017-2 | `1:15,000` (或 `1:10,000`) | `5.0 mm` (`1:15k`) / `6.0 mm` (`1:10k`) | `90–100 min` | `9.0–15.0 km` / `18–26` 点 | 章节叙事、`1.0–2.5 km` 怪兽选路腿（依托既有深绿/峡谷/湖泊劈出 `<10–15%` 等时 A/B/C 均势，长腿后配微地形急刹）、远端起跑、双 `708` 补水与观众穿越（详见 [references/03-isom-forest-long.md](references/03-isom-forest-long.md)） |
+| **城市/校园短距离 (Sprint)** | ISSprOM 2019-2 | `1:4,000` | **`6.0 mm`** (24 m，禁误用 5mm) | `12–15 min` | `2.5–3.5 km` / `16–24` 点 | **出点方向陷阱（最直出点不是最快）**、`50–110 m` 微操连击与 `220–450 m` 跨块宏观腿锯齿交替、`520/521/515/518/411/301` 严禁穿越、`512/522/532` 多层零歧义（详见 [references/04-issprom-sprint.md](references/04-issprom-sprint.md)） |
+| **森林/短距接力 (Relay)** | ISOM / ISSprOM | `1:10,000` / `1:4,000` | `6.0 mm` | `30–40 min` / `12–15 min`/棒 | 依赛种 + 分叉树 | **Farsta（森林） / Phi（短距）分叉与集团压迫**：1–3 点早期分叉拆散集团、共点间分支长度与爬升严格配平、观众会场循环（详见 [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md)） |
 
 ---
 
@@ -47,13 +48,13 @@ metadata:
 1. **统一解析输入底图**：运行 `scripts/parse_map.py`（支持通用 0 静默丢弃 `.omap` XML 渲染，也支持传入 `--base-pdf <oom_exported.pdf>` 走外部矢量底图混用旁路）生成洁净底图 `base_clean.{pdf,png}`、带坐标网格底图 `base_grid.png`、符号覆盖审计 `symbol_coverage.md` 与语义特征库 `features.json`。
 2. **目视审图**：用视觉读取 `base_grid.png`（及复杂核心区局部切片），严禁未看图凭空编造坐标。
 3. **输出 Stage 1 方案包**并暂停等待用户确认/调整：
-   - **五区地形诊断**：标出全图高价值微地形/复杂院落区、天然障碍屏障、可做会场（Arena）的开阔区。
+   - **场地灵魂提取（Venue Soul Extraction）与五区诊断**：按 [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) 先标出全图核心技术灵魂区（最碎等高线/冲沟/喀斯特/院落迷宫）、原生障碍屏障、快慢变速对照区与可做会场（Arena）的开阔区；拒绝脱离地形灵魂只沿路网撒点。
    - **有机白边裁切与原生障碍识别**：给出拟裁去的平庸外围边界（EOC/WOC 双翼/海湾白边轮廓），识别底图已有的 `410/411` 深绿、`520` 橄榄绿、建筑、墙栏、水域等天然障碍；**默认 `0` 新增 `709`**，严禁为出题凭空画紫格子（仅主办方明确指定真实临时封禁区时才标绘）。
-   - **章节剧本与骨架**：起点（`702→707→701`）位置、关键怪兽腿/跨桥腿选路构想、蝴蝶交叉点与终点冲刺设计。
+   - **考题剧本与骨架**：明确每一章节的**运动员考题逻辑**（速度精度切换、出点方向陷阱、宏观等时选路、远端 `702→707→701` 起跑、蝴蝶交叉与疲劳收官，接力赛附加 Farsta/Phi 分叉规划）。
 
-### Stage 2：矢量吸附 → 硬校验 → 实景拼图目检自修 → 四件套交付
+### Stage 2：矢量吸附 → 硬校验与工艺体检 → 实景拼图目检自修 → 四件套交付
 1. **精确地物吸附**：所有点位坐标必须贴附 `features.json` 中的真实矢量特征（或栅格高清定位点），写明每个点位的 IOF 2018 八栏图形描述编码（参考 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。
-2. **自动化几何与障碍硬校验**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`。
+2. **自动化硬校验与工艺体检（`craft_metrics`）**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`；同时核查输出的 `craft_metrics`（目标 `craft_score_100 >= 85`、森林 `trail_control_ratio <= 0.35`、`leg_length_cv >= 0.25`、`consecutive_straight_legs <= 2`），若命中工艺告警则优化点位脱离纯路边凑数或单调直线段。
 3. **出图与强制实景核验**：运行 `scripts/render_course.py` 生成 `pure_course_map.{pdf,png}`、`event_sheet.{pdf,png}`、独立 300 DPI `control_descriptions.{pdf,png}` 与 `verify_contact_sheet.png`。**必须亲自查看 `verify_contact_sheet.png` 和两张主图**：
    - 核对每个蓝色十字靶心是否精准落在预定地物特征上（有无 5–25 m 飘点）；
    - 核对 `704` 编号、图例、顶部横幅、点标表底部有无裁切或遮挡；
@@ -105,3 +106,5 @@ python scripts/export_formats.py --course <course.json> --base-png <work_dir/bas
 - [references/04-issprom-sprint.md](references/04-issprom-sprint.md) — ISSprOM 2019-2 城市/校园短距离范式
 - [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md) — 第 700 系套印尺寸与 IOF 2018 点标编码表
 - [references/06-export-schemas.md](references/06-export-schemas.md) — `course.json` / `.ppen` / `IOF XML 3.0` 协议规范
+- [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) — 场地灵魂提取、运动员考题逻辑、60/80/95 分工艺评分矩阵与 `craft_metrics` 阈值
+- [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) — 国内外真实大赛图例逆向拆解与国赛 2026 实盘复盘（v1→v2 升级对照）

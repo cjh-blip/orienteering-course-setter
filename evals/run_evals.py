@@ -91,13 +91,26 @@ def main() -> int:
         if name == "forest_long":
             assert (out_case / "course_osim.json").exists(), f"Missing course_osim.json in {out_case}"
             val_args.extend(["--osim", str(out_case / "course_osim.json")])
-        run_cmd(val_args)
+        val_proc = run_cmd(val_args)
+        val_res = json.loads(val_proc.stdout)
+        cm = val_res.get("craft_metrics")
+        assert isinstance(cm, dict), f"Missing craft_metrics in validate_course output for {name}"
+        for req_k in (
+            "trail_control_ratio",
+            "leg_length_cv",
+            "consecutive_straight_legs",
+            "craft_score_100",
+            "craft_grade",
+            "craft_score_breakdown",
+        ):
+            assert req_k in cm, f"Missing craft_metrics[{req_k!r}] for {name}"
+        assert cm["craft_score_100"] >= 80.0, f"Unexpectedly low craft_score_100={cm['craft_score_100']} for {name}"
         for req in ["pure_course_map.png", "event_sheet.png", "control_descriptions.pdf", "control_descriptions.png", "verify_contact_sheet.png", "course_export.json", "course.ppen", "course_iof3.xml", "course_reviewer.html"]:
             assert (out_case / req).exists(), f"Missing {req} in {out_case}"
         if showcase_fn:
             shutil.copy2(out_case / "event_sheet.png", SHOWCASE / showcase_fn)
             shutil.copy2(out_case / "verify_contact_sheet.png", SHOWCASE / showcase_fn.replace("_event.png", "_contact.png"))
-        print(f"  PASS {name}")
+        print(f"  PASS {name} (craft_score={cm['craft_score_100']})")
 
     # 4. Negative regression tests (validate_course.py MUST catch and return non-zero)
     print("[4/5] Running 8 negative redline regression checks...")
@@ -174,6 +187,54 @@ def main() -> int:
     p_bad_h.write_text(json.dumps(bad_z), encoding="utf-8")
     run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_h)], expect_fail=True)
     print("  PASS all 8 negative redline traps")
+
+    # (i) Non-breaking craft diagnostics test: trail-heavy + uniform + consecutive straight legs
+    # Create a linear trail-heavy 10-control middle course that passes hard redlines (ok=True)
+    # while triggering craft warnings for trail_control_ratio > 0.35, leg_length_cv < 0.25, consecutive_straight_legs >= 3.
+    craft_warn_course = {
+        "schema_version": "1.0",
+        "event_name": "Craft Warning Diagnostic Test",
+        "standard": "ISOM 2017-2",
+        "discipline": "middle",
+        "scale": 10000,
+        "map_width_m": 2000.0,
+        "map_height_m": 2000.0,
+        "points": [],
+    }
+    raw_pts = [
+        ("S", "S", 300.0, 1000.0, "701", "4.1"),
+        ("1", "31", 500.0, 995.0, "703", "5.2"),
+        ("2", "32", 700.0, 990.0, "703", "5.2"),
+        ("3", "33", 900.0, 988.0, "703", "5.2"),
+        ("4", "34", 1100.0, 985.0, "703", "5.2"),
+        ("5", "35", 1300.0, 982.0, "703", "5.2"),
+        ("6", "36", 1500.0, 980.0, "703", "5.2"),
+        ("7", "37", 1700.0, 978.0, "703", "5.1"),
+        ("F", "F", 1850.0, 976.0, "706", ""),
+    ]
+    for pid, code, x, y, ic, dcol in raw_pts:
+        craft_warn_course["points"].append({
+            "id": pid, "code": code, "x_m": x, "y_m": 2000.0 - y, "y_m_from_north": y,
+            "isom_code": ic, "feature_cn": "测试点",
+            "iof_cols": {"A": pid, "B": "" if pid in ("S", "F") else code, "C": "", "D": dcol, "E": "", "F": "", "G": "", "H": ""},
+        })
+    p_warn = TMP_OUT / "craft_warn_middle.json"
+    p_warn.write_text(json.dumps(craft_warn_course, ensure_ascii=False), encoding="utf-8")
+    warn_proc = run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_warn)])
+    warn_res = json.loads(warn_proc.stdout)
+    assert warn_res["ok"] is True, "Craft warnings must remain non-breaking"
+    wcm = warn_res["craft_metrics"]
+    assert wcm["trail_control_ratio"] > 0.35, f"Expected trail_control_ratio > 0.35, got {wcm['trail_control_ratio']}"
+    assert wcm["consecutive_trail_controls"] >= 3, f"Expected consecutive_trail_controls >= 3, got {wcm['consecutive_trail_controls']}"
+    assert wcm["leg_length_cv"] < 0.25, f"Expected leg_length_cv < 0.25, got {wcm['leg_length_cv']}"
+    assert wcm["consecutive_straight_legs"] >= 3, f"Expected consecutive_straight_legs >= 3, got {wcm['consecutive_straight_legs']}"
+    assert wcm["craft_score_100"] < 60.0, f"Expected low craft score on trail-heavy straight course, got {wcm['craft_score_100']}"
+    w_txt = "\n".join(warn_res["warnings"])
+    assert "High trail control ratio" in w_txt, f"Missing trail warning: {warn_res['warnings']}"
+    assert "Consecutive trail-control run" in w_txt, f"Missing consecutive trail warning: {warn_res['warnings']}"
+    assert "Uniform leg rhythm" in w_txt, f"Missing CV warning: {warn_res['warnings']}"
+    assert "Straight-line railroading" in w_txt, f"Missing straight-leg warning: {warn_res['warnings']}"
+    print(f"  PASS non-breaking craft_metrics warning checks (craft_score={wcm['craft_score_100']})")
 
     # 5. Summary
     print("[5/5] ALL EVALS PASSED!")

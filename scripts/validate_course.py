@@ -5,7 +5,7 @@ Checks:
 1. Dual-origin coordinate conservation (SW y_m + NW y_m_from_north == map_height_m)
 2. White-edge mask containment for all controls & route-choice waypoints
 3. Impassable polygon & raster obstacle collisions (buildings, 520 olive, 411 veg, water, 709 OOB)
-4. Dog-leg prohibition (min interior turn angle >= 25.0 deg) & crossing quality
+4. Dog-leg prohibition (min interior turn angle >= 35.0 deg, Z-zigzag fail, yo-yo warning) & crossing quality
 5. Optional XML (.ppen / IOF XML 3.0) well-formedness & HTML <script> node --check
 """
 from __future__ import annotations
@@ -167,6 +167,7 @@ def validate(
         total_m += d
 
     min_turn = 180.0
+    turn_records: list[tuple[str, float, int]] = []
     for i in range(1, len(points) - 1):
         p0 = (float(points[i - 1]["x_m"]), get_nw_y(points[i - 1]))
         p1 = (float(points[i]["x_m"]), get_nw_y(points[i]))
@@ -175,9 +176,42 @@ def validate(
         v2 = (p2[0] - p1[0], p2[1] - p1[1])
         n1, n2 = math.hypot(*v1) or 1.0, math.hypot(*v2) or 1.0
         ang = math.degrees(math.acos(max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))))
+        inc = (p1[0] - p0[0], p1[1] - p0[1])
+        out = (p2[0] - p1[0], p2[1] - p1[1])
+        cross = inc[0] * out[1] - inc[1] * out[0]
+        side = 1 if cross > 0 else (-1 if cross < 0 else 0)
+        turn_records.append((str(points[i]["id"]), ang, side))
         min_turn = min(min_turn, ang)
-        if ang < 25.0:
-            failures.append(f"Dog-leg detected at {points[i]['id']}: interior angle {ang:.1f} deg (< 25 deg)")
+        if ang < 35.0:
+            failures.append(f"Dog-leg / needle hairpin at {points[i]['id']}: interior angle {ang:.1f} deg (< 35 deg)")
+        elif ang < 50.0:
+            warnings.append(
+                f"Sharp hairpin turn at {points[i]['id']}: {ang:.1f} deg (< 50 deg) — verify terrain barrier justifies turnback; avoid pointless backtracking"
+            )
+
+    for idx in range(len(turn_records) - 1):
+        id_k, ang_k, side_k = turn_records[idx]
+        id_k1, ang_k1, side_k1 = turn_records[idx + 1]
+        if ang_k < 55.0 and ang_k1 < 55.0 and side_k != 0 and side_k1 != 0 and side_k != side_k1:
+            failures.append(
+                f"Illogical Z-zigzag backtrack across {id_k} ({ang_k:.1f} deg) -> {id_k1} ({ang_k1:.1f} deg) with opposite turns"
+            )
+
+    for i in range(len(points) - 3):
+        p1 = points[i + 1]
+        p2 = points[i + 2]
+        p3 = points[i + 3]
+        x1, y1 = float(p1["x_m"]), get_nw_y(p1)
+        x2, y2 = float(p2["x_m"]), get_nw_y(p2)
+        x3, y3 = float(p3["x_m"]), get_nw_y(p3)
+        d12 = math.hypot(x2 - x1, y2 - y1)
+        d23 = math.hypot(x3 - x2, y3 - y2)
+        d13 = math.hypot(x3 - x1, y3 - y1)
+        ang_p2 = turn_records[i + 1][1]
+        if ang_p2 < 60.0 and min(d12, d23) >= 1.8 * circle_r_m and d13 < 0.42 * (d12 + d23):
+            warnings.append(
+                f"Potential yo-yo backtrack {p1['id']}->{p2['id']}->{p3['id']}: lands {d13:.0f} m from {p1['id']} after {d12 + d23:.0f} m (turn {ang_p2:.1f} deg) — prefer wide flowing loop"
+            )
 
     crossings = []
     for i in range(len(points) - 1):
@@ -195,8 +229,12 @@ def validate(
                 v2 = (d[0] - c[0], d[1] - c[1])
                 ang = math.degrees(math.acos(min(1.0, abs(v1[0] * v2[0] + v1[1] * v2[1]) / ((math.hypot(*v1) or 1.0) * (math.hypot(*v2) or 1.0)))))
                 crossings.append({"legs": f"{points[i]['id']}->{points[i+1]['id']} x {points[j]['id']}->{points[j+1]['id']}", "angle_deg": round(ang, 1)})
-    if len(points) >= 12 and len(crossings) == 0:
+    if discipline != "sprint" and len(points) >= 12 and len(crossings) == 0:
         warnings.append("Zero non-adjacent crossings detected — beware of AI perimeter-loop tendency")
+    if discipline == "sprint" and len(crossings) >= 3:
+        warnings.append(
+            f"Too many crossings in sprint ({len(crossings)} >= 3) — purple lines may obscure narrow alleys/buildings"
+        )
     for cr in crossings:
         if cr["angle_deg"] < 45.0:
             warnings.append(f"Shallow crossing {cr['legs']}: angle {cr['angle_deg']} deg (< 45 deg)")

@@ -100,7 +100,7 @@ def main() -> int:
         print(f"  PASS {name}")
 
     # 4. Negative regression tests (validate_course.py MUST catch and return non-zero)
-    print("[4/5] Running 7 negative redline regression checks...")
+    print("[4/5] Running 8 negative redline regression checks...")
     base_sprint = json.loads((DEMOS / "course_campus_sprint.json").read_text(encoding="utf-8"))
 
     # (a) Control placed deep inside building (70..150, 260..340 -> shifted -10 => 60..140, 250..330)
@@ -161,7 +161,19 @@ def main() -> int:
     p_bad_g = TMP_OUT / "bad_todo.json"
     p_bad_g.write_text(json.dumps(bad_todo, ensure_ascii=False), encoding="utf-8")
     run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_g)], expect_fail=True)
-    print("  PASS all 7 negative redline traps")
+
+    # (h) Consecutive opposite-side Z-zigzag backtrack (~42 deg turns, each >= 35 deg individually)
+    bad_z = copy.deepcopy(base_sprint)
+    # Place 2 -> 3 -> 4 -> 5 as a sharp Z-zigzag:
+    # 2=(200, 460), 3=(350, 460), 4=(230, 560) [turn at 3 ~ 39.8 deg, Right], 5=(380, 560) [turn at 4 ~ 39.8 deg, Left]
+    for idx_pt, (px, py) in ((2, (200.0, 460.0)), (3, (350.0, 460.0)), (4, (230.0, 560.0)), (5, (380.0, 560.0))):
+        bad_z["points"][idx_pt]["x_m"] = px
+        bad_z["points"][idx_pt]["y_m_from_north"] = py
+        bad_z["points"][idx_pt]["y_m"] = bad_z["map_height_m"] - py
+    p_bad_h = TMP_OUT / "bad_z_zigzag.json"
+    p_bad_h.write_text(json.dumps(bad_z), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_h)], expect_fail=True)
+    print("  PASS all 8 negative redline traps")
 
     # 5. Summary
     print("[5/5] ALL EVALS PASSED!")

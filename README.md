@@ -4,7 +4,7 @@
 
 Championship-grade orienteering course setting skill for AI coding agents — covering **ISOM Forest Middle (`1:10,000`)**, **ISOM Forest Long (`1:15,000` / `1:10,000`)**, **ISSprOM Urban / Campus Sprint (`1:4,000`)**, and **Forest / Sprint Relay (`Farsta / Phi` forking)**.
 
-Built to break naive AI "TSP perimeter loop" defaults by enforcing real international course-setting principles: sculpted white-edge cutouts, `60°–100°` butterfly crossings, zero dog-legs or Z-zigzags, native terrain/obstacle route choices (zero invented `709` OOBs), vehicle-accessible event logistics (`702→707→701` starts & major-road/house `708` water stations), anti-finish-tease / anti-shuttle flow, `craft_metrics` 100-point rubric auditing, vector-snapped control placement, and zoomed visual contact-sheet verification.
+Built to break naive AI "TSP perimeter loop" defaults by enforcing real international course-setting principles: sculpted white-edge cutouts, `60°–100°` butterfly crossings, zero dog-legs or Z-zigzags, native terrain/obstacle route choices (zero invented `709` OOBs), vehicle-accessible event logistics (`702→707→701` starts & major-road/house `713` water stations), anti-finish-tease / anti-shuttle flow, `craft_metrics` 100-point rubric auditing, vector-snapped control placement, and zoomed visual contact-sheet verification.
 
 ---
 
@@ -25,11 +25,11 @@ Built to break naive AI "TSP perimeter loop" defaults by enforcing real internat
 
 2. **Two-Stage Human-in-the-Loop Gate (with Full-Auto Override)**
    - **Stage 1 (Venue Soul & Storyboard)**: Parses the map, renders `base_grid.png`, runs Venue Soul Extraction & 5-zone terrain diagnosis (`references/07-athlete-testing-and-terrain-craft.md`), and proposes an organic white-edge mask, native obstacle splitters (default `0` added `709`), and chapter flow for the lead course setter to approve.
-   - **Stage 2 (Precision Snap → Craft Audit → 4-Piece Delivery)**: Snaps controls to extracted features, runs `validate_course.py` hard redlines plus `craft_metrics` (`craft_score_100`, trail-control ratio, leg-length CV, straight-leg / finish-tease / shuttle / water-station logistics checks), renders zoomed per-control & `708` contact sheets (`55×55 m` sprint / `130×130 m` forest) for drift inspection, and exports all deliverables.
+   - **Stage 2 (Precision Snap → Craft Audit → 4-Piece Delivery)**: Snaps controls to extracted features, runs `validate_course.py` hard redlines plus `craft_metrics` (`craft_score_100`, trail-control ratio, leg-length CV, straight-leg / finish-tease / shuttle / water-station logistics checks), renders zoomed per-control & `713` contact sheets (`55×55 m` sprint / `130×130 m` forest) for drift inspection, and exports all deliverables.
 
 3. **Complete 4-Piece Championship Output Suite (`scripts/render_course.py`, `scripts/export_formats.py`)**
    - **Competition Maps**: Pure sculpted white-edge course map (`pure_course_map.{pdf,png}`), full landscape event sheet with strict `1:1` square-cell IOF 2018 graphical control descriptions (`event_sheet.{pdf,png}`), standalone 300 DPI control-description sheet (`control_descriptions.{pdf,png}`), and zoomed verification grid (`verify_contact_sheet.png`).
-   - **Interactive Offline HTML Reviewer (`course_reviewer.html`)**: White-edge toggle, multi-`709` OOB overlay, standalone `708` water-station layer (`refreshment_points`), A/B/C route-choice comparison, and live dual-origin coordinate HUD.
+   - **Interactive Offline HTML Reviewer (`course_reviewer.html`)**: White-edge toggle, multi-`709` OOB overlay, standalone `713` water-station layer (`refreshment_points`), A/B/C route-choice comparison, and live dual-origin coordinate HUD.
    - **Dual-Origin & 3D Simulator JSON (`course_export.json`, optional `course_osim.json`)**: Maintains strict `y_m + y_m_from_north == map_height_m` conservation across controls and standalone `refreshment_points`, with optional `--osim-area` center-origin JSON export for 3D orienteering simulators.
    - **Standard Exchange Formats**: **Purple Pen (`.ppen`)** with `<special-object kind="out-of-bounds">` & `<special-object kind="water">` + **IOF XML 3.0 (`CourseData`)**.
 

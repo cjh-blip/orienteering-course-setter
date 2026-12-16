@@ -257,7 +257,7 @@ def build_html_reviewer(course: dict[str, Any], base_png: Path) -> str:
   <div class="row">
     <label class="btn"><input type="checkbox" id="chk-mask" checked /> 白边裁切</label>
     <label class="btn"><input type="checkbox" id="chk-oob" checked /> 709 禁区</label>
-    <label class="btn"><input type="checkbox" id="chk-water" checked /> 708 水站</label>
+    <label class="btn"><input type="checkbox" id="chk-water" checked /> 713 水站</label>
     <label class="btn"><input type="checkbox" id="chk-rc" checked /> 选路对比</label>
   </div>
   <select id="sel-leg"><option value="ALL">显示全部选路对比</option></select>
@@ -294,7 +294,7 @@ COURSE.points.forEach((p, idx) => {{
 (COURSE.refreshment_points || []).forEach((rp, idx) => {{
   const tr = document.createElement("tr");
   const rid = rp.id || ("W" + (idx + 1));
-  tr.innerHTML = `<td>${{rid}}</td><td>708</td><td>${{rp.feature_cn || "补水站"}}</td><td>补水</td>`;
+  tr.innerHTML = `<td>${{rid}}</td><td>713</td><td>${{rp.feature_cn || "补水站"}}</td><td>补水</td>`;
   tbody.appendChild(tr);
 }});
 
@@ -370,33 +370,33 @@ function render() {{
     }}
   }});
   if (document.getElementById("chk-water").checked) {{
-    const drawCup = (wx, wy, label) => {{
-      const cr = Math.max(8, rPx * 0.72);
+    const draw713Cup = (wx, wy, label) => {{
+      const s = Math.max(7.5, rPx * 0.56);
       ctx.save();
-      ctx.beginPath(); ctx.arc(wx, wy, cr, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fill();
-      ctx.strokeStyle = "#b01ca8"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = "#b01ca8";
+      ctx.lineWidth = Math.max(1.8, rPx * 0.14);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(wx - cr * 0.42, wy - cr * 0.35);
-      ctx.lineTo(wx - cr * 0.25, wy + cr * 0.40);
-      ctx.lineTo(wx + cr * 0.25, wy + cr * 0.40);
-      ctx.lineTo(wx + cr * 0.42, wy - cr * 0.35);
+      ctx.ellipse(wx, wy - s * 0.80, s * 0.78, s * 0.22, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(wx - s * 0.78, wy - s * 0.80);
+      ctx.lineTo(wx - s * 0.48, wy + s * 0.80);
+      ctx.bezierCurveTo(wx - s * 0.40, wy + s * 0.98, wx + s * 0.40, wy + s * 0.98, wx + s * 0.48, wy + s * 0.80);
+      ctx.lineTo(wx + s * 0.78, wy - s * 0.80);
       ctx.stroke();
       if (label) {{
         ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(label, wx + s + 4, wy + 5);
         ctx.fillStyle = "#b01ca8";
-        ctx.fillText(label, wx + cr + 3, wy + 4);
+        ctx.fillText(label, wx + s + 3, wy + 4);
       }}
       ctx.restore();
     }};
     (COURSE.refreshment_points || []).forEach((rp, idx) => {{
-      drawCup(toX(rp.x_m), toY(rp.y_m_from_north), rp.id || ("W" + (idx + 1)));
-    }});
-    const rids = new Set((COURSE.refreshment_ids || []).map(String));
-    pts.forEach(p => {{
-      if (rids.has(String(p.id))) {{
-        drawCup(toX(p.x_m) - rPx * 1.35, toY(p.y_m_from_north) - rPx * 1.15, "");
-      }}
+      draw713Cup(toX(rp.x_m), toY(rp.y_m_from_north), rp.id || ("W" + (idx + 1)));
     }});
   }}
 }}

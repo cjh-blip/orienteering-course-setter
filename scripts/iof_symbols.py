@@ -332,9 +332,17 @@ class IOFSymbolRenderer:
             circ(0, 0, 14, fill=True)
         elif sid == "12.1":  # First aid
             poly([(-18, -58), (18, -58), (18, -18), (58, -18), (58, 18), (18, 18), (18, 58), (-18, 58), (-18, 18), (-58, 18), (-58, -18), (-18, -18)], closed=True)
-        elif sid == "12.2":  # Refreshment cup
-            poly([(-50, 48), (50, 48), (34, -55), (-34, -55)], closed=True)
-            poly([(-42, 12), (42, 12)], w_mul=0.7)
+        elif sid == "12.2":  # Refreshment cup (official IOF 2018 3D oval-rim cup)
+            shape.draw_bezier(p(60, 55), p(60, 63.3), p(33.1, 70), p(0, 70))
+            shape.draw_bezier(p(0, 70), p(-33.1, 70), p(-60, 63.3), p(-60, 55))
+            shape.draw_bezier(p(-60, 55), p(-60, 46.7), p(-33.1, 40), p(0, 40))
+            shape.draw_bezier(p(0, 40), p(33.1, 40), p(60, 46.7), p(60, 55))
+            shape.finish(color=color, width=lw, stroke_opacity=opacity, lineJoin=1, closePath=True)
+            shape.draw_bezier(p(40, -60), p(40, -65.5), p(22.05, -70), p(0, -70))
+            shape.draw_bezier(p(0, -70), p(-22.05, -70), p(-40, -65.5), p(-40, -60))
+            shape.finish(color=color, width=lw, stroke_opacity=opacity, lineCap=1, closePath=False)
+            poly([(60, 55), (40, -60)])
+            poly([(-60, 55), (-40, -60)])
         elif sid == "13.6":  # Map issue point to Start (full 8-col width [-800, 800] with center text gap)
             poly([(-760, -50), (-760, 50)], w_mul=1.15)
             for x0d, x1d in [(-760, -660), (-630, -510), (-480, -360), (-330, -215), (215, 330), (360, 480), (510, 620)]:

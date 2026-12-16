@@ -197,7 +197,7 @@ def main() -> int:
     p_bad_h.write_text(json.dumps(bad_z), encoding="utf-8")
     run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_h)], expect_fail=True)
 
-    # (i_water) Standalone 708 refreshment point outside white mask
+    # (i_water) Standalone 713 refreshment point outside white mask
     bad_water = copy.deepcopy(base_sprint)
     bad_water["refreshment_points"] = [{
         "id": "W_BAD",

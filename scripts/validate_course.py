@@ -158,7 +158,7 @@ def validate(
             if len(poly) >= 3 and pt_in_poly(float(pt["x_m"]), get_nw_y(pt), poly):
                 failures.append(f"Point {pt['id']} inside forbidden 709 {oob.get('id', '')}")
 
-    # 1b. Standalone 708 refreshment points validation
+    # 1b. Standalone 713 refreshment points validation
     refresh_pts = course.get("refreshment_points") or []
     for ri, rp in enumerate(refresh_pts, start=1):
         rid = rp.get("id", f"W{ri}")
@@ -617,7 +617,7 @@ def validate(
                 prior_max = max(prior_max, d_i)
                 i_idx += 1
 
-    # 4e. 708 Refreshment logistics check (prefer vehicle-accessible road junctions, houses, bridges, arena hubs)
+    # 4e. 713 Refreshment logistics check (prefer vehicle-accessible road junctions, houses, bridges, arena hubs)
     ref_id_set = set(str(x) for x in (course.get("refreshment_ids") or []))
     hosted_refreshment_ids: list[str] = []
     inaccessible_refreshment_count = 0
@@ -633,13 +633,13 @@ def validate(
                 if d_col.startswith(offroad_prefixes) or d_col in offroad_exact:
                     inaccessible_refreshment_count += 1
                     warnings.append(
-                        f"Inaccessible water station at #{pid} (D={d_col}, {pt.get('feature_cn', '')}): place 708 refreshment stations at major road junctions, buildings/houses, bridges, or arena hubs (prefer standalone refreshment_points over off-road micro-terrain controls)"
+                        f"Inaccessible water station at #{pid} (D={d_col}, {pt.get('feature_cn', '')}): place 713 refreshment stations at major road junctions, buildings/houses, bridges, or arena hubs (prefer standalone refreshment_points over off-road micro-terrain controls)"
                     )
 
     refreshment_station_count = len(refresh_pts) + len(hosted_refreshment_ids)
     if discipline == "long" and total_m >= 7500.0 and refreshment_station_count == 0:
         warnings.append(
-            "Long course >= 7.5 km has 0 refreshment stations — add 2+ vehicle-accessible 708 water stations at major road junctions, houses, or arena hubs"
+            "Long course >= 7.5 km has 0 refreshment stations — add 2+ vehicle-accessible 713 water stations at major road junctions, houses, or arena hubs"
         )
 
     # Transparent 100-point craft breakdown

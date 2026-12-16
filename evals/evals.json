@@ -17,12 +17,12 @@
     {
       "id": 2,
       "name": "forest-long-eoc-master-auto",
-      "prompt": "全自动模式：在 demos/forest_synthetic_10000.pdf 上直接出一套 EOC 大师级长距离四件套，要求远端起跑、至少两处 709 禁区劈开大选路腿、双 708 补水与双翼白边。",
+      "prompt": "全自动模式：在 demos/forest_synthetic_10000.pdf 上直接出一套 EOC 大师级长距离四件套，要求远端起跑、至少两处 709 禁区劈开大选路腿、双 713/12.2 补水与双翼白边。",
       "expected_output": "因用户明确指定全自动模式，内部跑完解析、落点、硬校验与实景拼图自检后直接交付长距离四件套。",
       "files": ["demos/forest_synthetic_10000.pdf", "demos/course_forest_long.json"],
       "expectations": [
         "识别全自动关键字，不额外二次打断询问",
-        "包含远端 702->707->701 起跑、赛中观众穿越点、双 708 (12.2) 补水与 3 处策略性 709 禁区",
+        "包含远端 702->707->701 起跑、赛中观众穿越点、双 713/12.2 补水与 3 处策略性 709 禁区",
         "至少 2 条怪兽选路腿带 A/B 均势对比折线，双口径坐标守恒",
         "validate_course.py 与 node --check 全部通过"
       ]

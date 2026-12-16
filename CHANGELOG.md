@@ -2,10 +2,16 @@
 
 All notable changes to `orienteering-course-setter` are documented in this file.
 
+## [2.2.1] - 2026-12-16
+
+- Render ISOM 2017-2 symbol `713` (off-control refreshment point) accurately as the bare purple 3D oval-rim cup without outer circle or opaque white disc, matching official OOM / Purple Pen / WOC / NOC cartography.
+- Fix built-in IOF 2018 `12.2` refreshment cup fallback glyph in `iof_symbols.py` and HTML reviewer cup renderer in `export_formats.py`.
+- Correct refreshment point symbol code references from `708` (OOB boundary) to `713` across scripts and documentation, keeping control-hosted water (`refreshment_ids`) strictly in CD column H (`12.2`).
+
 ## [2.2.0] - 2026-12-16
 
-- Support standalone vehicle-accessible `708` water stations (`refreshment_points`) across `render_course.py`, `export_formats.py` (Purple Pen `<special-object kind="water">`, HTML reviewer toggle, dual-origin JSON), and `validate_course.py` (bounds/mask/obstacle checks).
-- Add non-breaking `708` water-station logistics audit (`refreshment_station_count`, `inaccessible_refreshment_count`): warn when refreshments are placed on off-road micro-terrain (boulders, pits, knolls, cliffs, trees) instead of major road junctions, houses/buildings, bridges, or arena hubs.
+- Support standalone vehicle-accessible `713` water stations (`refreshment_points`) across `render_course.py`, `export_formats.py` (Purple Pen `<special-object kind="water">`, HTML reviewer toggle, dual-origin JSON), and `validate_course.py` (bounds/mask/obstacle checks).
+- Add non-breaking `713` water-station logistics audit (`refreshment_station_count`, `inaccessible_refreshment_count`): warn when refreshments are placed on off-road micro-terrain (boulders, pits, knolls, cliffs, trees) instead of major road junctions, houses/buildings, bridges, or arena hubs.
 - Update synthetic Forest Long demo to move its second water station from an off-road boulder to a track T-junction and add positive/negative/craft tests in `evals/run_evals.py`.
 
 ## [2.1.0] - 2026-12-16

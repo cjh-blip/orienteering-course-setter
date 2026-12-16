@@ -279,7 +279,7 @@ def build_forest_synthetic() -> None:
     }
     (DEMO_DIR / "course_forest_middle.json").write_text(json.dumps(mid_json, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Paired Long Distance (~9.3 km, 17 controls, remote NE start, 3 709 OOBs, dual 708 drinks, 3 crossings)
+    # Paired Long Distance (~7.0 km, 17 controls, remote NE start, 3 709 OOBs, dual 713/12.2 drinks, 3 crossings)
     long_pts_raw = [
         ("S", "S", 1620, 460, "701", "东北喀斯特起跑三角", "4.1", "11.5W"),
         ("1", "51", 1525, 480, "703", "喀斯特大石", "2.4", ""),

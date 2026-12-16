@@ -125,6 +125,27 @@ def apply_white_edge_mask(page: fitz.Page, mask_nw: list, m_to_pt, map_rect: fit
     shape.commit(overlay=True)
 
 
+def draw_713_refreshment(shape: fitz.Shape, cpt: fitz.Point, mm_scale: float, scale: int) -> None:
+    """Draw official ISOM 2017-2 symbol 713 (Refreshment point): bare purple 3D oval-rim cup, zero outer circle."""
+    k = (1.0 if scale >= 14000 else 1.15) * mm_scale
+    lw = 0.35 * k
+
+    def pt(dx_mm: float, dy_mm: float) -> fitz.Point:
+        return fitz.Point(cpt.x + dx_mm * k, cpt.y + dy_mm * k)
+
+    shape.draw_bezier(pt(0.0, -1.77), pt(0.60, -1.77), pt(1.20, -1.62), pt(1.34, -1.395))
+    shape.draw_bezier(pt(1.34, -1.395), pt(1.20, -1.17), pt(0.60, -1.02), pt(0.0, -1.02))
+    shape.draw_bezier(pt(0.0, -1.02), pt(-0.60, -1.02), pt(-1.20, -1.17), pt(-1.34, -1.395))
+    shape.draw_bezier(pt(-1.34, -1.395), pt(-1.20, -1.62), pt(-0.60, -1.77), pt(0.0, -1.77))
+    shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineJoin=1, closePath=True)
+    shape.draw_line(pt(-1.34, -1.395), pt(-0.82, 1.38))
+    shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineCap=1, closePath=False)
+    shape.draw_line(pt(1.34, -1.395), pt(0.82, 1.38))
+    shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineCap=1, closePath=False)
+    shape.draw_bezier(pt(-0.82, 1.38), pt(-0.68, 1.68), pt(0.68, 1.68), pt(0.82, 1.38))
+    shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineCap=1, closePath=False)
+
+
 def draw_overprint(
     page: fitz.Page,
     course: dict[str, Any],
@@ -232,26 +253,11 @@ def draw_overprint(
             dashes = "[4.2 2.2] 0" if (i == len(pts_pt) - 2 and taped_finish) else None
             shape.finish(color=IOF_PURPLE, width=lw_pt, stroke_opacity=STROKE_OPACITY, dashes=dashes, lineCap=1, closePath=False)
 
-    # 5. Refreshment cup badges (708 / 12.2): control-hosted & standalone road/arena stations
-    ref_ids = set(str(x) for x in course.get("refreshment_ids", []))
-    scale_m_per_mm = course.get("scale", 10000) / 1000.0
-    for idx in range(1, len(points) - 1):
-        if str(points[idx]["id"]) in ref_ids:
-            px, py = float(points[idx]["x_m"]), get_nw_y(points[idx])
-            lx, ly = label_pos[idx]
-            # Place cup opposite to control number
-            dx, dy = px - lx, py - ly
-            dn = math.hypot(dx, dy) or 1.0
-            off = 5.2 * scale_m_per_mm
-            cpt = m_to_pt(px + dx / dn * off, py + dy / dn * off)
-            shape.draw_circle(cpt, 2.2 * mm_scale)
-            shape.finish(color=IOF_PURPLE, width=0.28 * mm_scale, fill=(1, 1, 1), fill_opacity=0.92)
-            sym_lib.draw_symbol(shape, "12.2", cpt.x, cpt.y, 3.4 * mm_scale, color=IOF_PURPLE, opacity=0.95)
+    # 5. Standalone ISOM 713 Refreshment point (bare purple 3D oval-rim cup, zero outer circle)
+    # Note: control-hosted refreshments (refreshment_ids) appear in CD Col H (12.2), not as circled map badges.
+    scale_i = int(course.get("scale", 10000))
     for rp in course.get("refreshment_points", []):
-        cpt = m_to_pt(float(rp["x_m"]), get_nw_y(rp))
-        shape.draw_circle(cpt, 2.4 * mm_scale)
-        shape.finish(color=IOF_PURPLE, width=0.30 * mm_scale, fill=(1, 1, 1), fill_opacity=0.94)
-        sym_lib.draw_symbol(shape, "12.2", cpt.x, cpt.y, 3.6 * mm_scale, color=IOF_PURPLE, opacity=0.96)
+        draw_713_refreshment(shape, m_to_pt(float(rp["x_m"]), get_nw_y(rp)), mm_scale, scale_i)
 
     shape.commit(overlay=True)
 
@@ -384,10 +390,10 @@ def render_contact_sheet(course: dict[str, Any], stats: dict[str, Any], pure_pdf
     for ri, rp in enumerate(course.get("refreshment_points", []), start=1):
         items.append({
             "id": str(rp.get("id", f"W{ri}")),
-            "code": "708",
+            "code": "713",
             "x_m": float(rp["x_m"]),
             "y_m_from_north": get_nw_y(rp),
-            "feature_cn": rp.get("feature_cn", "708补水站"),
+            "feature_cn": rp.get("feature_cn", "713补水站"),
         })
 
     cols = 5
@@ -430,7 +436,7 @@ def render_contact_sheet(course: dict[str, Any], stats: dict[str, Any], pure_pdf
         f"Controls: {stats['control_count']}",
         f"Min turn: {stats['min_turn_deg']} deg",
         f"709 OOBs: {len(course.get('forbidden_709_polygons_nw', []))}",
-        f"708 Water: {n_water}",
+        f"713 Water: {n_water}",
     ]:
         draw.text((ox + 16, sy), ln, fill=(220, 228, 238), font=f_s)
         sy += 34
@@ -565,11 +571,11 @@ def main() -> None:
     epage.insert_text(fitz.Point(lx, ny_leg), f"Course: {stats['straight_distance_km']:.2f} km", fontname="hebo", fontsize=7.0, color=IOF_PURPLE)
     epage.insert_text(fitz.Point(lx, ny_leg + 9.0), f"Est. run: ~{stats['est_run_km']:.2f} km", fontname="helv", fontsize=6.4, color=(0.25, 0.28, 0.32))
     has_oob = bool(course.get("forbidden_709_polygons_nw"))
-    has_water = bool(course.get("refreshment_points") or course.get("refreshment_ids"))
+    has_water = bool(course.get("refreshment_points"))
     if has_oob and has_water:
-        leg_note = "708 Cup = Water | 709 Hatch = OOB"
+        leg_note = "713 Cup = Water | 709 Hatch = OOB"
     elif has_water:
-        leg_note = "Cup (708) = Water Station"
+        leg_note = "Cup (713) = Water Station"
     else:
         leg_note = "Hatch (709) = Out-of-Bounds"
     epage.insert_text(fitz.Point(lx, ny_leg + 17.0), leg_note, fontname="helv", fontsize=6.2, color=(0.25, 0.28, 0.32))

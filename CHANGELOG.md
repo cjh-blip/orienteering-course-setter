@@ -6,6 +6,7 @@ All notable changes to `orienteering-course-setter` are documented in this file.
 
 - Render ISOM 2017-2 symbol `713` (off-control refreshment point) accurately as the bare purple 3D oval-rim cup without outer circle or opaque white disc, matching official OOM / Purple Pen / WOC / NOC cartography.
 - Fix built-in IOF 2018 `12.2` refreshment cup fallback glyph in `iof_symbols.py` and HTML reviewer cup renderer in `export_formats.py`.
+- Distinguish IOF 2018 CD `2.5` (boulder field, 5 triangles) vs `2.6` (boulder cluster, 2 overlapping triangles) in `iof_symbols.py` and add `"2.6": "cluster"` O-SIM kind mapping in `export_formats.py`.
 - Correct refreshment point symbol code references from `708` (OOB boundary) to `713` across scripts and documentation, keeping control-hosted water (`refreshment_ids`) strictly in CD column H (`12.2`).
 
 ## [2.2.0] - 2026-12-16

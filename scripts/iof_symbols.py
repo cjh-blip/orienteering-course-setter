@@ -228,10 +228,12 @@ class IOFSymbolRenderer:
                 poly([(x, 30), (x, -25)])
         elif sid == "2.4":  # Boulder
             poly([(-58, -42), (0, 62), (58, -42)], closed=True, fill=True)
-        elif sid == "2.6":  # Boulder field
-            poly([(-48, -45), (-22, 10), (4, -45)], closed=True, fill=True)
-            poly([(4, -45), (30, 10), (56, -45)], closed=True, fill=True)
-            poly([(-22, 15), (4, 65), (30, 15)], closed=True, fill=True)
+        elif sid == "2.5":  # Boulder field (5 triangles)
+            for ox, oy in ((-44.25, -48), (44.25, -48), (-44.25, 48), (44.25, 48), (0, 0)):
+                poly([(ox - 27.75, oy - 24), (ox, oy + 24), (ox + 27.75, oy - 24)], closed=True, fill=True)
+        elif sid == "2.6":  # Boulder cluster (2 overlapping triangles)
+            poly([(25.1, 30), (69.3, -50), (-25.1, -50)], closed=True, fill=True)
+            poly([(-25.1, 50), (25.1, -30), (-69.3, -30)], closed=True, fill=True)
         elif sid == "3.5":  # Marsh
             for y in (-32, 0, 32):
                 poly([(-68, y), (68, y)])

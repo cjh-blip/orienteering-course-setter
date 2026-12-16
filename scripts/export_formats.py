@@ -431,6 +431,7 @@ def infer_osim_kind(pt: dict[str, Any]) -> str:
         "2.1": "cliff",
         "2.4": "boulder",
         "2.5": "cluster",
+        "2.6": "cluster",
         "4.9": "tree",
         "4.17": "tree",
         "5.1": "road",

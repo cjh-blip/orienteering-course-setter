@@ -126,23 +126,29 @@ def apply_white_edge_mask(page: fitz.Page, mask_nw: list, m_to_pt, map_rect: fit
 
 
 def draw_713_refreshment(shape: fitz.Shape, cpt: fitz.Point, mm_scale: float, scale: int) -> None:
-    """Draw official ISOM 2017-2 symbol 713 (Refreshment point): bare purple 3D oval-rim cup, zero outer circle."""
+    """Draw clean-room analytical ISOM 2017-2 symbol 713: bare purple 3D oval-rim cup, zero outer circle."""
     k = (1.0 if scale >= 14000 else 1.15) * mm_scale
     lw = 0.35 * k
+    kappa = 4.0 * (math.sqrt(2.0) - 1.0) / 3.0
+    rx, ry, y_top = 1.35, 0.36, -1.38
+    bot_rx, bot_ry, y_bot = 0.80, 0.28, 1.36
+    kx, ky = rx * kappa, ry * kappa
+    bkx, bky = bot_rx * kappa, bot_ry * kappa
 
     def pt(dx_mm: float, dy_mm: float) -> fitz.Point:
         return fitz.Point(cpt.x + dx_mm * k, cpt.y + dy_mm * k)
 
-    shape.draw_bezier(pt(0.0, -1.77), pt(0.60, -1.77), pt(1.20, -1.62), pt(1.34, -1.395))
-    shape.draw_bezier(pt(1.34, -1.395), pt(1.20, -1.17), pt(0.60, -1.02), pt(0.0, -1.02))
-    shape.draw_bezier(pt(0.0, -1.02), pt(-0.60, -1.02), pt(-1.20, -1.17), pt(-1.34, -1.395))
-    shape.draw_bezier(pt(-1.34, -1.395), pt(-1.20, -1.62), pt(-0.60, -1.77), pt(0.0, -1.77))
+    shape.draw_bezier(pt(0.0, y_top - ry), pt(kx, y_top - ry), pt(rx, y_top - ky), pt(rx, y_top))
+    shape.draw_bezier(pt(rx, y_top), pt(rx, y_top + ky), pt(kx, y_top + ry), pt(0.0, y_top + ry))
+    shape.draw_bezier(pt(0.0, y_top + ry), pt(-kx, y_top + ry), pt(-rx, y_top + ky), pt(-rx, y_top))
+    shape.draw_bezier(pt(-rx, y_top), pt(-rx, y_top - ky), pt(-kx, y_top - ry), pt(0.0, y_top - ry))
     shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineJoin=1, closePath=True)
-    shape.draw_line(pt(-1.34, -1.395), pt(-0.82, 1.38))
+    shape.draw_line(pt(-rx, y_top), pt(-bot_rx, y_bot))
     shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineCap=1, closePath=False)
-    shape.draw_line(pt(1.34, -1.395), pt(0.82, 1.38))
+    shape.draw_line(pt(rx, y_top), pt(bot_rx, y_bot))
     shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineCap=1, closePath=False)
-    shape.draw_bezier(pt(-0.82, 1.38), pt(-0.68, 1.68), pt(0.68, 1.68), pt(0.82, 1.38))
+    shape.draw_bezier(pt(-bot_rx, y_bot), pt(-bot_rx, y_bot + bky), pt(-bkx, y_bot + bot_ry), pt(0.0, y_bot + bot_ry))
+    shape.draw_bezier(pt(0.0, y_bot + bot_ry), pt(bkx, y_bot + bot_ry), pt(bot_rx, y_bot + bky), pt(bot_rx, y_bot))
     shape.finish(color=IOF_PURPLE, width=lw, stroke_opacity=0.90, lineCap=1, closePath=False)
 
 

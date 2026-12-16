@@ -107,4 +107,4 @@ python scripts/export_formats.py --course <course.json> --base-png <work_dir/bas
 - [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md) — 第 700 系套印尺寸与 IOF 2018 点标编码表
 - [references/06-export-schemas.md](references/06-export-schemas.md) — `course.json` / `.ppen` / `IOF XML 3.0` 协议规范
 - [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) — 场地灵魂提取、运动员考题逻辑、60/80/95 分工艺评分矩阵与 `craft_metrics` 阈值
-- [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) — 国内外真实大赛图例逆向拆解与国赛 2026 实盘复盘（v1→v2 升级对照）
+- [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) — 国内外公开大赛与匿名化锦标赛样本复盘（v1→v2 升级对照）

@@ -10,7 +10,7 @@ Built from a reverse-engineering study of **34 verified international and nation
 
 ## Showcase (100% Original Synthetic Benchmarks)
 
-| Forest Middle (`1:10,000` ISOM 2017-2) | Forest Long (`EOC Master` ISOM 2017-2) | Campus Sprint (`1:4,000` ISSprOM 2019-2) |
+| Forest Middle (`1:10,000` ISOM 2017-2) | Forest Long (`Championship Long` ISOM 2017-2) | Campus Sprint (`1:4,000` ISSprOM 2019-2) |
 | :---: | :---: | :---: |
 | ![Forest Middle Showcase](demos/showcase/forest_middle_event.png) | ![Forest Long Showcase](demos/showcase/forest_long_event.png) | ![Campus Sprint Showcase](demos/showcase/campus_sprint_event.png) |
 | *Sculpted wings, `60°–100°` butterfly crossings, contour-first controls, strict `1:1` IOF 2018 descriptions.* | *Native terrain splitters, long A/B/C balanced legs, remote `702→707→701` start, bare purple `713` cup at crossroads.* | *`6.0 mm` `703` circles, legal `520`/`521`/`411`/`301` containment, exit-direction traps, white-outlined `704` labels.* |
@@ -60,10 +60,10 @@ All geometry, overprint rendering, control descriptions, and exchange exports fo
 
 ## 3. Empirical Research Basis (34 Verified Championship & Elite Maps)
 
-The course-craft heuristics and `validate_course.py` thresholds are calibrated against reverse-engineering analysis of **34 verified maps** (**15 international**, **19 domestic & regional**, detailed in [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) and [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md)):
+The course-craft heuristics and `validate_course.py` thresholds are calibrated against independent reverse-engineering analysis of **34 verified maps** (**15 international**, **19 domestic & regional**, detailed in [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) and [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md)). **Zero third-party competition maps are stored or redistributed in this repository**; only aggregate quantitative metrics and structural patterns are referenced.
 
-- **International Corpus (15 maps)**: WOC 2021 Czechia (Sprint Terezín, Sprint Relay Doksy, Middle Buková, Forest Relay Martinská stěna, Long Husa — *World of O* 2021 Course of the Year), WOC 2023 Switzerland (Middle Flims — *World of O* 2023 Course of the Year, Relay La Mutta), WOC 2025 Finland (Long Kuopio Neulaniemi), EOC 2026 Lithuania (Long Petroškų Miškas), JWOC 2021 Turkey (Middle Mudarlı), World Cup 2023 Czechia (Sprint & Sprint Relay Česká Lípa), 71st Jukola 2019 Finland (Kangasala), and Swedish National Team Selection races (KO-Sprint & Stockholm Sprint with QuickRoute GPS pace telemetry).
-- **National & Regional Corpus (19 maps)**: 2025 Chengdu World Games (Middle Gaotacun & Sprint Relay), 2026 China National Orienteering Championships in Yichun (Sprint, Relay, Middle, Long), HKOC WRE (Tai Tong Middle, Chai Wan Sprint), Beidou Cup (2020/2025 Huoshan, Longtang, Tuocheng North, Wenguan), and Guangdong Ancient Post Road WRE (Yanzhou Island, Huangpu Port, Xiqiao Mountain, Haizhu Wetland).
+- **International Corpus (15 publicly archived maps)**: WOC 2021 Czechia (Sprint Terezín, Sprint Relay Doksy, Middle Buková, Forest Relay Martinská stěna, Long Husa), WOC 2023 Switzerland (Middle Flims, Relay La Mutta), WOC 2025 Finland (Long Kuopio Neulaniemi), EOC 2026 Lithuania (Long Petroškų Miškas), JWOC 2021 Turkey (Middle Mudarlı), World Cup 2023 Czechia (Sprint & Sprint Relay Česká Lípa), 71st Jukola 2019 Finland (Kangasala), and Swedish National Team Selection races (KO-Sprint & Stockholm Sprint with QuickRoute GPS pace telemetry).
+- **National & Regional Corpus (19 maps: 15 public archives + 4 anonymized championship testbeds)**: 2025 Chengdu World Games (Middle Gaotacun & Sprint Relay), HKOC WRE (Tai Tong Middle, Chai Wan Sprint), Beidou Cup (2020/2025 Huoshan, Longtang, Tuocheng North, Wenguan), Guangdong Ancient Post Road WRE (Yanzhou Island, Huangpu Port, Xiqiao Mountain, Haizhu Wetland), and 4 anonymized 2026 national championship testbeds (Testbeds A–D).
 
 ### Empirical Benchmark vs. Uncalibrated Baseline Outputs
 
@@ -73,12 +73,12 @@ The course-craft heuristics and `validate_course.py` thresholds are calibrated a
 | **WOC 2023 Flims** *(SUI)* | Forest Middle `1:10k` | `22 controls` | **`~0.0%`** | Zero-warmup alpine moraine start (`#1–#4`), long gear-shift (`4→5`), dense karst micro-relief (`5–14`), lakeside pressure finale. |
 | **2025 TWG Chengdu Gaotacun** | Forest Middle `1:10k` | `6.0 km / 180 m / 20` | **`5.0%` (`1/20`)** | Only `#20` on path; controls `#1–#19` anchored strictly on re-entrants, spurs, earth banks, and micro-features. |
 | **2012 HKOC Tai Tong WRE** | Forest Middle `1:10k` | `3.3 km / 235 m / 15` | **`0.0%` (`0/15`)** | 100% steep-slope landform/rock features; zero trail controls. |
-| **2026 China NOC Beishan** | Forest Middle `1:10k` | `4.1 km / 135 m / 15` | **`13.3%` (`2/15`)** | Contour-first NW spurs/re-entrants with butterfly crossings; trail junctions used solely as valley transitions (`#8`, `#10`). |
+| **National Champ. Testbed D (2026, anonymized)** | Forest Middle `1:10k` | `4.1 km / 135 m / 15` | **`13.3%` (`2/15`)** | Contour-first NW spurs/re-entrants with butterfly crossings; trail junctions used solely as valley transitions (`#8`, `#10`). |
 | **WOC 2021 Husa** *(CZE)* | Forest Long `1:15k` | `13.6 km / 1050 m / 29` | **Minimal** | Sandstone labyrinth, multiple `1.0–2.5 km` equal-time monster legs, `240 m` arena passage (`#25→#26`), post-long-leg technical brakes. |
-| **2026 China NOC Wuying** | Forest Long `1:10k` | `4.6 km / 120 m / 14` | **`0.0%` (`0/14`)** | Real central marsh `709` splits macro route choices; all controls off-trail on micro-relief/rocks. |
+| **National Champ. Testbed C (2026, anonymized)** | Forest Long `1:10k` | `4.6 km / 120 m / 14` | **`0.0%` (`0/14`)** | Real central marsh `709` splits macro route choices; all controls off-trail on micro-relief/rocks. |
 | **2020/2025 Beidou Longtang** | Forest Long `1:15k` | `9.6 km / 31` · `8.9 km / 26` | **`3.2%–3.8%`** | Sustained elevation changes and cross-valley route choices without road-junction filler. |
-| **2026 China NOC Xiaoxing'anling** | Forest Relay `1:10k` | `4.8 km / 90 m / 15` | **`6.7%` (`1/15`)** | Zero trail controls across forest `#1–#12`; town streets reserved strictly for high-visibility finish spectator run-in. |
-| *Uncalibrated `v1.2.2` AI Baseline* | *4 China NOC Testbeds* | *`4.9–8.3 km`* | *`31.3%–53.3%`* | *4-in-a-row town/trail runs, perimeter grazing, bypassed urban courtyards (corrected via `v2.0.0–v2.2.1` rubric).* |
+| **National Champ. Testbed B (2026, anonymized)** | Forest Relay `1:10k` | `4.8 km / 90 m / 15` | **`6.7%` (`1/15`)** | Zero trail controls across forest `#1–#12`; town streets reserved strictly for high-visibility finish spectator run-in. |
+| *Uncalibrated `v1.2.2` AI Baseline* | *Testbeds A–D (2026)* | *`4.9–8.3 km`* | *`31.3%–53.3%`* | *4-in-a-row town/trail runs, perimeter grazing, bypassed urban courtyards (corrected via `v2.0.0–v2.2.1` rubric).* |
 
 ### Five Empirically Codified Craft Principles
 1. **Venue Soul Extraction**: Map the five terrain zones before placing `#1`; commit `60%–75%` of technical difficulty and butterfly chapters to the venue's signature terrain rather than peripheral roads.
@@ -156,6 +156,8 @@ Executing `python evals/run_evals.py` verifies:
 orienteering-course-setter/
 ├── SKILL.md                    # Agent workflow, discipline matrix & anti-AI redlines
 ├── CHANGELOG.md                # Release history (v1.0.0 – v2.2.1)
+├── THIRD_PARTY_NOTICES.md      # AGPLv3 dependency notice, trademark & IP disclaimers
+├── LICENSE                     # MIT License
 ├── references/
 │   ├── 01-anti-ai-redlines.md
 │   ├── 02-isom-forest-middle.md
@@ -206,12 +208,23 @@ python scripts/validate_course.py --course ./out/course_export.json --features .
 4. **International Orienteering Federation (IOF)**, *International Specification for Control Descriptions* (2018).
 5. **International Orienteering Federation (IOF)**, *IOF Data Standard 3.0 (`CourseData` XML Schema)*.
 6. **OpenOrienteering Mapper (OOM)**, *`.omap` XML Map Specification and Official `ISOM 2017-2` / `ISSprOM 2019-2` / `Course_Design` Symbol Sets*.
-7. **Purple Pen (`.ppen`)** *(Peter Golde)*, Course Setting Exchange Schema and `symbols.xml` IOF 2018 Pictogram Geometry.
-8. **World of O** *(Jan Kocbach)*, *Course of the Year* & *Route to Christmas* Archives (WOC 2021–2025, EOC 2026, JWOC 2021, World Cup 2023).
+7. **Purple Pen (`.ppen`)**, Course Setting Exchange Schema and `symbols.xml` IOF 2018 Pictogram Definitions.
+8. **World of O**, *Course of the Year* & *Route to Christmas* Archives (WOC 2021–2025, EOC 2026, JWOC 2021, World Cup 2023).
 9. **National Federation Course-Setting Handbooks**: British Orienteering (*Course Planning Guidelines*), Orienteering Australia (ONSW / OACT), Orienteering New Zealand (ONZ), and Chinese Orienteering Association (COA) Competition Rules.
+
+---
+
+## 9. Intellectual Property, Trademarks & Third-Party Licenses
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete legal and licensing notice.
+
+- **Clean-Room MIT Repository**: All source code, synthetic demo maps (`demos/`), tactical SVGs (`references/diagrams/`), and built-in analytical geometric glyphs (`scripts/iof_symbols.py`, `draw_713_refreshment` in `scripts/render_course.py`) are original clean-room implementations under the **MIT License** ([LICENSE](LICENSE)). **Zero** copyrighted competition maps, **zero** IOF PDF extracts, and **zero** GPLv3 OpenOrienteering Mapper or Purple Pen symbol-set files are bundled or redistributed.
+- **Unbundled AGPLv3 Runtime Dependency (PyMuPDF)**: PDF parsing and rendering use `pymupdf` (`fitz`, powered by MuPDF), which is licensed separately under **GNU AGPLv3** (or a commercial Artifex license). Users install it independently and must comply with AGPLv3 terms (especially for networked/SaaS deployments).
+- **Trademarks & Non-Affiliation**: This project is independent and **not affiliated with, endorsed by, or certified by** the International Orienteering Federation (`IOF`, `ISOM`, `ISSprOM`, `WOC`, `JWOC`, `EOC`), OpenOrienteering, Purple Pen, World of O, Jukola, IWGA (`The World Games`), O-SIM, or any cited national federation or event organizer.
+- **User Base-Map Responsibility**: When running the CLI on external `.omap`, `.pdf`, `.png`/`.jpg`, or `--symbols-xml` inputs, users remain solely responsible for holding appropriate map copyrights or organizer permissions and complying with upstream licenses.
 
 ---
 
 ## License
 
-Released under the **MIT License** — see [LICENSE](LICENSE). All bundled synthetic base maps, tactical SVG diagrams, and built-in IOF 2018 geometric control-description glyphs are 100% original.
+Released under the **MIT License** — see [LICENSE](LICENSE). All bundled synthetic base maps, tactical SVG diagrams, and built-in analytical IOF 2018 geometric control-description glyphs are 100% original.

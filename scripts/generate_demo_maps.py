@@ -303,8 +303,8 @@ def build_forest_synthetic() -> None:
     ]
     long_json = {
         "schema_version": "1.0",
-        "event_name": "Synthetic Forest Long EOC Master",
-        "short_title": "Forest Long EOC",
+        "event_name": "Synthetic Forest Long Championship",
+        "short_title": "Forest Long",
         "standard": "ISOM 2017-2",
         "discipline": "long",
         "class_name": "M21E",

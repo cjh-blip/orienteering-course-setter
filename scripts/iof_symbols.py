@@ -228,12 +228,16 @@ class IOFSymbolRenderer:
                 poly([(x, 30), (x, -25)])
         elif sid == "2.4":  # Boulder
             poly([(-58, -42), (0, 62), (58, -42)], closed=True, fill=True)
-        elif sid == "2.5":  # Boulder field (5 triangles)
-            for ox, oy in ((-44.25, -48), (44.25, -48), (-44.25, 48), (44.25, 48), (0, 0)):
-                poly([(ox - 27.75, oy - 24), (ox, oy + 24), (ox + 27.75, oy - 24)], closed=True, fill=True)
-        elif sid == "2.6":  # Boulder cluster (2 overlapping triangles)
-            poly([(25.1, 30), (69.3, -50), (-25.1, -50)], closed=True, fill=True)
-            poly([(-25.1, 50), (25.1, -30), (-69.3, -30)], closed=True, fill=True)
+        elif sid == "2.5":  # Boulder field (5 symmetrical equilateral triangles)
+            r_tri = 25.0
+            dx_tri = r_tri * math.sqrt(3.0) / 2.0
+            for ox, oy in ((-45.0, -45.0), (45.0, -45.0), (-45.0, 45.0), (45.0, 45.0), (0.0, 0.0)):
+                poly([(ox - dx_tri, oy - r_tri * 0.5), (ox, oy + r_tri), (ox + dx_tri, oy - r_tri * 0.5)], closed=True, fill=True)
+        elif sid == "2.6":  # Boulder cluster (2 overlapping equilateral triangles)
+            r_tri = 44.0
+            dx_tri = r_tri * math.sqrt(3.0) / 2.0
+            for ox, oy in ((-22.0, 14.0), (22.0, -14.0)):
+                poly([(ox - dx_tri, oy - r_tri * 0.5), (ox, oy + r_tri), (ox + dx_tri, oy - r_tri * 0.5)], closed=True, fill=True)
         elif sid == "3.5":  # Marsh
             for y in (-32, 0, 32):
                 poly([(-68, y), (68, y)])
@@ -334,17 +338,22 @@ class IOFSymbolRenderer:
             circ(0, 0, 14, fill=True)
         elif sid == "12.1":  # First aid
             poly([(-18, -58), (18, -58), (18, -18), (58, -18), (58, 18), (18, 18), (18, 58), (-18, 58), (-18, 18), (-58, 18), (-58, -18), (-18, -18)], closed=True)
-        elif sid == "12.2":  # Refreshment cup (official IOF 2018 3D oval-rim cup)
-            shape.draw_bezier(p(60, 55), p(60, 63.3), p(33.1, 70), p(0, 70))
-            shape.draw_bezier(p(0, 70), p(-33.1, 70), p(-60, 63.3), p(-60, 55))
-            shape.draw_bezier(p(-60, 55), p(-60, 46.7), p(-33.1, 40), p(0, 40))
-            shape.draw_bezier(p(0, 40), p(33.1, 40), p(60, 46.7), p(60, 55))
+        elif sid == "12.2":  # Refreshment cup (clean-room analytical 3D oval-rim cup)
+            kappa = 4.0 * (math.sqrt(2.0) - 1.0) / 3.0
+            rx, ry, y_top = 58.0, 15.0, 52.0
+            bot_rx, bot_ry, y_bot = 38.0, 12.0, -56.0
+            kx, ky = rx * kappa, ry * kappa
+            bkx, bky = bot_rx * kappa, bot_ry * kappa
+            shape.draw_bezier(p(rx, y_top), p(rx, y_top + ky), p(kx, y_top + ry), p(0.0, y_top + ry))
+            shape.draw_bezier(p(0.0, y_top + ry), p(-kx, y_top + ry), p(-rx, y_top + ky), p(-rx, y_top))
+            shape.draw_bezier(p(-rx, y_top), p(-rx, y_top - ky), p(-kx, y_top - ry), p(0.0, y_top - ry))
+            shape.draw_bezier(p(0.0, y_top - ry), p(kx, y_top - ry), p(rx, y_top - ky), p(rx, y_top))
             shape.finish(color=color, width=lw, stroke_opacity=opacity, lineJoin=1, closePath=True)
-            shape.draw_bezier(p(40, -60), p(40, -65.5), p(22.05, -70), p(0, -70))
-            shape.draw_bezier(p(0, -70), p(-22.05, -70), p(-40, -65.5), p(-40, -60))
+            shape.draw_bezier(p(bot_rx, y_bot), p(bot_rx, y_bot - bky), p(bkx, y_bot - bot_ry), p(0.0, y_bot - bot_ry))
+            shape.draw_bezier(p(0.0, y_bot - bot_ry), p(-bkx, y_bot - bot_ry), p(-bot_rx, y_bot - bky), p(-bot_rx, y_bot))
             shape.finish(color=color, width=lw, stroke_opacity=opacity, lineCap=1, closePath=False)
-            poly([(60, 55), (40, -60)])
-            poly([(-60, 55), (-40, -60)])
+            poly([(rx, y_top), (bot_rx, y_bot)])
+            poly([(-rx, y_top), (-bot_rx, y_bot)])
         elif sid == "13.6":  # Map issue point to Start (full 8-col width [-800, 800] with center text gap)
             poly([(-760, -50), (-760, 50)], w_mul=1.15)
             for x0d, x1d in [(-760, -660), (-630, -510), (-480, -360), (-330, -215), (215, 330), (360, 480), (510, 620)]:

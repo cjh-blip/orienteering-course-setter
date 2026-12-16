@@ -10,7 +10,7 @@
 
 ## 效果展示（仓内 100% 原创开源合成测试基准）
 
-| 森林中距离 (`1:10,000` ISOM 2017-2) | 森林长距离 (`EOC 大师版` ISOM 2017-2) | 校园短距离 (`1:4,000` ISSprOM 2019-2) |
+| 森林中距离 (`1:10,000` ISOM 2017-2) | 森林长距离 (`锦标赛长距离` ISOM 2017-2) | 校园短距离 (`1:4,000` ISSprOM 2019-2) |
 | :---: | :---: | :---: |
 | ![森林中距离展示图](demos/showcase/forest_middle_event.png) | ![森林长距离展示图](demos/showcase/forest_long_event.png) | ![校园短距离展示图](demos/showcase/campus_sprint_event.png) |
 | *双翼有机白边、`60°–100°` 蝴蝶交叉、等高线优先布点、严格 `1:1` 正方格 IOF 2018 点标表。* | *原生屏障劈出均势 A/B/C 选路、远端 `702→707→701` 起跑、路网交叉口独立 `713` 纯紫红敞口水杯。* | *`6.0 mm` `703` 点圈、`520`/`521`/`411`/`301` 零穿越合规、出点方向陷阱、白描边 `704` 编号。* |
@@ -60,10 +60,10 @@
 
 ## 3. 实证调研基础（34 场国内外大赛真图逆向分析）
 
-本 Skill 的工艺评价指标与 `validate_course.py` 阈值均经 **34 场真实赛事原图**（**15 场国际大赛** + **19 场国内及港澳高水平赛事**）逆向校验校准，详见 [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) 与 [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md)：
+本 Skill 的工艺评价指标与 `validate_course.py` 阈值均经 **34 场国内外赛事分析样本**（**15 场国际大赛** + **19 场国内及港澳赛事与匿名化样本**）独立逆向校验校准，详见 [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) 与 [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md)。**本仓库不存储、不收录也不分发任何第三方赛事地图原图**，仅引述量化技术特征比例与结构规律。
 
-- **国际样本库（15 张）**：WOC 2021 捷克（短距 Terezín、短接力 Doksy、中距 Buková、森林接力 Martinská stěna、长距 Husa — *World of O* 2021 年度最佳路线）、WOC 2023 瑞士（中距 Flims — *World of O* 2023 年度最佳路线、接力 La Mutta）、WOC 2025 芬兰（长距 Kuopio Neulaniemi）、EOC 2026 立陶宛（长距 Petroškų Miškas）、JWOC 2021 土耳其（中距 Mudarlı）、World Cup 2023 捷克（短距与短接力 Česká Lípa）、71st Jukola 2019 芬兰（Kangasala）及瑞典国家队选拔赛（KO-Sprint 与 Stockholm Sprint，含 QuickRoute GPS 实测配速）。
-- **国内与港澳样本库（19 张）**：2025 成都世界运动会（高塔村中距离、世园会短距离接力）、2026 伊春全国定向锦标赛（4 赛种原图）、香港定向锦标赛暨 WRE（大棠、柴湾公园）、北斗定向大赛（2020/2025 霍山、龙塘、佗城北、温贯村）及南粤古驿道 WRE（砚洲岛、黄埔古港、西樵山、海珠湿地）。
+- **国际公开档案样本库（15 张）**：WOC 2021 捷克（短距 Terezín、短接力 Doksy、中距 Buková、森林接力 Martinská stěna、长距 Husa）、WOC 2023 瑞士（中距 Flims、接力 La Mutta）、WOC 2025 芬兰（长距 Kuopio Neulaniemi）、EOC 2026 立陶宛（长距 Petroškų Miškas）、JWOC 2021 土耳其（中距 Mudarlı）、World Cup 2023 捷克（短距与短接力 Česká Lípa）、71st Jukola 2019 芬兰（Kangasala）及瑞典国家队选拔赛（KO-Sprint 与 Stockholm Sprint，含 QuickRoute GPS 实测配速）。
+- **国内与港澳样本库（19 场：15 张公开归档 + 4 组匿名化锦标赛样本）**：2025 成都世界运动会（高塔村中距离、世园会短距离接力）、香港定向锦标赛暨 WRE（大棠、柴湾公园）、北斗定向大赛（2020/2025 霍山、龙塘、佗城北、温贯村）、南粤古驿道 WRE（砚洲岛、黄埔古港、西樵山、海珠湿地）及 4 组 2026 国内锦标赛匿名样本（A–D）。
 
 ### 真实大赛实测指标 vs 未校准 AI 基准对照
 
@@ -73,12 +73,12 @@
 | **WOC 2023 Flims** *(瑞士)* | 森林中距离 `1:10k` | `22 点` | **`~0.0%`** | `1–4` 高山碎丘零热身急刹 → `4→5` 长腿换挡 → `5–14` 卡斯特微地形 → 绕湖收官。 |
 | **2025 成都世运会 高塔村** | 森林中距离 `1:10k` | `6.0 km / 180 m / 20 点` | **`5.0%` (`1/20`)** | 仅末点 `#20` 落路；`#1–#19` 全部锚定冲沟、山脊、土坎与孤立微地貌。 |
 | **2012 香港大棠 WRE** | 森林中距离 `1:10k` | `3.3 km / 235 m / 15 点` | **`0.0%` (`0/15`)** | 100% 陡坡等高线与岩石地貌，零纯路点。 |
-| **2026 国赛 北山公园** | 森林中距离 `1:10k` | `4.1 km / 135 m / 15 点` | **`13.3%` (`2/15`)** | 西北陡峻山脊等高线精读（含蝴蝶交叉），仅中谷转场 `#8/#10` 借用路岔。 |
+| **国内锦标赛匿名样本 D（2026）** | 森林中距离 `1:10k` | `4.1 km / 135 m / 15 点` | **`13.3%` (`2/15`)** | 西北陡峻山脊等高线精读（含蝴蝶交叉），仅中谷转场 `#8/#10` 借用路岔。 |
 | **WOC 2021 Husa** *(捷克)* | 森林长距离 `1:15k` | `13.6 km / 1050 m / 29 点` | **极低** | 砂岩峡谷迷宫 + 多条 `1.0–2.5 km` 等时怪兽腿 + `240 m` 会场穿行 + 长腿末端微地形急刹。 |
-| **2026 国赛 五营红松** | 森林长距离 `1:10k` | `4.6 km / 120 m / 14 点` | **`0.0%` (`0/14`)** | 中央大湿地实设 `709` 劈出宏观选路，全地形点收尾。 |
+| **国内锦标赛匿名样本 C（2026）** | 森林长距离 `1:10k` | `4.6 km / 120 m / 14 点` | **`0.0%` (`0/14`)** | 中央大湿地实设 `709` 劈出宏观选路，全地形点收尾。 |
 | **2020/2025 北斗 龙塘** | 森林长距离 `1:15k` | `9.6 km / 31` · `8.9 km / 26` | **`3.2%–3.8%`** | 连续爬升与跨谷宏观博弈，几乎不靠路岔凑点。 |
-| **2026 国赛 小兴安岭** | 森林接力 `1:10k` | `4.8 km / 90 m / 15 点` | **`6.7%` (`1/15`)** | 林区 `1–12` 零纯路点，小镇街道仅保留给末段高观赛性观众冲刺。 |
-| *未校准 `v1.2.2` AI 基准* | *2026 国赛四场底图复盘* | *`4.9–8.3 km`* | *`31.3%–53.3%`* | *城镇/小路四连点、外围擦边、绕空建筑内院（经 `v2.0.0–v2.2.1` 评分门禁彻底修复）。* |
+| **国内锦标赛匿名样本 B（2026）** | 森林接力 `1:10k` | `4.8 km / 90 m / 15 点` | **`6.7%` (`1/15`)** | 林区 `1–12` 零纯路点，小镇街道仅保留给末段高观赛性观众冲刺。 |
+| *未校准 `v1.2.2` AI 基准* | *2026 匿名样本 A–D 复盘* | *`4.9–8.3 km`* | *`31.3%–53.3%`* | *城镇/小路四连点、外围擦边、绕空建筑内院（经 `v2.0.0–v2.2.1` 评分门禁彻底修复）。* |
 
 ### 五项实证沉淀的锦标赛定线准则
 1. **场地灵魂提取（Venue Soul Extraction）**：布点前先诊断五区地形，将 `60%–75%` 的技术难点与蝴蝶交叉压入全图等高线/岩石/院落最密集的灵魂舞台，拒绝沿路网撒点。
@@ -156,6 +156,8 @@
 orienteering-course-setter/
 ├── SKILL.md                    # 核心工作流、赛种矩阵与十条硬红线
 ├── CHANGELOG.md                # 版本发布日志 (v1.0.0 – v2.2.1)
+├── THIRD_PARTY_NOTICES.md      # AGPLv3 运行时依赖告知、商标与知识产权免责声明
+├── LICENSE                     # MIT License
 ├── references/
 │   ├── 01-anti-ai-redlines.md
 │   ├── 02-isom-forest-middle.md
@@ -206,12 +208,23 @@ python scripts/validate_course.py --course ./out/course_export.json --features .
 4. **国际定向运动联合会（IOF）**, *International Specification for Control Descriptions*（2018 版）。
 5. **国际定向运动联合会（IOF）**, *IOF Data Standard 3.0 (`CourseData` XML Schema)*。
 6. **OpenOrienteering Mapper (OOM)**, `.omap` XML 地图格式及官方 `ISOM 2017-2` / `ISSprOM 2019-2` / `Course_Design` 符号集。
-7. **Purple Pen (`.ppen`)** *(Peter Golde)*, 赛事定线工程格式与 `symbols.xml` IOF 2018 图形点标几何库。
-8. **World of O** *(Jan Kocbach)*, *Course of the Year* 与 *Route to Christmas* 国际大赛路线精读档案（WOC 2021–2025、EOC 2026、JWOC 2021、World Cup 2023）。
+7. **Purple Pen (`.ppen`)**, 赛事定线工程格式与 `symbols.xml` IOF 2018 图形点标定义。
+8. **World of O**, *Course of the Year* 与 *Route to Christmas* 国际大赛路线精读档案（WOC 2021–2025、EOC 2026、JWOC 2021、World Cup 2023）。
 9. **各国及地区定协规范**：British Orienteering（*Course Planning Guidelines*）、Orienteering Australia（ONSW / OACT）、Orienteering New Zealand（ONZ）及中国定向运动协会竞赛规则。
+
+---
+
+## 9. 知识产权、商标与第三方依赖声明
+
+完整法律与开源许可条款见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+- **洁净室 MIT 原始仓**：本仓库全部源码、合成示范底图（`demos/`）、战术 SVG 图解（`references/diagrams/`）及内置解析几何矢量符号（`scripts/iof_symbols.py`、`scripts/render_course.py` 中的 `draw_713_refreshment`）均为独立洁净室实现，基于 **MIT License**（[LICENSE](LICENSE)）开源。仓库内**不打包、不分发任何第三方真实赛事地图、IOF PDF 截图/插图或 GPLv3 OOM / Purple Pen 符号集文件**。
+- **未打包的 AGPLv3 运行时依赖（PyMuPDF）**：PDF 解析与出图依赖由用户独立安装的 `pymupdf`（`fitz`，基于 MuPDF），其上游采用 **GNU AGPLv3**（或 Artifex Software 商业许可）授权。如基于本工具开展网络服务分发（SaaS）或二次发行，请务必自行核验并遵守 GNU AGPLv3 条款或获取商业授权。
+- **商标与非关联免责**：本项目为独立开源研究与工程工具，与国际定向运动联合会（`IOF`、`ISOM`、`ISSprOM`、`WOC`、`JWOC`、`EOC`）、OpenOrienteering、Purple Pen、World of O、Jukola、IWGA（`The World Games`）、O-SIM 及文中引述的各国定协或赛事主办方**不存在任何官方隶属、赞助、背书或认证关系**。
+- **用户底图版权自负**：用户在本地或 CLI 运行时自行传入的 `.omap`、`.pdf`、`.png`/`.jpg` 底图或 `--symbols-xml` 文件均受原权利方版权及对应开源协议保护，用户须确保自身具备合法地图使用授权。
 
 ---
 
 ## 开源协议
 
-基于 **MIT License** 开源（见 [LICENSE](LICENSE)）。仓库内所有示范合成底图、战术 SVG 示意图与内置 IOF 2018 几何矢量符号均为 100% 原创。
+基于 **MIT License** 开源（见 [LICENSE](LICENSE)）。仓库内所有示范合成底图、战术 SVG 示意图与内置解析几何矢量符号均为 100% 原创。

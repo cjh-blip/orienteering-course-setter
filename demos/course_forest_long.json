@@ -12,8 +12,18 @@
   "map_height_m": 2000.0,
   "taped_finish": true,
   "refreshment_ids": [
-    "5",
-    "14"
+    "5"
+  ],
+  "refreshment_points": [
+    {
+      "id": "W1",
+      "x_m": 964.0,
+      "y_m": 800.6,
+      "y_m_from_north": 1199.4,
+      "kind": "road_junction",
+      "feature_cn": "中央林道十字路口补水站",
+      "feature_en": "Central track crossroads water"
+    }
   ],
   "start_taped_route": {
     "nw": [
@@ -424,7 +434,7 @@
       "y_m": 1175.0,
       "y_m_from_north": 825.0,
       "isom_code": "703",
-      "feature_cn": "中湖东北孤石（补水）",
+      "feature_cn": "中湖东北孤石",
       "iof_cols": {
         "A": "14",
         "B": "64",
@@ -433,7 +443,7 @@
         "E": "",
         "F": "",
         "G": "",
-        "H": "12.2"
+        "H": ""
       }
     },
     {

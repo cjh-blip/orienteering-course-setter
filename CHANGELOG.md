@@ -2,6 +2,12 @@
 
 All notable changes to `orienteering-course-setter` are documented in this file.
 
+## [2.2.0] - 2026-12-16
+
+- Support standalone vehicle-accessible `708` water stations (`refreshment_points`) across `render_course.py`, `export_formats.py` (Purple Pen `<special-object kind="water">`, HTML reviewer toggle, dual-origin JSON), and `validate_course.py` (bounds/mask/obstacle checks).
+- Add non-breaking `708` water-station logistics audit (`refreshment_station_count`, `inaccessible_refreshment_count`): warn when refreshments are placed on off-road micro-terrain (boulders, pits, knolls, cliffs, trees) instead of major road junctions, houses/buildings, bridges, or arena hubs.
+- Update synthetic Forest Long demo to move its second water station from an off-road boulder to a track T-junction and add positive/negative/craft tests in `evals/run_evals.py`.
+
 ## [2.1.0] - 2026-12-16
 
 - Enforce real event logistics reachability (`702` map-issue point on accessible roads/squares; `F` on open arena meadows).

@@ -232,7 +232,7 @@ def draw_overprint(
             dashes = "[4.2 2.2] 0" if (i == len(pts_pt) - 2 and taped_finish) else None
             shape.finish(color=IOF_PURPLE, width=lw_pt, stroke_opacity=STROKE_OPACITY, dashes=dashes, lineCap=1, closePath=False)
 
-    # 5. Refreshment cup badges (708 / 12.2)
+    # 5. Refreshment cup badges (708 / 12.2): control-hosted & standalone road/arena stations
     ref_ids = set(str(x) for x in course.get("refreshment_ids", []))
     scale_m_per_mm = course.get("scale", 10000) / 1000.0
     for idx in range(1, len(points) - 1):
@@ -247,6 +247,11 @@ def draw_overprint(
             shape.draw_circle(cpt, 2.2 * mm_scale)
             shape.finish(color=IOF_PURPLE, width=0.28 * mm_scale, fill=(1, 1, 1), fill_opacity=0.92)
             sym_lib.draw_symbol(shape, "12.2", cpt.x, cpt.y, 3.4 * mm_scale, color=IOF_PURPLE, opacity=0.95)
+    for rp in course.get("refreshment_points", []):
+        cpt = m_to_pt(float(rp["x_m"]), get_nw_y(rp))
+        shape.draw_circle(cpt, 2.4 * mm_scale)
+        shape.finish(color=IOF_PURPLE, width=0.30 * mm_scale, fill=(1, 1, 1), fill_opacity=0.94)
+        sym_lib.draw_symbol(shape, "12.2", cpt.x, cpt.y, 3.6 * mm_scale, color=IOF_PURPLE, opacity=0.96)
 
     shape.commit(overlay=True)
 
@@ -376,6 +381,14 @@ def render_contact_sheet(course: dict[str, Any], stats: dict[str, Any], pure_pdf
     if taped_nw:
         items.append({"id": "702", "code": "领图", "x_m": taped_nw[0][0], "y_m_from_north": taped_nw[0][1], "feature_cn": "702领图横杠"})
     items.extend(course["points"])
+    for ri, rp in enumerate(course.get("refreshment_points", []), start=1):
+        items.append({
+            "id": str(rp.get("id", f"W{ri}")),
+            "code": "708",
+            "x_m": float(rp["x_m"]),
+            "y_m_from_north": get_nw_y(rp),
+            "feature_cn": rp.get("feature_cn", "708补水站"),
+        })
 
     cols = 5
     rows = max(1, math.ceil((len(items) + 1) / cols))
@@ -409,16 +422,18 @@ def render_contact_sheet(course: dict[str, Any], stats: dict[str, Any], pure_pdf
     r, c = divmod(len(items), cols)
     ox, oy = pad + c * (tile_px + pad), header_h + pad + r * (tile_px + pad)
     draw.rectangle([ox, oy, ox + tile_px, oy + tile_px], fill=(34, 38, 46), outline=(82, 92, 108), width=2)
-    sy = oy + 24
+    n_water = len(course.get("refreshment_points", [])) + len(course.get("refreshment_ids", []))
+    sy = oy + 20
     for ln in [
         f"Straight: {stats['straight_distance_km']:.2f} km",
         f"Est. run: ~{stats['est_run_km']:.2f} km",
         f"Controls: {stats['control_count']}",
         f"Min turn: {stats['min_turn_deg']} deg",
         f"709 OOBs: {len(course.get('forbidden_709_polygons_nw', []))}",
+        f"708 Water: {n_water}",
     ]:
         draw.text((ox + 16, sy), ln, fill=(220, 228, 238), font=f_s)
-        sy += 38
+        sy += 34
     doc.close()
     canvas.save(out_png)
 
@@ -549,7 +564,15 @@ def main() -> None:
 
     epage.insert_text(fitz.Point(lx, ny_leg), f"Course: {stats['straight_distance_km']:.2f} km", fontname="hebo", fontsize=7.0, color=IOF_PURPLE)
     epage.insert_text(fitz.Point(lx, ny_leg + 9.0), f"Est. run: ~{stats['est_run_km']:.2f} km", fontname="helv", fontsize=6.4, color=(0.25, 0.28, 0.32))
-    epage.insert_text(fitz.Point(lx, ny_leg + 17.0), "Hatch (709) = Out-of-Bounds", fontname="helv", fontsize=6.2, color=(0.25, 0.28, 0.32))
+    has_oob = bool(course.get("forbidden_709_polygons_nw"))
+    has_water = bool(course.get("refreshment_points") or course.get("refreshment_ids"))
+    if has_oob and has_water:
+        leg_note = "708 Cup = Water | 709 Hatch = OOB"
+    elif has_water:
+        leg_note = "Cup (708) = Water Station"
+    else:
+        leg_note = "Hatch (709) = Out-of-Bounds"
+    epage.insert_text(fitz.Point(lx, ny_leg + 17.0), leg_note, fontname="helv", fontsize=6.2, color=(0.25, 0.28, 0.32))
 
     ev_pdf, ev_png = args.out_dir / "event_sheet.pdf", args.out_dir / "event_sheet.png"
     ev_doc.save(ev_pdf)

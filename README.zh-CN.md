@@ -25,13 +25,13 @@
 
 2. **默认两阶段人机协作门禁（支持「全自动」直出）**
    - **Stage 1（场地灵魂提取与考题剧本定调）**：解析底图后输出五区地形与场地灵魂诊断（[references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md)）、有机白边裁切建议、原生障碍识别与考题骨架，交由总定线员拍板。
-   - **Stage 2（精确吸附 → 硬校验与工艺体检 → 实景拼图目检 → 四件套交付）**：矢量吸附落点，跑完 `validate_course.py` 硬拦截与 `craft_metrics` 工艺体检（路边点占比、段距变异系数、连续直线腿、100 分工艺评分），生成每点 `55×55 m` / `130×130 m` 实景放大核验拼图逐格排查漂移后出图导出。
+   - **Stage 2（精确吸附 → 硬校验与工艺体检 → 实景拼图目检 → 四件套交付）**：矢量吸附落点，跑完 `validate_course.py` 硬拦截与 `craft_metrics` 工艺体检（路边点占比、段距变异系数、连续直线腿、`708` 水站可达性校验、100 分工艺评分），生成每点及独立 `708` 水站 `55×55 m` / `130×130 m` 实景放大核验拼图逐格排查漂移后出图导出。
 
 3. **完整四件套专业交付（`scripts/render_course.py`, `scripts/export_formats.py`）**
    - **专业成图**：纯净白边竞赛图（零侧栏 `pure_course_map.{pdf,png}`）、含严格 `1:1` 正方格 IOF 2018 八栏图形点标表赛事图（`event_sheet.{pdf,png}`）、独立 300 DPI 点标说明表（`control_descriptions.{pdf,png}`）及逐点实景核验拼图（`verify_contact_sheet.png`）。
-   - **离线交互审图器（`course_reviewer.html`）**：支持白边开关、多 `709` 禁区开关、A/B/C 多选路叠加与实时 SW/NW 双口径坐标读数。
+   - **离线交互审图器（`course_reviewer.html`）**：支持白边开关、多 `709` 禁区与独立 `708` 水站开关、A/B/C 多选路叠加与实时 SW/NW 双口径坐标读数。
    - **双口径 JSON（`course_export.json`）**：同时维护 `y_m`（SW）与 `y_m_from_north`（NW），直连 3D 定向模拟器。
-   - **定向圈工业标准导出**：**Purple Pen（`.ppen`）**（含 `<special-object kind="out-of-bounds">` 临时禁区）+ **IOF XML 3.0（`CourseData`）**。
+   - **定向圈工业标准导出**：**Purple Pen（`.ppen`）**（含 `<special-object kind="out-of-bounds">` 临时禁区与 `<special-object kind="water">` 独立水站）+ **IOF XML 3.0（`CourseData`）**。
 
 ---
 

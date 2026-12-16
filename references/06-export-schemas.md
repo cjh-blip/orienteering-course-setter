@@ -28,7 +28,18 @@
   "forbidden_709_polygons_sw": [
     {"id": "709-A", "name_cn": "...", "poly_sw": [[x, y_sw], "..."]}
   ],
-  "refreshment_ids": ["7", "15"],
+  "refreshment_ids": ["5"],
+  "refreshment_points": [
+    {
+      "id": "W1",
+      "x_m": 671.9,
+      "y_m": 890.4,
+      "y_m_from_north": 1109.6,
+      "kind": "road_junction",
+      "feature_cn": "大路交叉口补水站",
+      "feature_en": "Main road junction water"
+    }
+  ],
   "points": [
     {
       "id": "S | 1..N | F",
@@ -61,7 +72,7 @@
 
 ## 二、Purple Pen（`.ppen`）XML 导出协议
 
-- 根标签 `<course-scribe-event>`，含 `<event id="1">`、`n` 个 `<control>`、`<course id="1" kind="normal" order="1">`、链表结构的 `<course-control>`，以及临时禁区 `<special-object id="..." kind="out-of-bounds">`（和补水点 `<special-object kind="water">`）。
+- 根标签 `<course-scribe-event>`，含 `<event id="1">`、`n` 个 `<control>`、`<course id="1" kind="normal" order="1">`、链表结构的 `<course-control>`，以及临时禁区 `<special-object id="..." kind="out-of-bounds">` 和独立补水站 `<special-object id="..." kind="water">`（由 `refreshment_points` 自动导出）。
 - **坐标变换（与 `.omap` 对接时）**：
   - `.omap` 原始单位为微米（`1000 units = 1 mm`），Y 轴向下；
   - Purple Pen `<location x="..." y="..."/>` 单位为毫米（`mm`），**Y 轴向上**：

@@ -158,6 +158,27 @@ def validate(
             if len(poly) >= 3 and pt_in_poly(float(pt["x_m"]), get_nw_y(pt), poly):
                 failures.append(f"Point {pt['id']} inside forbidden 709 {oob.get('id', '')}")
 
+    # 1b. Standalone 708 refreshment points validation
+    refresh_pts = course.get("refreshment_points") or []
+    for ri, rp in enumerate(refresh_pts, start=1):
+        rid = rp.get("id", f"W{ri}")
+        rx = float(rp["x_m"])
+        ry_nw = get_nw_y(rp)
+        if "y_m" not in rp:
+            failures.append(f"Refreshment {rid} missing SW y_m")
+            continue
+        ry_sw = float(rp["y_m"])
+        if abs((ry_sw + ry_nw) - h_m) > 0.06:
+            failures.append(f"Dual-origin mismatch at refreshment {rid}: {ry_sw}+{ry_nw} != {h_m}")
+        if not (0.0 <= rx <= w_m and 0.0 <= ry_nw <= h_m):
+            failures.append(f"Refreshment {rid} ({rx},{ry_nw}) outside map bounds ({w_m}x{h_m})")
+        if mask and not pt_in_poly(rx, ry_nw, mask):
+            failures.append(f"Refreshment {rid} outside white_mask_polygon_nw")
+        for oob in oobs_nw:
+            poly = oob.get("poly_nw", oob)
+            if len(poly) >= 3 and pt_in_poly(rx, ry_nw, poly):
+                failures.append(f"Refreshment {rid} inside forbidden 709 {oob.get('id', '')}")
+
     # 2. Leg lengths, dog-legs, crossings
     total_m = 0.0
     leg_lengths: list[float] = []
@@ -315,15 +336,17 @@ def validate(
     # 4. Feature collision audit (vector & raster)
     if features_path and features_path.exists():
         feats = json.loads(features_path.read_text(encoding="utf-8")).get("features", {})
-        for pt in points:
-            px, py = float(pt["x_m"]), get_nw_y(pt)
+        audit_items = [(str(pt["id"]), "Point", float(pt["x_m"]), get_nw_y(pt)) for pt in points]
+        for ri, rp in enumerate(refresh_pts, start=1):
+            audit_items.append((str(rp.get("id", f"W{ri}")), "Refreshment", float(rp["x_m"]), get_nw_y(rp)))
+        for item_id, label_prefix, px, py in audit_items:
             for key in ["buildings_521", "oob_520", "impassable_veg_411", "water_301", "existing_oob_709"]:
                 for idx, item in enumerate(feats.get(key, [])):
                     poly = item.get("pts", [])
                     if len(poly) >= 3 and pt_in_poly(px, py, poly):
                         de = dist_to_poly_edges(px, py, poly)
                         if de > 1.5:
-                            failures.append(f"Point {pt['id']} deep inside {key}[{idx}] (d_edge={de:.2f} m)")
+                            failures.append(f"{label_prefix} {item_id} deep inside {key}[{idx}] (d_edge={de:.2f} m)")
             # Raster fallback check: require interior surrounding (>=5 cells within 4.5m or cells on opposite quadrants)
             near_cells = [c for c in feats.get("raster_obstacles", []) if math.hypot(c["x"] - px, c["y"] - py) <= 4.5]
             if len(near_cells) >= 5 or (
@@ -331,7 +354,7 @@ def validate(
                 and any(c["y"] < py - 1.5 for c in near_cells) and any(c["y"] > py + 1.5 for c in near_cells)
             ):
                 kinds = sorted({c["kind"] for c in near_cells})
-                failures.append(f"Point {pt['id']} sits inside raster obstacle cluster ({','.join(kinds)})")
+                failures.append(f"{label_prefix} {item_id} sits inside raster obstacle cluster ({','.join(kinds)})")
 
     # 4b. Taped start route (702 -> 707 -> 701) containment & obstacle clearance
     taped_nw = (course.get("start_taped_route") or {}).get("nw") or []
@@ -398,6 +421,10 @@ def validate(
         n_ctrl = len(root.findall("./control"))
         if n_ctrl != len(points):
             failures.append(f".ppen control count {n_ctrl} != {len(points)}")
+        if refresh_pts:
+            n_water = len([el for el in root.findall("./special-object") if el.get("kind") == "water"])
+            if n_water != len(refresh_pts):
+                failures.append(f".ppen water count {n_water} != {len(refresh_pts)}")
     if iof3_path and iof3_path.exists():
         root3 = ET.parse(iof3_path).getroot()
         ns3 = {"iof": "http://www.orienteering.org/datastandard/3.0"}
@@ -590,6 +617,31 @@ def validate(
                 prior_max = max(prior_max, d_i)
                 i_idx += 1
 
+    # 4e. 708 Refreshment logistics check (prefer vehicle-accessible road junctions, houses, bridges, arena hubs)
+    ref_id_set = set(str(x) for x in (course.get("refreshment_ids") or []))
+    hosted_refreshment_ids: list[str] = []
+    inaccessible_refreshment_count = 0
+    offroad_prefixes = ("1.", "2.", "3.", "6.")
+    offroad_exact = {"4.4", "4.5", "4.6", "4.7", "4.8", "4.9", "4.10", "4.17"}
+    for pt in numbered_pts:
+        pid = str(pt["id"])
+        h_col = str((pt.get("iof_cols") or {}).get("H") or "").strip()
+        if pid in ref_id_set or h_col == "12.2":
+            hosted_refreshment_ids.append(pid)
+            if not pt.get("arena_pass"):
+                d_col = str((pt.get("iof_cols") or {}).get("D") or "").strip()
+                if d_col.startswith(offroad_prefixes) or d_col in offroad_exact:
+                    inaccessible_refreshment_count += 1
+                    warnings.append(
+                        f"Inaccessible water station at #{pid} (D={d_col}, {pt.get('feature_cn', '')}): place 708 refreshment stations at major road junctions, buildings/houses, bridges, or arena hubs (prefer standalone refreshment_points over off-road micro-terrain controls)"
+                    )
+
+    refreshment_station_count = len(refresh_pts) + len(hosted_refreshment_ids)
+    if discipline == "long" and total_m >= 7500.0 and refreshment_station_count == 0:
+        warnings.append(
+            "Long course >= 7.5 km has 0 refreshment stations — add 2+ vehicle-accessible 708 water stations at major road junctions, houses, or arena hubs"
+        )
+
     # Transparent 100-point craft breakdown
     if discipline == "sprint":
         purity_pts = round(min(25.0, 10.0 + 15.0 * min(1.0, sprint_tech_ratio / 0.75)), 1)
@@ -647,6 +699,7 @@ def validate(
     edge_warns = sum(1 for w in warnings if "from map edge" in w)
     templated_warn = any("Templated control direction" in w for w in warnings)
     safety_pts = (5.0 if mask else 1.0) + 3.0 + max(0.0, 4.0 - edge_warns * 2.0) + (0.0 if templated_warn else 3.0)
+    safety_pts = max(0.0, safety_pts - min(4.0, inaccessible_refreshment_count * 2.0))
     if failures:
         safety_pts = 0.0
     safety_pts = round(safety_pts, 1)
@@ -689,6 +742,8 @@ def validate(
         "butterfly_crossings_55_115": butterfly_crossings,
         "route_choice_count": len(rc_list),
         "route_choice_length_ratios": route_choice_ratios,
+        "refreshment_station_count": refreshment_station_count,
+        "inaccessible_refreshment_count": inaccessible_refreshment_count,
         "craft_score_100": craft_score_100,
         "craft_grade": craft_grade,
         "craft_score_breakdown": craft_score_breakdown,

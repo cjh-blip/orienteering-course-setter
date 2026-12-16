@@ -295,7 +295,7 @@ def build_forest_synthetic() -> None:
         ("11", "61", 520, 350, "703", "西北峰北壁", "2.1", "11.14N"),
         ("12", "62", 610, 560, "703", "西北鞍部石", "2.4", ""),
         ("13", "63", 920, 665, "703", "中北山嘴峭壁", "2.1", "11.14S"),
-        ("14", "64", 840, 825, "703", "中湖东北孤石（补水）", "2.4", ""),
+        ("14", "64", 840, 825, "703", "中湖东北孤石", "2.4", ""),
         ("15", "65", 540, 1360, "703", "西南小路弯", "5.2", "11.7"),
         ("16", "66", 1280, 1390, "703", "东南丛林峭壁", "2.1", "11.14W"),
         ("17", "67", 1680, 1490, "703", "东谷林缘小路", "5.2", "11.7"),
@@ -314,7 +314,18 @@ def build_forest_synthetic() -> None:
         "map_width_m": w_m,
         "map_height_m": h_m,
         "taped_finish": True,
-        "refreshment_ids": ["5", "14"],
+        "refreshment_ids": ["5"],
+        "refreshment_points": [
+            {
+                "id": "W1",
+                "x_m": 964.0,
+                "y_m": round(h_m - 1199.4, 2),
+                "y_m_from_north": 1199.4,
+                "kind": "road_junction",
+                "feature_cn": "中央林道十字路口补水站",
+                "feature_en": "Central track crossroads water",
+            }
+        ],
         "start_taped_route": {"nw": [[1710, 420], [1670, 435], [1620, 460]]},
         "white_mask_polygon_nw": mid_mask,
         "forbidden_709_polygons_nw": [
@@ -327,7 +338,7 @@ def build_forest_synthetic() -> None:
                 "id": pid, "code": code, "x_m": float(x), "y_m": float(h_m - y), "y_m_from_north": float(y),
                 "isom_code": ic, "feature_cn": fcn,
                 **({"arena_pass": True} if pid == "5" else {}),
-                "iof_cols": {"A": pid, "B": "" if pid in ("S", "F") else code, "C": "", "D": dcol, "E": "", "F": "", "G": gcol, "H": "12.2" if pid in ("5", "14") else ""},
+                "iof_cols": {"A": pid, "B": "" if pid in ("S", "F") else code, "C": "", "D": dcol, "E": "", "F": "", "G": gcol, "H": "12.2" if pid == "5" else ""},
             }
             for pid, code, x, y, ic, fcn, dcol, gcol in long_pts_raw
         ],

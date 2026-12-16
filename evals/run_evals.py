@@ -102,11 +102,18 @@ def main() -> int:
             "early_finish_tease_count",
             "long_legs_gt_500m",
             "macro_shuttle_swings",
+            "refreshment_station_count",
+            "inaccessible_refreshment_count",
             "craft_score_100",
             "craft_grade",
             "craft_score_breakdown",
         ):
             assert req_k in cm, f"Missing craft_metrics[{req_k!r}] for {name}"
+        if name == "forest_long":
+            assert cm["inaccessible_refreshment_count"] == 0, f"Unexpected inaccessible water stations: {cm}"
+            assert cm["refreshment_station_count"] >= 2, f"Expected >=2 water stations on long demo: {cm}"
+            ppen_txt = (out_case / "course.ppen").read_text(encoding="utf-8")
+            assert "<special-object" in ppen_txt and 'kind="water"' in ppen_txt, "Missing <special-object kind=\"water\"> in .ppen"
         assert cm["craft_score_100"] >= 80.0, f"Unexpectedly low craft_score_100={cm['craft_score_100']} for {name}"
         for req in ["pure_course_map.png", "event_sheet.png", "control_descriptions.pdf", "control_descriptions.png", "verify_contact_sheet.png", "course_export.json", "course.ppen", "course_iof3.xml", "course_reviewer.html"]:
             assert (out_case / req).exists(), f"Missing {req} in {out_case}"
@@ -189,7 +196,20 @@ def main() -> int:
     p_bad_h = TMP_OUT / "bad_z_zigzag.json"
     p_bad_h.write_text(json.dumps(bad_z), encoding="utf-8")
     run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_h)], expect_fail=True)
-    print("  PASS all 8 negative redline traps")
+
+    # (i_water) Standalone 708 refreshment point outside white mask
+    bad_water = copy.deepcopy(base_sprint)
+    bad_water["refreshment_points"] = [{
+        "id": "W_BAD",
+        "x_m": 5.0,
+        "y_m": bad_water["map_height_m"] - 5.0,
+        "y_m_from_north": 5.0,
+        "feature_cn": "边界外测试水站",
+    }]
+    p_bad_water = TMP_OUT / "bad_water_mask.json"
+    p_bad_water.write_text(json.dumps(bad_water, ensure_ascii=False), encoding="utf-8")
+    run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_bad_water)], expect_fail=True)
+    print("  PASS all 9 negative redline traps")
 
     # (i) Non-breaking craft diagnostics test: trail-heavy + uniform + consecutive straight legs
     # Create a linear trail-heavy 10-control middle course that passes hard redlines (ok=True)
@@ -284,6 +304,19 @@ def main() -> int:
     assert "Low Middle density" in t_wtxt, f"Missing Low Middle density warning: {t_res['warnings']}"
     assert "Macro shuttle swing" in t_wtxt, f"Missing Macro shuttle swing warning: {t_res['warnings']}"
     print(f"  PASS v2.1.0 tease/density/shuttle warnings (craft_score={tcm['craft_score_100']})")
+
+    # (k) v2.2.0 check: off-road boulder/pit water station triggers Inaccessible water station warning
+    bad_water_loc = json.loads((DEMOS / "course_forest_long.json").read_text(encoding="utf-8"))
+    bad_water_loc["refreshment_ids"] = ["5", "14"]
+    p_wloc = TMP_OUT / "inaccessible_water_long.json"
+    p_wloc.write_text(json.dumps(bad_water_loc, ensure_ascii=False), encoding="utf-8")
+    wloc_proc = run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_wloc)])
+    wloc_res = json.loads(wloc_proc.stdout)
+    assert wloc_res["ok"] is True, "v2.2.0 water-station logistics warning must remain non-breaking"
+    wloc_cm = wloc_res["craft_metrics"]
+    assert wloc_cm["inaccessible_refreshment_count"] >= 1, f"Expected inaccessible_refreshment_count >= 1, got {wloc_cm}"
+    assert "Inaccessible water station" in "\n".join(wloc_res["warnings"]), f"Missing water logistics warning: {wloc_res['warnings']}"
+    print(f"  PASS v2.2.0 inaccessible water-station warning (craft_score={wloc_cm['craft_score_100']})")
 
     # 5. Summary
     print("[5/5] ALL EVALS PASSED!")

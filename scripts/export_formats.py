@@ -72,6 +72,17 @@ def normalize_course(course: dict[str, Any]) -> dict[str, Any]:
             for i, o in enumerate(oobs_nw)
         ]
 
+    raw_ref_pts = course.get("refreshment_points") or []
+    if raw_ref_pts:
+        norm_refs = []
+        for rp in raw_ref_pts:
+            rd = dict(rp)
+            ry_nw = get_nw_y(rp)
+            rd["y_m_from_north"] = round(ry_nw, 2)
+            rd["y_m"] = round(float(rp["y_m"]) if "y_m" in rp else (h_m - ry_nw), 2)
+            norm_refs.append(rd)
+        out["refreshment_points"] = norm_refs
+
     disc = course.get("discipline", "middle")
     detour = 1.42 if disc == "long" else (1.36 if disc == "sprint" else 1.28)
     out["summary"] = {
@@ -80,6 +91,7 @@ def normalize_course(course: dict[str, Any]) -> dict[str, Any]:
         "est_optimal_run_km": round(tot * detour / 1000.0, 2),
         "taped_start_m": taped_m,
         "control_count": len(norm_pts) - 2,
+        "refreshment_count": len(out.get("refreshment_points") or []) + len(out.get("refreshment_ids") or []),
         "min_turn_deg": round(min(turns) if turns else 180.0, 1),
         "legs": legs,
     }
@@ -148,12 +160,21 @@ def build_ppen_xml(course: dict[str, Any], features_meta: dict[str, Any] | None,
         else:
             lines.append(f'  <course-control id="{i}" control="{i}" />')
 
-    for si, oob in enumerate(course.get("forbidden_709_polygons_nw", []), start=1):
-        lines.append(f'  <special-object id="{si}" kind="out-of-bounds">')
+    sid = 1
+    for oob in course.get("forbidden_709_polygons_nw", []):
+        lines.append(f'  <special-object id="{sid}" kind="out-of-bounds">')
         for vx, vy in oob.get("poly_nw", oob):
             px, py = nw_to_ppen_mm(vx, vy)
             lines.append(f'    <location x="{px}" y="{py}" />')
         lines.append("  </special-object>")
+        sid += 1
+
+    for rp in course.get("refreshment_points", []):
+        px, py = nw_to_ppen_mm(float(rp["x_m"]), get_nw_y(rp))
+        lines.append(f'  <special-object id="{sid}" kind="water">')
+        lines.append(f'    <location x="{px}" y="{py}" />')
+        lines.append("  </special-object>")
+        sid += 1
 
     lines.append("</course-scribe-event>")
     return "\n".join(lines) + "\n"
@@ -236,6 +257,7 @@ def build_html_reviewer(course: dict[str, Any], base_png: Path) -> str:
   <div class="row">
     <label class="btn"><input type="checkbox" id="chk-mask" checked /> 白边裁切</label>
     <label class="btn"><input type="checkbox" id="chk-oob" checked /> 709 禁区</label>
+    <label class="btn"><input type="checkbox" id="chk-water" checked /> 708 水站</label>
     <label class="btn"><input type="checkbox" id="chk-rc" checked /> 选路对比</label>
   </div>
   <select id="sel-leg"><option value="ALL">显示全部选路对比</option></select>
@@ -267,6 +289,12 @@ COURSE.points.forEach((p, idx) => {{
   const tr = document.createElement("tr");
   const leg = idx === 0 ? "—" : COURSE.summary.legs[idx - 1].distance_m + " m";
   tr.innerHTML = `<td>${{p.id}}</td><td>${{p.code}}</td><td>${{p.feature_cn || ""}}</td><td>${{leg}}</td>`;
+  tbody.appendChild(tr);
+}});
+(COURSE.refreshment_points || []).forEach((rp, idx) => {{
+  const tr = document.createElement("tr");
+  const rid = rp.id || ("W" + (idx + 1));
+  tr.innerHTML = `<td>${{rid}}</td><td>708</td><td>${{rp.feature_cn || "补水站"}}</td><td>补水</td>`;
   tbody.appendChild(tr);
 }});
 
@@ -341,6 +369,36 @@ function render() {{
       ctx.fillStyle = "#b01ca8"; ctx.fillText(p.id, cx + rPx + 3, cy - 4);
     }}
   }});
+  if (document.getElementById("chk-water").checked) {{
+    const drawCup = (wx, wy, label) => {{
+      const cr = Math.max(8, rPx * 0.72);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(wx, wy, cr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fill();
+      ctx.strokeStyle = "#b01ca8"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(wx - cr * 0.42, wy - cr * 0.35);
+      ctx.lineTo(wx - cr * 0.25, wy + cr * 0.40);
+      ctx.lineTo(wx + cr * 0.25, wy + cr * 0.40);
+      ctx.lineTo(wx + cr * 0.42, wy - cr * 0.35);
+      ctx.stroke();
+      if (label) {{
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "#b01ca8";
+        ctx.fillText(label, wx + cr + 3, wy + 4);
+      }}
+      ctx.restore();
+    }};
+    (COURSE.refreshment_points || []).forEach((rp, idx) => {{
+      drawCup(toX(rp.x_m), toY(rp.y_m_from_north), rp.id || ("W" + (idx + 1)));
+    }});
+    const rids = new Set((COURSE.refreshment_ids || []).map(String));
+    pts.forEach(p => {{
+      if (rids.has(String(p.id))) {{
+        drawCup(toX(p.x_m) - rPx * 1.35, toY(p.y_m_from_north) - rPx * 1.15, "");
+      }}
+    }});
+  }}
 }}
 
 cv.addEventListener("mousemove", e => {{
@@ -349,7 +407,7 @@ cv.addEventListener("mousemove", e => {{
   const yNw = ((e.clientY - rect.top) / rect.height) * COURSE.map_height_m;
   document.getElementById("hud").textContent = `NW=(${{x.toFixed(1)}}, ${{yNw.toFixed(1)}}) m | SW=(${{x.toFixed(1)}}, ${{(COURSE.map_height_m - yNw).toFixed(1)}}) m`;
 }});
-["chk-mask", "chk-oob", "chk-rc", "sel-leg"].forEach(id => document.getElementById(id).addEventListener("change", render));
+["chk-mask", "chk-oob", "chk-water", "chk-rc", "sel-leg"].forEach(id => document.getElementById(id).addEventListener("change", render));
 img.onload = render;
 img.src = "data:image/png;base64,{b64}";
 </script>

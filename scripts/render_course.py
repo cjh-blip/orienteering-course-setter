@@ -22,6 +22,78 @@ IOF_PURPLE = (176 / 255.0, 28 / 255.0, 168 / 255.0)
 STROKE_OPACITY = 0.84
 
 
+def _find_cjk_fontfile(bold: bool = False) -> str | None:
+    candidates = (
+        [
+            r"C:\Windows\Fonts\msyhbd.ttc",
+            r"C:\Windows\Fonts\simhei.ttf",
+            r"C:\Windows\Fonts\msyh.ttc",
+            "/System/Library/Fonts/PingFang.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        ]
+        if bold
+        else [
+            r"C:\Windows\Fonts\msyh.ttc",
+            r"C:\Windows\Fonts\simhei.ttf",
+            r"C:\Windows\Fonts\simsun.ttc",
+            "/System/Library/Fonts/PingFang.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        ]
+    )
+    for fp in candidates:
+        if Path(fp).exists():
+            return fp
+    return None
+
+
+def _has_non_ascii(text: str) -> bool:
+    return any(ord(ch) > 0x7F for ch in text)
+
+
+def _setup_cjk_fonts(page: fitz.Page) -> dict[bool, tuple[str, fitz.Font | None]]:
+    """Register CJK fonts on page if available and return (fontname, fitz.Font) by bold flag."""
+    reg_ff = _find_cjk_fontfile(bold=False)
+    bold_ff = _find_cjk_fontfile(bold=True) or reg_ff
+    mapping: dict[bool, tuple[str, fitz.Font | None]] = {}
+    if reg_ff:
+        page.insert_font(fontname="cjk_reg", fontfile=reg_ff)
+        mapping[False] = ("cjk_reg", fitz.Font(fontfile=reg_ff))
+    else:
+        mapping[False] = ("helv", None)
+    if bold_ff:
+        page.insert_font(fontname="cjk_bold", fontfile=bold_ff)
+        mapping[True] = ("cjk_bold", fitz.Font(fontfile=bold_ff))
+    else:
+        mapping[True] = ("hebo", None)
+    return mapping
+
+
+def _measure_text(text: str, fs: float, bold: bool, cjk_fonts: dict[bool, tuple[str, fitz.Font | None]]) -> tuple[str, float]:
+    if _has_non_ascii(text):
+        fname, fobj = cjk_fonts.get(bold, ("hebo" if bold else "helv", None))
+        if fobj is not None:
+            return fname, fobj.text_length(text, fontsize=fs)
+    fname = "hebo" if bold else "helv"
+    return fname, fitz.get_text_length(text, fontname=fname, fontsize=fs)
+
+
+def _select_scale_bar_m(m_per_mm: float, fit_scale: float) -> tuple[int, float]:
+    """Select scale bar length in meters so rendered bar stays <= 46 mm and near 38 mm."""
+    candidates = [50, 100, 200, 250, 400, 500, 800, 1000, 1200, 1500]
+    valid = []
+    for cand in candidates:
+        w_mm = (cand / m_per_mm) * fit_scale
+        if w_mm <= 46.0:
+            valid.append((abs(w_mm - 38.0), cand, w_mm))
+    if valid:
+        valid.sort(key=lambda x: x[0])
+        _, best_m, best_w = valid[0]
+        return best_m, best_w
+    fallback_m = 50
+    return fallback_m, (fallback_m / m_per_mm) * fit_scale
+
+
 def load_ui_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
     candidates = [
         r"C:\Windows\Fonts\msyhbd.ttc" if bold else r"C:\Windows\Fonts\msyh.ttc",
@@ -279,8 +351,19 @@ def draw_overprint(
         page.insert_text(fitz.Point(tx, ty), lbl, fontname="helv", fontsize=fs_pt, color=IOF_PURPLE, fill_opacity=0.96)
 
 
-def draw_cd_table(page: fitz.Page, sym_lib: IOFSymbolRenderer, course: dict[str, Any], stats: dict[str, Any], x0: float, y0: float, cell_pt: float) -> float:
+def draw_cd_table(
+    page: fitz.Page,
+    sym_lib: IOFSymbolRenderer,
+    course: dict[str, Any],
+    stats: dict[str, Any],
+    x0: float,
+    y0: float,
+    cell_pt: float,
+    cjk_fonts: dict[bool, tuple[str, fitz.Font | None]] | None = None,
+) -> float:
     """Draw official IOF 2018 graphical control description sheet (strict 1:1 square cells, black ink)."""
+    if cjk_fonts is None:
+        cjk_fonts = _setup_cjk_fonts(page)
     points = course["points"]
     cell = cell_pt
     row_h = cell
@@ -292,17 +375,15 @@ def draw_cd_table(page: fitz.Page, sym_lib: IOFSymbolRenderer, course: dict[str,
     total_h = total_rows * row_h
 
     def put_center(text: str, cx_pt: float, ry: float, fs: float, bold: bool = False, color=ink):
-        fn = "hebo" if bold else "helv"
-        tw = fitz.get_text_length(text, fontname=fn, fontsize=fs)
+        fn, tw = _measure_text(text, fs, bold, cjk_fonts)
         tx = cx_pt - tw * 0.5
         ty = ry + 0.5 * row_h + fs * 0.34
         page.insert_text(fitz.Point(tx, ty), text, fontname=fn, fontsize=fs, color=color)
 
     def put_span(text: str, col_i: int, r_y: float, span: int = 1, fs: float = 8.5, bold: bool = False, color=ink):
-        fn = "hebo" if bold else "helv"
         max_w = span * cell - 3.0
         cur_fs = fs
-        while cur_fs > 5.8 and fitz.get_text_length(text, fontname=fn, fontsize=cur_fs) > max_w:
+        while cur_fs > 5.8 and _measure_text(text, cur_fs, bold, cjk_fonts)[1] > max_w:
             cur_fs -= 0.4
         cx_pt = x0 + (col_i + 0.5 * span) * cell
         put_center(text, cx_pt, r_y, cur_fs, bold=bold, color=color)
@@ -516,6 +597,7 @@ def main() -> None:
 
     ev_doc = fitz.open()
     epage = ev_doc.new_page(width=sheet_w_mm * MM_TO_PT, height=sheet_h_mm * MM_TO_PT)
+    cjk_ev_fonts = _setup_cjk_fonts(epage)
     epage.draw_rect(epage.rect, color=None, fill=(1, 1, 1))
     mx0 = margin_mm + left_mm + 6.0
     my0 = banner_mm + (sheet_h_mm - banner_mm - disp_h_mm) * 0.5
@@ -533,13 +615,22 @@ def main() -> None:
     bshape.draw_line(fitz.Point(0, banner_mm * MM_TO_PT), fitz.Point(sheet_w_mm * MM_TO_PT, banner_mm * MM_TO_PT))
     bshape.finish(color=IOF_PURPLE, width=1.6, closePath=False)
     bshape.commit(overlay=True)
-    epage.insert_text(fitz.Point(margin_mm * MM_TO_PT, 8.6 * MM_TO_PT), f"{course.get('event_name', 'ORIENTEERING EVENT').upper()}  |  {course.get('standard', 'ISOM 2017-2')}", fontname="hebo", fontsize=12.5, color=(1, 1, 1))
+    banner_title = f"{course.get('event_name', 'ORIENTEERING EVENT')}  |  {course.get('standard', 'ISOM 2017-2')}"
+    if not _has_non_ascii(banner_title):
+        banner_title = banner_title.upper()
     contour_part = f"   Contour {course['contour_interval_m']}m" if course.get("contour_interval_m") else ""
     meta_txt = f"Scale 1:{scale:,}{contour_part}   {course.get('discipline', '').upper()}"
-    meta_w = fitz.get_text_length(meta_txt, fontname="helv", fontsize=9.5)
-    epage.insert_text(fitz.Point((sheet_w_mm - margin_mm) * MM_TO_PT - meta_w, 8.2 * MM_TO_PT), meta_txt, fontname="helv", fontsize=9.5, color=(0.86, 0.90, 0.96))
+    meta_fn, meta_w = _measure_text(meta_txt, 9.5, False, cjk_ev_fonts)
+    max_banner_w = max(80.0, (sheet_w_mm - 2.0 * margin_mm) * MM_TO_PT - meta_w - 14.0)
+    banner_fs = 12.5
+    banner_fn, banner_w = _measure_text(banner_title, banner_fs, True, cjk_ev_fonts)
+    while banner_fs > 8.0 and banner_w > max_banner_w:
+        banner_fs -= 0.5
+        banner_fn, banner_w = _measure_text(banner_title, banner_fs, True, cjk_ev_fonts)
+    epage.insert_text(fitz.Point(margin_mm * MM_TO_PT, 8.6 * MM_TO_PT), banner_title, fontname=banner_fn, fontsize=banner_fs, color=(1, 1, 1))
+    epage.insert_text(fitz.Point((sheet_w_mm - margin_mm) * MM_TO_PT - meta_w, 8.2 * MM_TO_PT), meta_txt, fontname=meta_fn, fontsize=9.5, color=(0.86, 0.90, 0.96))
 
-    tbl_bot = draw_cd_table(epage, sym_lib, course, stats, margin_mm * MM_TO_PT, (banner_mm + 4.0) * MM_TO_PT, table_cell_mm * MM_TO_PT)
+    tbl_bot = draw_cd_table(epage, sym_lib, course, stats, margin_mm * MM_TO_PT, (banner_mm + 4.0) * MM_TO_PT, table_cell_mm * MM_TO_PT, cjk_fonts=cjk_ev_fonts)
     lx, ly = margin_mm * MM_TO_PT, tbl_bot + 4.0 * MM_TO_PT
     lshape = epage.new_shape()
     gap_pt = 2.0
@@ -552,8 +643,8 @@ def main() -> None:
         epage.insert_text(fitz.Point(bx + 2.5, ly + 6.5), f"R{ri+1}", fontname="hebo", fontsize=7.0, color=ink)
 
     sy = ly + 13.0 * MM_TO_PT
-    total_bar_m = 100 if scale <= 2500 else (200 if scale <= 5000 else 500)
-    seg_disp_mm = (total_bar_m / 4.0 / m_per_mm) * fit_scale
+    total_bar_m, bar_disp_mm = _select_scale_bar_m(m_per_mm, fit_scale)
+    seg_disp_mm = bar_disp_mm / 4.0
     for k in range(4):
         sxk = lx + k * seg_disp_mm * MM_TO_PT
         lshape.draw_rect(fitz.Rect(sxk, sy, sxk + seg_disp_mm * MM_TO_PT, sy + 2.2 * MM_TO_PT))
@@ -567,7 +658,8 @@ def main() -> None:
     lshape.finish(color=(0.05, 0.35, 0.72), fill=(1, 1, 1), width=0.6, closePath=True)
     lshape.commit(overlay=True)
 
-    for k in range(5):
+    tick_indices = (0, 2, 4) if seg_disp_mm < 8.5 else (0, 1, 2, 3, 4)
+    for k in tick_indices:
         lbl = f"{int(k * total_bar_m / 4)}" + ("m" if k == 4 else "")
         tw = fitz.get_text_length(lbl, fontname="helv", fontsize=6.5)
         tx = lx + k * seg_disp_mm * MM_TO_PT - (tw if k == 4 else tw * 0.5)
@@ -578,12 +670,17 @@ def main() -> None:
     epage.insert_text(fitz.Point(lx, ny_leg + 9.0), f"Est. run: ~{stats['est_run_km']:.2f} km", fontname="helv", fontsize=6.4, color=(0.25, 0.28, 0.32))
     has_oob = bool(course.get("forbidden_709_polygons_nw"))
     has_water = bool(course.get("refreshment_points"))
+    climb_val = int(round(float(course.get("climb_m", 0))))
     if has_oob and has_water:
         leg_note = "713 Cup = Water | 709 Hatch = OOB"
     elif has_water:
         leg_note = "Cup (713) = Water Station"
-    else:
+    elif has_oob:
         leg_note = "Hatch (709) = Out-of-Bounds"
+    elif climb_val > 0:
+        leg_note = f"Controls: {stats['control_count']} | Climb: {climb_val} m"
+    else:
+        leg_note = f"Controls: {stats['control_count']} | Zero temp 709"
     epage.insert_text(fitz.Point(lx, ny_leg + 17.0), leg_note, fontname="helv", fontsize=6.2, color=(0.25, 0.28, 0.32))
 
     ev_pdf, ev_png = args.out_dir / "event_sheet.pdf", args.out_dir / "event_sheet.png"
@@ -597,8 +694,9 @@ def main() -> None:
     cd_pad_mm = 4.0
     cd_doc = fitz.open()
     cd_page = cd_doc.new_page(width=(table_w_mm + 2.0 * cd_pad_mm) * MM_TO_PT, height=(est_table_h_mm + 2.0 * cd_pad_mm) * MM_TO_PT)
+    cjk_cd_fonts = _setup_cjk_fonts(cd_page)
     cd_page.draw_rect(cd_page.rect, color=None, fill=(1.0, 1.0, 1.0))
-    draw_cd_table(cd_page, sym_lib, course, stats, cd_pad_mm * MM_TO_PT, cd_pad_mm * MM_TO_PT, table_cell_mm * MM_TO_PT)
+    draw_cd_table(cd_page, sym_lib, course, stats, cd_pad_mm * MM_TO_PT, cd_pad_mm * MM_TO_PT, table_cell_mm * MM_TO_PT, cjk_fonts=cjk_cd_fonts)
     cd_doc.save(args.out_dir / "control_descriptions.pdf")
     cd_page.get_pixmap(dpi=300, alpha=False).save(args.out_dir / "control_descriptions.png")
     cd_doc.close()

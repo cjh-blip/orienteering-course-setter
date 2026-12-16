@@ -87,9 +87,12 @@
 | `consecutive_straight_legs` | 连续内角 `> 155°`（直行偏角 `< 25°`）最大段数 | **`<= 2`**（`>= 3` 触发 `Straight-line railroading` WARN） | **`<= 2`**（`>= 3` WARN） | **`<= 2`**（`>= 3` WARN） |
 | `early_finish_tease_count` | `25%–75%` 赛程靠近 `F` 后又甩远（未标 `arena_pass: true`） | **`0`**（`<250 m` 后甩 `>500 m` WARN） | **`0`**（除非显式 `arena_pass: true`） | **`0`**（`<80 m` 后甩 `>180 m` WARN） |
 | `macro_shuttle_swings` | 靠近 `F <= 30%` 图幅后又连续 `3+` 腿折返拉开 `> 45%` | **`0`**（`> 0` 触发 `Macro shuttle swing` WARN） | **`0`**（除非 `arena_pass: true`） | — |
-| `long_legs_gt_500m` | `> 500 m` 直线腿数量（中距离密度体检） | **`< 3`**（`>= 4.5 km` 时点数 `< 17` 或 `>= 3` 触发 `Low Middle density` WARN） | 宏观参考指标 | `0` |
+| `long_legs_gt_500m` | `> 500 m` 直线腿数量（中距离密度体检） | **`< 3`**（`terrain_profile: "fast_semi_open"` 时放宽至 `< 4`；超限触发 WARN） | 宏观参考指标 | `0` |
+| `dominant_feature_code` / `dominant_feature_ratio` | 占主导的 D 栏特征编码及占比 | 线性特征（`1.6/4.6/5.1/5.2` 等）`<= 0.30`（超限告警扣分） | 同左 | **禁止把点挂在连片 `1.6` 梯田坎或 `4.6` 边线超 `30%`** |
+| `finish_leg_m` / `taped_finish` | 末腿长度与是否彩带冲刺（`14.1` vs `14.3`） | 彩带 `<= 250 m`；非彩带末腿 `> 350 m` 提示收官压缩 | 彩带 `<= 250 m` | 彩带 `<= 120 m`；且大图需至少一条 `>= 260 m` 跨块主腿（均腿建议 `>= 105 m`） |
+| `dense_forest_control_count` / `inpainted_patch_hits` | 栅格 `410` 深绿落点数 / 剥离套印修复盲区命中数 | `0`（命中触发非破坏性 WARN，严禁盲区布点） | `0` | `0` |
 | `route_choice_length_ratios` | 多选路方案折线长度 `max/min` 比 | `<= 1.35` 均衡（`> 1.45` WARN） | `<= 1.35` 均衡（`> 1.45` WARN） | `<= 1.35` 均衡（`> 1.45` WARN） |
 | `refreshment_station_count` / `inaccessible_refreshment_count` | `713`/`12.2` 水站总数与无路微地形不可达告警数 | 按需设置 | **`>= 2` 处且不可达 `= 0`**（`> 0` 触发 `Inaccessible water station` WARN） | 按需设置 |
 | `craft_score_100` | 5 维透明工艺总分（25+20+20+20+15） | **`>= 85` Master** / `>= 75` Championship | **`>= 85` Master** / `>= 75` Championship | **`>= 85` Master** / `>= 75` Championship |
 
-*(说明：本表中的 `v2.1.0`/`v2.2.x` 工艺体检项均记录在 `craft_metrics` 中并输出非破坏性 WARN，确保不破坏既有硬红线门禁与历史合规样本，同时在 `craft_score_100` 中予以透明扣分反映。)*
+*(说明：本表中的 `v2.1.0`–`v2.3.0` 工艺体检项均记录在 `craft_metrics` 中并输出非破坏性 WARN，确保不破坏既有硬红线门禁与历史合规样本，同时在 `craft_score_100` 中予以透明扣分反映。)*

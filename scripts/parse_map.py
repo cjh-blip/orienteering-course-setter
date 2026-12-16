@@ -592,7 +592,7 @@ def _empty_features() -> dict[str, list]:
         "existing_oob_709": [], "underpasses_512": [], "canopies_522": [], "stairs_532": [],
         "impassable_walls_515": [], "impassable_fences_518": [], "passable_walls_513": [],
         "prominent_trees_417": [], "manmade_531": [], "crossing_points_519": [],
-        "boulders_204": [], "cliffs_201": [], "raster_obstacles": [],
+        "boulders_204": [], "cliffs_201": [], "raster_obstacles": [], "inpainted_patches": [],
     }
 
 
@@ -956,7 +956,7 @@ def parse_raster(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | N
     _render_grid_png(clean_pdf, grid_png, w_m, h_m, grid_step)
 
     features = _empty_features()
-    cell_m = 4.0
+    cell_m = 4.0 if scale <= 12000 else 6.0
     cols = max(1, int(w_m / cell_m))
     rows = max(1, int(h_m / cell_m))
     small = im.resize((cols, rows), Image.Resampling.BILINEAR)
@@ -969,6 +969,8 @@ def parse_raster(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | N
                 kind = "water"
             elif 85 <= r <= 185 and 100 <= g <= 198 and b <= 105 and g >= r - 5 and (g - b) >= 45:
                 kind = "olive_520"
+            elif r < 95 and 90 <= g <= 190 and b < 115 and (g - r) >= 30 and (g - b) >= 20:
+                kind = "dense_veg_410"
             elif 62 <= r <= 155 and abs(r - g) <= 15 and abs(g - b) <= 15:
                 kind = "building"
             if kind:
@@ -977,7 +979,7 @@ def parse_raster(in_path: Path, out_dir: Path, scale: int, width_m_ov: float | N
                 features["raster_obstacles"].append({"kind": kind, "x": x_m, "y": y_m, "radius_m": cell_m * 0.6})
 
     return {
-        "channel": "raster", "source": str(in_path), "scale": scale,
+        "channel": "raster", "source": str(in_path), "scale": scale, "raster_cell_m": cell_m,
         "width_m": w_m, "height_m": h_m, "width_mm": round(w_mm, 2), "height_mm": round(h_mm, 2),
         "counts": {k: len(v) for k, v in features.items()}, "features": features,
     }
@@ -994,6 +996,8 @@ def main() -> None:
     ap.add_argument("--base-pdf", type=Path, default=None, help="Optional OOM-exported vector PDF to bypass Python .omap rendering")
     ap.add_argument("--strict-omap", action="store_true", help="Exit non-zero if any .omap symbol produces 0 rendered primitives")
     ap.add_argument("--omap-part", type=str, default="auto", help="Which .omap <part> to parse: auto (largest), all, index, or name")
+    ap.add_argument("--inpainted-patches", type=Path, default=None, help="Optional JSON of stripped-overprint inpainted patches")
+    ap.add_argument("--emit-tiles", action="store_true", help="Also render zoomed fine-grid tiles into <out_dir>/tiles/")
     args = ap.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -1007,7 +1011,22 @@ def main() -> None:
     else:
         raise SystemExit(f"Unsupported map format: {ext}")
 
+    if args.inpainted_patches and args.inpainted_patches.exists():
+        patches = json.loads(args.inpainted_patches.read_text(encoding="utf-8"))
+        if isinstance(patches, list):
+            meta["features"]["inpainted_patches"] = patches
+            meta["counts"]["inpainted_patches"] = len(patches)
+
     (args.out_dir / "features.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    if args.emit_tiles:
+        from slice_tiles import render_tiles
+        render_tiles(
+            args.out_dir / "base_clean.pdf",
+            float(meta["width_m"]),
+            float(meta["height_m"]),
+            args.out_dir / "tiles",
+            scale=int(meta.get("scale", 10000)),
+        )
     print(f"Parsed [{meta['channel']}] 1:{meta['scale']} ({meta['width_m']}x{meta['height_m']} m) -> {args.out_dir}")
     print("Feature counts:", {k: v for k, v in meta["counts"].items() if v > 0})
 

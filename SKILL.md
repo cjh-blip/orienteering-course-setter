@@ -17,7 +17,7 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "2.2.1"
+  version: "2.3.0"
   category: sports-design
 ---
 
@@ -45,20 +45,22 @@ metadata:
 除非用户明确要求 **“全自动 / auto”**（此时内部自动执行全部核验后直出四件套），否则严格执行以下**两阶段门禁**：
 
 ### Stage 1：底图解析 → 分区诊断与剧本定调（暂停等待总定线员拍板）
-1. **统一解析输入底图**：运行 `scripts/parse_map.py`（支持通用 0 静默丢弃 `.omap` XML 渲染，也支持传入 `--base-pdf <oom_exported.pdf>` 走外部矢量底图混用旁路）生成洁净底图 `base_clean.{pdf,png}`、带坐标网格底图 `base_grid.png`、符号覆盖审计 `symbol_coverage.md` 与语义特征库 `features.json`。
-2. **目视审图**：用视觉读取 `base_grid.png`（及复杂核心区局部切片），严禁未看图凭空编造坐标。
+1. **统一解析输入底图**：
+   - 若输入为**带原赛事套印的公开栅格成图（`.png|.jpg`）**，先用 `scripts/prep_raster_map.py` 基于图面北向线像素距标定真实米制比例尺、用外围白边遮罩清理非地形边栏并剥离旧版 700 系紫红套印（同时自动把大片原 `709` 修复盲区记录到 `inpainted_patches.json`）。
+   - 运行 `scripts/parse_map.py`（支持通用 0 静默丢弃 `.omap` XML 渲染、外部矢量 `--base-pdf` 旁路、以及 `--inpainted-patches` / `--emit-tiles`）生成洁净底图 `base_clean.{pdf,png}`、坐标网格底图 `base_grid.png`、符号覆盖审计 `symbol_coverage.md` 与语义特征库 `features.json`。
+2. **目视审图（粗图定骨架 → 细网格切片钉坐标）**：先看 `base_grid.png` 锁定全局结构，再用 `scripts/slice_tiles.py` 生成放大细网格切片（短距 `20 m` / 中距 `50 m` / 长距 `100 m`）精读微地形与建筑拐角，严禁未看图凭空编造坐标。
 3. **输出 Stage 1 方案包**并暂停等待用户确认/调整：
-   - **场地灵魂提取（Venue Soul Extraction）与五区诊断**：按 [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) 先标出全图核心技术灵魂区（最碎等高线/冲沟/喀斯特/院落迷宫）、原生障碍屏障、快慢变速对照区与可做会场（Arena）的开阔区；拒绝脱离地形灵魂只沿路网撒点。
+   - **场地灵魂提取（Venue Soul Extraction）与五区诊断**：按 [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) 先标出全图核心技术灵魂区（最碎等高线/冲沟/喀斯特/院落迷宫）、原生障碍屏障、快慢变速对照区与可做会场（Arena）的开阔区；拒绝脱离地形灵魂只沿路网撒点，并避开 `inpainted_patches` 修复盲区。
    - **有机白边裁切与原生障碍识别**：给出拟裁去的平庸外围边界（EOC/WOC 双翼/海湾白边轮廓），识别底图已有的 `410/411` 深绿、`520` 橄榄绿、建筑、墙栏、水域等天然障碍；**默认 `0` 新增 `709`**，严禁为出题凭空画紫格子（仅主办方明确指定真实临时封禁区时才标绘）。
-   - **考题剧本与骨架**：明确每一章节的**运动员考题逻辑**（速度精度切换、出点方向陷阱、宏观等时选路、远端 `702→707→701` 起跑、蝴蝶交叉与疲劳收官，接力赛附加 Farsta/Phi 分叉规划）。
+   - **考题剧本与骨架**：明确每一章节的**运动员考题逻辑**（速度精度切换、出点方向陷阱、宏观等时选路、远端 `702→707→701` 起跑、蝴蝶交叉与疲劳收官，接力赛附加 Farsta/Phi 分叉规划，长距离按组别明确 `WOC M21E` vs `W21E/国内精英` 体量窗口）。
 
-### Stage 2：矢量吸附 → 硬校验与工艺体检 → 实景拼图目检自修 → 四件套交付
-1. **精确地物吸附**：所有点位坐标必须贴附 `features.json` 中的真实矢量特征（或栅格高清定位点），写明每个点位的 IOF 2018 八栏图形描述编码（参考 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。
-2. **自动化硬校验与工艺体检（`craft_metrics`）**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`；同时核查输出的 `craft_metrics`（目标 `craft_score_100 >= 85`、森林 `trail_control_ratio <= 0.35`、`leg_length_cv >= 0.25`、`consecutive_straight_legs <= 2`），若命中工艺告警则优化点位脱离纯路边凑数或单调直线段。
+### Stage 2：矢量/切片精准吸附 → 硬校验与工艺体检 → 实景拼图目检自修 → 四件套交付
+1. **三步精确地物吸附**：`base_grid.png` 定骨架 → `slice_tiles.py` 放大切片钉坐标 → 贴附 `features.json` 真实特征并写明 IOF 2018 八栏编码（参考 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。
+2. **自动化硬校验与工艺体检（`craft_metrics`）**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`；同时核查 `craft_metrics`（目标 `craft_score_100 >= 85`、森林 `trail_control_ratio <= 0.35`、`leg_length_cv >= 0.25`、`consecutive_straight_legs <= 2`、**单一线性特征重复率 `dominant_feature_ratio <= 0.30`** 及 **`taped_finish` 彩带长度合理性**），若命中工艺告警则优化点位提升离散辨识度与节奏反差。
 3. **出图与强制实景核验**：运行 `scripts/render_course.py` 生成 `pure_course_map.{pdf,png}`、`event_sheet.{pdf,png}`、独立 300 DPI `control_descriptions.{pdf,png}` 与 `verify_contact_sheet.png`。**必须亲自查看 `verify_contact_sheet.png` 和两张主图**：
    - 核对每个蓝色十字靶心是否精准落在预定地物特征上（有无 5–25 m 飘点）；
-   - 核对 `704` 编号、图例、顶部横幅、点标表底部有无裁切或遮挡；
-   - 发现任何飘点或排版缺陷必须回改坐标/参数并重出图重验，严禁带伤交付。
+   - 核对 `704` 编号、图例、中英文顶部横幅、自适应比例尺刻度与点标表底部有无裁切或遮挡；
+   - 发现任何飘点或排版缺陷必须回改坐标/参数并重出图重验，严禁带伤交付。若需与既有权威原图做并排复盘，可调用 `scripts/compare_courses.py` 生成等高对比图。
 4. **多格式工程导出**：运行 `scripts/export_formats.py` 生成规范 `course_export.json`、Purple Pen `.ppen`、IOF XML 3.0 与离线交互审图器 `course_reviewer.html`，并再次跑 `scripts/validate_course.py` 校验 XML 与 HTML JS 语法。
 
 ---
@@ -83,8 +85,14 @@ metadata:
 ## 四、脚本工具速查
 
 ```bash
-# 1. 解析任意底图（.omap / .pdf / .png|.jpg；可选 --strict-omap、--omap-part 或 --base-pdf 外部导出混用）
-python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000] [--strict-omap] [--omap-part auto|all|<idx>] [--base-pdf <oom_exported.pdf>]
+# 0. （可选）带原套印的栅格赛事图预处理：北向线标定、白边掩膜与紫红套印剥离（生成 inpainted_patches.json）
+python scripts/prep_raster_map.py --input <map.png> --out-dir <prep_dir> --scale 10000 --north-line-px 472.44 --north-line-mm 30.0 --strip-overprint --run-parse --emit-tiles
+
+# 1. 解析任意底图（.omap / .pdf / .png|.jpg；可选 --strict-omap、--omap-part、--base-pdf 或 --emit-tiles）
+python scripts/parse_map.py --input <map_file> --out-dir <work_dir> [--scale 10000|15000|4000] [--strict-omap] [--omap-part auto|all|<idx>] [--base-pdf <oom_exported.pdf>] [--emit-tiles]
+
+# 1b. （可选）单独输出高倍率细网格选点切片（短距 20m / 中距 50m / 长距 100m）
+python scripts/slice_tiles.py --base-pdf <work_dir/base_clean.pdf> --features <work_dir/features.json> --out-dir <work_dir/tiles>
 
 # 2. 校验路线几何、双口径、禁区/建筑/水体碰撞（+ 可选 XML / O-SIM / HTML 校验）
 python scripts/validate_course.py --course <course.json> --features <work_dir/features.json> [--osim <out_dir/course_osim.json>]
@@ -94,6 +102,9 @@ python scripts/render_course.py --course <course.json> --base-pdf <work_dir/base
 
 # 4. 导出双口径 JSON、Purple Pen (.ppen)、IOF XML 3.0、离线 HTML 审图器（+ 可选 O-SIM 原生 JSON）
 python scripts/export_formats.py --course <course.json> --base-png <work_dir/base_clean.png> --features <work_dir/features.json> --out-dir <out_dir> [--osim-area <area> --osim-group M]
+
+# 5. （可选）生成左右并排高分辨率对照图（专家原图 vs 自研路线 / v1 vs v2）
+python scripts/compare_courses.py --left <ref.png> --right <out_dir/event_sheet.png> --out <compare.png> --title "Course Comparison"
 ```
 
 ---

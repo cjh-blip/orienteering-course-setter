@@ -2,6 +2,21 @@
 
 All notable changes to `orienteering-course-setter` are documented in this file.
 
+## [2.3.0] - 2026-12-16
+
+- **Raster Prep, Zoomed Tiles & Side-by-Side Comparison Tools**:
+  - Add `scripts/prep_raster_map.py` for scanned/published competition maps: measured north-line meter calibration (`--px-per-mm` / `--north-line-px`), exterior mask cleanup, conservative purple overprint Telea stripping (`--strip-overprint`), visual mask overlay preview (`inpaint_mask_preview.png`), and `inpainted_patches.json` blind-spot export for stripped `709` OOB areas.
+  - Add `scripts/slice_tiles.py` (and `parse_map.py --emit-tiles`) to render zoomed overlapping fine-grid inspection tiles (`20 m` / `50 m` / `100 m`) for sub-5 m coordinate picking.
+  - Add `scripts/compare_courses.py` to generate normalized side-by-side comparison PNGs between expert originals and newly set courses.
+- **Renderer Fixes (`scripts/render_course.py`)**:
+  - Embed system CJK fonts for non-ASCII `event_name` and CD titles so Chinese titles render cleanly without `...` fallback.
+  - Make scale bar selection adaptive to `fit_scale` and drop alternate `k=1,3` tick labels when segment width `< 8.5 mm`, preventing `1:15,000` tick label overlap (`375`/`500m`).
+  - Omit `"Hatch (709) = Out-of-Bounds"` legend note when `forbidden_709_polygons_nw` and `refreshment_points` are both empty.
+- **Parser & Validator Craft Upgrades (`parse_map.py`, `validate_course.py`, `references/`)**:
+  - Upgrade Channel C raster parser to scale-adaptive cell size (`4 m` for `<=1:12k`, `6 m` for `1:15k`) with mutually exclusive `dense_veg_410` detection, and replace linear raster scanning in `validate_course.py` with a spatial bucket grid index.
+  - Add non-breaking `craft_metrics` diagnostics for repetitive feature overuse (`dominant_feature_code`, `dominant_feature_ratio > 0.30`), dense/choppy sprint spacing (`mean < 105 m`), missing block-crossing sprint legs (`< 260 m`), `taped_finish` chute sanity (`finish_leg_m`), fast semi-open Middle speed profile (`terrain_profile: "fast_semi_open"`), `dense_veg_410` controls, and `inpainted_patches` hits.
+  - Document Long class volume tiers (`WOC M21E` vs `W21E`/national), late-race `arena_pass` spectator loops, and sandstone/karst `1.7` cleft & `2.1` cliff tactics.
+
 ## [2.2.1] - 2026-12-16
 
 - Render ISOM 2017-2 symbol `713` (off-control refreshment point) accurately as the bare purple 3D oval-rim cup without outer circle or opaque white disc, matching official OOM / Purple Pen / WOC / NOC cartography.

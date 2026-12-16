@@ -104,6 +104,10 @@ def main() -> int:
             "macro_shuttle_swings",
             "refreshment_station_count",
             "inaccessible_refreshment_count",
+            "dominant_feature_code",
+            "dominant_feature_ratio",
+            "finish_leg_m",
+            "taped_finish",
             "craft_score_100",
             "craft_grade",
             "craft_score_breakdown",
@@ -317,6 +321,58 @@ def main() -> int:
     assert wloc_cm["inaccessible_refreshment_count"] >= 1, f"Expected inaccessible_refreshment_count >= 1, got {wloc_cm}"
     assert "Inaccessible water station" in "\n".join(wloc_res["warnings"]), f"Missing water logistics warning: {wloc_res['warnings']}"
     print(f"  PASS v2.2.0 inaccessible water-station warning (craft_score={wloc_cm['craft_score_100']})")
+
+    # (l) v2.3.0 check: repetitive 1.6 feature overuse (>30%) & overlong taped finish chute
+    rep_sprint = copy.deepcopy(base_sprint)
+    rep_sprint["taped_finish"] = True
+    rep_sprint["points"][-1]["x_m"] = 800.0
+    rep_sprint["points"][-1]["y_m_from_north"] = 375.0
+    rep_sprint["points"][-1]["y_m"] = rep_sprint["map_height_m"] - 375.0
+    for pt in rep_sprint["points"][1:7]:
+        pt.setdefault("iof_cols", {})["D"] = "1.6"
+    p_rep = TMP_OUT / "rep_sprint_v23.json"
+    p_rep.write_text(json.dumps(rep_sprint, ensure_ascii=False), encoding="utf-8")
+    rep_proc = run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_rep)])
+    rep_res = json.loads(rep_proc.stdout)
+    assert rep_res["ok"] is True, "v2.3.0 craft/finish warnings must remain non-breaking"
+    rep_wtxt = "\n".join(rep_res["warnings"])
+    assert "Over-reliance on repetitive feature 1.6" in rep_wtxt, f"Missing repetitive feature warning: {rep_res['warnings']}"
+    assert "Overlong taped finish chute" in rep_wtxt, f"Missing overlong taped finish warning: {rep_res['warnings']}"
+    print(f"  PASS v2.3.0 feature-diversity & taped-finish sanity checks (craft_score={rep_res['craft_metrics']['craft_score_100']})")
+
+    # (m) v2.3.0 check: slice_tiles, compare_courses, and prep_raster_map smoke tests
+    tiles_dir = TMP_OUT / "tiles_smoke"
+    run_cmd([str(SCRIPTS / "slice_tiles.py"), "--base-pdf", str(p_omap / "base_clean.pdf"), "--features", str(p_omap / "features.json"), "--cols", "2", "--rows", "2", "--out-dir", str(tiles_dir)])
+    tiles_idx = json.loads((tiles_dir / "tiles_index.json").read_text(encoding="utf-8"))
+    assert len(tiles_idx) >= 4, f"Expected >=4 tiles from slice_tiles.py, got {len(tiles_idx)}"
+    for t_item in tiles_idx:
+        assert (tiles_dir / t_item["file"]).exists(), f"Missing tile file: {t_item['file']}"
+    cmp_png = TMP_OUT / "compare_smoke.png"
+    run_cmd([str(SCRIPTS / "compare_courses.py"), "--left", str(SHOWCASE / "forest_middle_event.png"), "--right", str(SHOWCASE / "forest_long_event.png"), "--out", str(cmp_png), "--title", "Smoke Comparison"])
+    assert cmp_png.exists() and cmp_png.stat().st_size > 10000, "compare_courses.py failed to emit valid PNG"
+    prep_dir = TMP_OUT / "prep_smoke"
+    run_cmd([str(SCRIPTS / "prep_raster_map.py"), "--input", str(DEMOS / "campus_synthetic_4000.png"), "--out-dir", str(prep_dir), "--scale", "4000", "--px-per-mm", "10.0"])
+    prep_meta = json.loads((prep_dir / "prep_meta.json").read_text(encoding="utf-8"))
+    assert prep_meta["width_m"] > 0 and (prep_dir / "base_orig_cropped.png").exists(), f"Bad prep_meta: {prep_meta}"
+    print("  PASS v2.3.0 slice_tiles / compare_courses / prep_raster_map smoke tests")
+
+    # (n) v2.3.0 check: CJK event_name rendering + 1:15,000 adaptive scale bar
+    import fitz
+    cjk_long = json.loads((DEMOS / "course_forest_long.json").read_text(encoding="utf-8"))
+    cjk_long["event_name"] = "锦标赛长距离测试"
+    cjk_long["short_title"] = "长距离测试"
+    cjk_long["scale"] = 15000
+    p_cjk = TMP_OUT / "cjk_long_15k.json"
+    p_cjk.write_text(json.dumps(cjk_long, ensure_ascii=False), encoding="utf-8")
+    out_cjk = TMP_OUT / "out_cjk_15k"
+    run_cmd([str(SCRIPTS / "render_course.py"), "--course", str(p_cjk), "--base-pdf", str(p_pdf / "base_clean.pdf"), "--out-dir", str(out_cjk)])
+    ev_doc = fitz.open(out_cjk / "event_sheet.pdf")
+    ev_txt = ev_doc[0].get_text()
+    ev_doc.close()
+    assert "锦标赛长距离测试" in ev_txt, f"CJK event_name missing or garbled in PDF text: {ev_txt[:200]!r}"
+    assert "长距离测试" in ev_txt, f"CJK short_title missing or garbled in PDF text: {ev_txt[:200]!r}"
+    assert "Hatch (709)" not in ev_txt or bool(cjk_long.get("forbidden_709_polygons_nw")), f"Unexpected 709 legend text: {ev_txt!r}"
+    print("  PASS v2.3.0 CJK font embedding & 1:15,000 scale-bar rendering check")
 
     # 5. Summary
     print("[5/5] ALL EVALS PASSED!")

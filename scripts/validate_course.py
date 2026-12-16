@@ -20,8 +20,50 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 from typing import Any
+
+
+def _build_raster_grid(robs: list[dict[str, Any]], bucket_m: float = 10.0) -> dict[tuple[int, int], list[dict[str, Any]]]:
+    grid: dict[tuple[int, int], list[dict[str, Any]]] = {}
+    for c in robs:
+        bx = int(math.floor(float(c["x"]) / bucket_m))
+        by = int(math.floor(float(c["y"]) / bucket_m))
+        grid.setdefault((bx, by), []).append(c)
+    return grid
+
+
+def _query_raster_near(
+    grid: dict[tuple[int, int], list[dict[str, Any]]],
+    px: float,
+    py: float,
+    radius_m: float,
+    bucket_m: float = 10.0,
+) -> list[dict[str, Any]]:
+    if not grid:
+        return []
+    span = int(math.ceil(radius_m / bucket_m))
+    bx = int(math.floor(px / bucket_m))
+    by = int(math.floor(py / bucket_m))
+    out: list[dict[str, Any]] = []
+    for ix in range(bx - span, bx + span + 1):
+        for iy in range(by - span, by + span + 1):
+            for c in grid.get((ix, iy), ()):
+                if math.hypot(float(c["x"]) - px, float(c["y"]) - py) <= radius_m:
+                    out.append(c)
+    return out
+
+
+def _is_raster_cluster(cells: list[dict[str, Any]], px: float, py: float, sep_m: float = 1.5) -> bool:
+    if not cells:
+        return False
+    return len(cells) >= 5 or (
+        any(c["x"] < px - sep_m for c in cells)
+        and any(c["x"] > px + sep_m for c in cells)
+        and any(c["y"] < py - sep_m for c in cells)
+        and any(c["y"] > py + sep_m for c in cells)
+    )
 
 
 def pt_in_poly(x: float, y: float, poly: list) -> bool:
@@ -334,8 +376,21 @@ def validate(
                 )
 
     # 4. Feature collision audit (vector & raster)
+    dense_forest_control_count = 0
+    inpainted_patch_hits = 0
     if features_path and features_path.exists():
-        feats = json.loads(features_path.read_text(encoding="utf-8")).get("features", {})
+        meta = json.loads(features_path.read_text(encoding="utf-8"))
+        feats = meta.get("features", {})
+        robs_all = feats.get("raster_obstacles", [])
+        raster_cell_m = float(meta.get("raster_cell_m") or (robs_all[0].get("radius_m", 2.4) / 0.6 if robs_all else 4.0))
+        rad_m = raster_cell_m * 1.15
+        sep_m = raster_cell_m * 0.375
+        robs_hard = [c for c in robs_all if c.get("kind") != "dense_veg_410"]
+        robs_dense = [c for c in robs_all if c.get("kind") == "dense_veg_410"]
+        grid_hard = _build_raster_grid(robs_hard)
+        grid_dense = _build_raster_grid(robs_dense)
+        patches = feats.get("inpainted_patches") or []
+
         audit_items = [(str(pt["id"]), "Point", float(pt["x_m"]), get_nw_y(pt)) for pt in points]
         for ri, rp in enumerate(refresh_pts, start=1):
             audit_items.append((str(rp.get("id", f"W{ri}")), "Refreshment", float(rp["x_m"]), get_nw_y(rp)))
@@ -347,14 +402,32 @@ def validate(
                         de = dist_to_poly_edges(px, py, poly)
                         if de > 1.5:
                             failures.append(f"{label_prefix} {item_id} deep inside {key}[{idx}] (d_edge={de:.2f} m)")
-            # Raster fallback check: require interior surrounding (>=5 cells within 4.5m or cells on opposite quadrants)
-            near_cells = [c for c in feats.get("raster_obstacles", []) if math.hypot(c["x"] - px, c["y"] - py) <= 4.5]
-            if len(near_cells) >= 5 or (
-                any(c["x"] < px - 1.5 for c in near_cells) and any(c["x"] > px + 1.5 for c in near_cells)
-                and any(c["y"] < py - 1.5 for c in near_cells) and any(c["y"] > py + 1.5 for c in near_cells)
-            ):
+            # Raster hard obstacle fallback check
+            near_cells = _query_raster_near(grid_hard, px, py, rad_m)
+            if _is_raster_cluster(near_cells, px, py, sep_m=sep_m):
                 kinds = sorted({c["kind"] for c in near_cells})
                 failures.append(f"{label_prefix} {item_id} sits inside raster obstacle cluster ({','.join(kinds)})")
+            # Raster dense forest (410) soft audit for numbered controls
+            if label_prefix == "Point" and item_id not in ("S", "F") and grid_dense:
+                near_dense = _query_raster_near(grid_dense, px, py, rad_m)
+                if _is_raster_cluster(near_dense, px, py, sep_m=sep_m):
+                    dense_forest_control_count += 1
+                    warnings.append(
+                        f"Point {item_id} sits inside raster dense forest (dense_veg_410) — prefer white forest / open / edge features"
+                    )
+            # Inpainted stripped-overprint blind-spot patch audit
+            for patch in patches:
+                ppoly = patch.get("poly_nw") or []
+                pbbox = patch.get("bbox_nw")
+                hit_patch = (len(ppoly) >= 3 and pt_in_poly(px, py, ppoly)) or (
+                    isinstance(pbbox, list) and len(pbbox) == 4 and pbbox[0] <= px <= pbbox[2] and pbbox[1] <= py <= pbbox[3]
+                )
+                if hit_patch:
+                    inpainted_patch_hits += 1
+                    warnings.append(
+                        f"{label_prefix} {item_id} lies inside a large stripped-overprint inpainted patch — verify underlying terrain"
+                    )
+                    break
 
     # 4b. Taped start route (702 -> 707 -> 701) containment & obstacle clearance
     taped_nw = (course.get("start_taped_route") or {}).get("nw") or []
@@ -363,10 +436,15 @@ def validate(
             if mask and not pt_in_poly(float(tx), float(ty), mask):
                 failures.append(f"Taped start 707 vertex[{i}] ({tx},{ty}) outside white_mask_polygon_nw")
         if features_path and features_path.exists():
-            feats = json.loads(features_path.read_text(encoding="utf-8")).get("features", {})
+            meta = json.loads(features_path.read_text(encoding="utf-8"))
+            feats = meta.get("features", {})
             s_pt = (float(points[0]["x_m"]), get_nw_y(points[0]))
             gates = [(float(g["x"]), float(g["y"])) for g in feats.get("crossing_points_519", [])] + [s_pt]
-            robs = feats.get("raster_obstacles", [])
+            robs_hard = [c for c in feats.get("raster_obstacles", []) if c.get("kind") != "dense_veg_410"]
+            raster_cell_m = float(meta.get("raster_cell_m") or (robs_hard[0].get("radius_m", 2.4) / 0.6 if robs_hard else 4.0))
+            rad_m = raster_cell_m * 1.15
+            sep_m = raster_cell_m * 0.375
+            grid_hard = _build_raster_grid(robs_hard)
             taped_hit = False
             for si in range(len(taped_nw) - 1):
                 if taped_hit:
@@ -391,11 +469,8 @@ def validate(
                             break
                     if taped_hit:
                         break
-                    near_c = [c for c in robs if math.hypot(c["x"] - sx, c["y"] - sy) <= 4.5]
-                    if len(near_c) >= 5 or (
-                        any(c["x"] < sx - 1.5 for c in near_c) and any(c["x"] > sx + 1.5 for c in near_c)
-                        and any(c["y"] < sy - 1.5 for c in near_c) and any(c["y"] > sy + 1.5 for c in near_c)
-                    ):
+                    near_c = _query_raster_near(grid_hard, sx, sy, rad_m)
+                    if _is_raster_cluster(near_c, sx, sy, sep_m=sep_m):
                         kinds = sorted({c["kind"] for c in near_c})
                         failures.append(f"Taped start 707 crosses raster obstacle ({','.join(kinds)}) near ({sx:.1f},{sy:.1f})")
                         taped_hit = True
@@ -478,8 +553,11 @@ def validate(
     sprint_tech_count = 0
     max_consec_trail = 0
     cur_consec_trail = 0
+    d_code_counts: Counter[str] = Counter()
     for pt in numbered_pts:
         d_col = str((pt.get("iof_cols") or {}).get("D") or "").strip()
+        if d_col:
+            d_code_counts[d_col] += 1
         if d_col in trail_codes:
             trail_control_count += 1
             cur_consec_trail += 1
@@ -494,6 +572,25 @@ def validate(
     trail_control_ratio = round(trail_control_count / n_ctrl, 3) if n_ctrl else 0.0
     terrain_feature_ratio = round(terrain_feature_count / n_ctrl, 3) if n_ctrl else 0.0
     sprint_tech_ratio = round(sprint_tech_count / n_ctrl, 3) if n_ctrl else 0.0
+
+    dominant_feature_code = ""
+    dominant_feature_ratio = 0.0
+    if d_code_counts and n_ctrl:
+        dominant_feature_code, dom_cnt = d_code_counts.most_common(1)[0]
+        dominant_feature_ratio = round(dom_cnt / n_ctrl, 3)
+
+    repetitive_linear_codes = {"1.6", "4.6", "1.3", "5.1", "5.2", "5.3", "1.2", "5.13"}
+    repetitive_overuse_penalty = 0.0
+    if n_ctrl >= 8:
+        rep_hits = [(c, cnt) for c, cnt in d_code_counts.items() if c in repetitive_linear_codes]
+        if rep_hits:
+            rep_code, rep_cnt = max(rep_hits, key=lambda kv: kv[1])
+            rep_ratio = rep_cnt / n_ctrl
+            if rep_cnt >= 4 and rep_ratio > 0.30:
+                repetitive_overuse_penalty = round(min(4.0, (rep_ratio - 0.30) * 20.0), 1)
+                warnings.append(
+                    f"Over-reliance on repetitive feature {rep_code}: {rep_cnt}/{n_ctrl} ({rep_ratio:.0%} > 30%) — diversify onto high-uniqueness discrete features"
+                )
 
     if discipline in ("middle", "long", "relay") and trail_control_ratio > 0.35:
         warnings.append(
@@ -541,20 +638,46 @@ def validate(
             warnings.append(
                 f"Weak sprint tempo contrast: short_tech={short_tech_legs} (<=110 m), long_macro={long_macro_legs} (>=200 m)"
             )
+    if discipline == "sprint":
+        if n_ctrl >= 12 and leg_mean < 105.0:
+            warnings.append(
+                f"Dense/choppy sprint leg spacing: mean leg {leg_mean:.0f} m (< 105 m over {n_ctrl} controls) — consider trimming redundant controls"
+            )
+        map_diag = math.hypot(w_m, h_m)
+        if map_diag >= 650.0 and leg_lengths and max(leg_lengths) < 260.0:
+            warnings.append(
+                f"Missing long block-crossing sprint leg: max leg {max(leg_lengths):.0f} m (< 260 m on {map_diag:.0f} m venue)"
+            )
 
     golden_turns = sum(1 for _, ang, _ in turn_records if 50.0 <= ang <= 135.0)
     golden_turn_ratio = round(golden_turns / len(turn_records), 3) if turn_records else 1.0
     butterfly_crossings = sum(1 for cr in crossings if 55.0 <= cr["angle_deg"] <= 115.0)
 
-    # 4d. Event logistics, anti-finish-tease, anti-vertical-shuttle & Middle density (v2.1.0)
+    # 4d. Event logistics, anti-finish-tease, anti-vertical-shuttle, finish sanity & Middle density (v2.1.0 - v2.3.0)
+    terrain_profile = str(course.get("terrain_profile", "forest")).lower()
     long_legs_gt_500m = sum(1 for d in leg_lengths if d > 500.0)
+    middle_gt500_limit = 4 if terrain_profile == "fast_semi_open" else 3
     middle_density_warn = False
     if discipline == "middle" and total_m >= 4500.0:
-        if n_ctrl < 17 or long_legs_gt_500m >= 3:
+        if n_ctrl < 17 or long_legs_gt_500m >= middle_gt500_limit:
             middle_density_warn = True
             warnings.append(
-                f"Low Middle density: {n_ctrl} controls (target 17-22) and {long_legs_gt_500m} legs > 500 m (target < 3) over {total_m / 1000.0:.2f} km"
+                f"Low Middle density: {n_ctrl} controls (target 17-22) and {long_legs_gt_500m} legs > 500 m (target < {middle_gt500_limit}) over {total_m / 1000.0:.2f} km"
             )
+
+    finish_leg_m = round(leg_lengths[-1], 1) if leg_lengths else 0.0
+    taped_finish = bool(course.get("taped_finish", False))
+    taped_finish_warn = False
+    taped_lim = 120.0 if discipline == "sprint" else 250.0
+    if taped_finish and finish_leg_m > taped_lim:
+        taped_finish_warn = True
+        warnings.append(
+            f"Overlong taped finish chute: {finish_leg_m:.0f} m (> {taped_lim:.0f} m) — shorten final leg into arena or set taped_finish=false (14.3 free nav)"
+        )
+    elif not taped_finish and discipline == "middle" and finish_leg_m > 350.0:
+        warnings.append(
+            f"Long un-taped finish leg on Middle: {finish_leg_m:.0f} m (> 350 m) — consider compressing final 20-30% controls closer to the arena"
+        )
 
     early_finish_tease_count = 0
     macro_shuttle_swings = 0
@@ -656,6 +779,8 @@ def validate(
             purity_pts = min(25.0, purity_pts)
         elif terrain_feature_ratio < 0.45:
             purity_pts = round(max(0.0, purity_pts - 4.0), 1)
+    if repetitive_overuse_penalty > 0:
+        purity_pts = round(max(0.0, purity_pts - repetitive_overuse_penalty), 1)
 
     cv_pts = 10.0 if leg_cv >= 0.45 else (8.0 if leg_cv >= 0.35 else (6.0 if leg_cv >= 0.25 else 2.0))
     mix_pts = 0.0
@@ -699,7 +824,7 @@ def validate(
     edge_warns = sum(1 for w in warnings if "from map edge" in w)
     templated_warn = any("Templated control direction" in w for w in warnings)
     safety_pts = (5.0 if mask else 1.0) + 3.0 + max(0.0, 4.0 - edge_warns * 2.0) + (0.0 if templated_warn else 3.0)
-    safety_pts = max(0.0, safety_pts - min(4.0, inaccessible_refreshment_count * 2.0))
+    safety_pts = max(0.0, safety_pts - min(4.0, inaccessible_refreshment_count * 2.0) - min(4.0, dense_forest_control_count * 2.0) - (2.0 if taped_finish_warn else 0.0))
     if failures:
         safety_pts = 0.0
     safety_pts = round(safety_pts, 1)
@@ -744,6 +869,12 @@ def validate(
         "route_choice_length_ratios": route_choice_ratios,
         "refreshment_station_count": refreshment_station_count,
         "inaccessible_refreshment_count": inaccessible_refreshment_count,
+        "dense_forest_control_count": dense_forest_control_count,
+        "inpainted_patch_hits": inpainted_patch_hits,
+        "dominant_feature_code": dominant_feature_code,
+        "dominant_feature_ratio": dominant_feature_ratio,
+        "finish_leg_m": finish_leg_m,
+        "taped_finish": taped_finish,
         "craft_score_100": craft_score_100,
         "craft_grade": craft_grade,
         "craft_score_breakdown": craft_score_breakdown,

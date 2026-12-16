@@ -253,6 +253,7 @@
       "y_m_from_north": 1740.0,
       "isom_code": "703",
       "feature_cn": "主会场观众穿越点（补水）",
+      "arena_pass": true,
       "iof_cols": {
         "A": "5",
         "B": "55",

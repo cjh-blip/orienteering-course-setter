@@ -99,6 +99,9 @@ def main() -> int:
             "trail_control_ratio",
             "leg_length_cv",
             "consecutive_straight_legs",
+            "early_finish_tease_count",
+            "long_legs_gt_500m",
+            "macro_shuttle_swings",
             "craft_score_100",
             "craft_grade",
             "craft_score_breakdown",
@@ -235,6 +238,52 @@ def main() -> int:
     assert "Uniform leg rhythm" in w_txt, f"Missing CV warning: {warn_res['warnings']}"
     assert "Straight-line railroading" in w_txt, f"Missing straight-leg warning: {warn_res['warnings']}"
     print(f"  PASS non-breaking craft_metrics warning checks (craft_score={wcm['craft_score_100']})")
+
+    # (j) v2.1.0 checks: early_finish_tease + middle_density + macro_shuttle_warning (non-breaking)
+    tease_middle = {
+        "schema_version": "1.0",
+        "event_name": "Finish Tease & Middle Density & Shuttle Test",
+        "standard": "ISOM 2017-2",
+        "discipline": "middle",
+        "scale": 10000,
+        "map_width_m": 2000.0,
+        "map_height_m": 2000.0,
+        "points": [],
+    }
+    tease_pts = [
+        ("S", "S", 400.0, 300.0, "701", "4.1"),
+        ("1", "31", 700.0, 500.0, "703", "1.10"),
+        ("2", "32", 950.0, 750.0, "703", "2.4"),
+        ("3", "33", 1000.0, 1250.0, "703", "1.4"),
+        ("4", "34", 1000.0, 1580.0, "703", "1.13"),   # < 250 m from F (1000, 1750) at 40% progress!
+        ("5", "35", 650.0, 1300.0, "703", "2.1"),
+        ("6", "36", 450.0, 850.0, "703", "1.7"),
+        ("7", "37", 400.0, 350.0, "703", "2.4"),     # > 500 m back away over 3 consecutive legs!
+        ("8", "38", 1200.0, 350.0, "703", "1.10"),   # > 500 m leg #1
+        ("9", "39", 1500.0, 950.0, "703", "2.4"),    # > 500 m leg #2
+        ("10", "40", 1250.0, 1550.0, "703", "1.4"),  # > 500 m leg #3
+        ("F", "F", 1000.0, 1750.0, "706", ""),
+    ]
+    for pid, code, x, y, ic, dcol in tease_pts:
+        tease_middle["points"].append({
+            "id": pid, "code": code, "x_m": x, "y_m": 2000.0 - y, "y_m_from_north": y,
+            "isom_code": ic, "feature_cn": "测试特征",
+            "iof_cols": {"A": pid, "B": "" if pid in ("S", "F") else code, "C": "", "D": dcol, "E": "", "F": "", "G": "", "H": ""},
+        })
+    p_tease = TMP_OUT / "tease_shuttle_middle.json"
+    p_tease.write_text(json.dumps(tease_middle, ensure_ascii=False), encoding="utf-8")
+    t_proc = run_cmd([str(SCRIPTS / "validate_course.py"), "--course", str(p_tease)])
+    t_res = json.loads(t_proc.stdout)
+    assert t_res["ok"] is True, "v2.1.0 craft warnings must remain non-breaking"
+    tcm = t_res["craft_metrics"]
+    assert tcm["early_finish_tease_count"] >= 1, f"Expected early_finish_tease_count >= 1, got {tcm}"
+    assert tcm["long_legs_gt_500m"] >= 3, f"Expected long_legs_gt_500m >= 3, got {tcm}"
+    assert tcm["macro_shuttle_swings"] >= 1, f"Expected macro_shuttle_swings >= 1, got {tcm}"
+    t_wtxt = "\n".join(t_res["warnings"])
+    assert "Early finish tease" in t_wtxt, f"Missing Early finish tease warning: {t_res['warnings']}"
+    assert "Low Middle density" in t_wtxt, f"Missing Low Middle density warning: {t_res['warnings']}"
+    assert "Macro shuttle swing" in t_wtxt, f"Missing Macro shuttle swing warning: {t_res['warnings']}"
+    print(f"  PASS v2.1.0 tease/density/shuttle warnings (craft_score={tcm['craft_score_100']})")
 
     # 5. Summary
     print("[5/5] ALL EVALS PASSED!")

@@ -519,6 +519,77 @@ def validate(
     golden_turn_ratio = round(golden_turns / len(turn_records), 3) if turn_records else 1.0
     butterfly_crossings = sum(1 for cr in crossings if 55.0 <= cr["angle_deg"] <= 115.0)
 
+    # 4d. Event logistics, anti-finish-tease, anti-vertical-shuttle & Middle density (v2.1.0)
+    long_legs_gt_500m = sum(1 for d in leg_lengths if d > 500.0)
+    middle_density_warn = False
+    if discipline == "middle" and total_m >= 4500.0:
+        if n_ctrl < 17 or long_legs_gt_500m >= 3:
+            middle_density_warn = True
+            warnings.append(
+                f"Low Middle density: {n_ctrl} controls (target 17-22) and {long_legs_gt_500m} legs > 500 m (target < 3) over {total_m / 1000.0:.2f} km"
+            )
+
+    early_finish_tease_count = 0
+    macro_shuttle_swings = 0
+    if len(points) >= 5:
+        f_pt = points[-1]
+        fx, fy = float(f_pt["x_m"]), get_nw_y(f_pt)
+        dists_f = [math.hypot(float(pt["x_m"]) - fx, get_nw_y(pt) - fy) for pt in points]
+        tease_near_m = 80.0 if discipline == "sprint" else 250.0
+        tease_far_m = 180.0 if discipline == "sprint" else 500.0
+        n_segs = max(1, len(points) - 1)
+        for i_idx in range(1, len(points) - 1):
+            pt_i = points[i_idx]
+            frac = i_idx / n_segs
+            if 0.25 <= frac <= 0.75 and not pt_i.get("arena_pass"):
+                d_f = dists_f[i_idx]
+                max_after_f = max(dists_f[i_idx + 1 : -1], default=0.0)
+                if d_f < tease_near_m and max_after_f > tease_far_m:
+                    early_finish_tease_count += 1
+                    warnings.append(
+                        f"Early finish tease at #{pt_i['id']}: {d_f:.0f} m from F (< {tease_near_m:.0f} m) at {frac:.0%} progress, then swings {max_after_f:.0f} m away (> {tease_far_m:.0f} m)"
+                    )
+
+        if discipline in ("middle", "long") and len(points) >= 6:
+            ref_dim = min(w_m, h_m)
+            prior_max = 0.0
+            i_idx = 0
+            while i_idx < len(points) - 1:
+                pt_i = points[i_idx]
+                if pt_i.get("arena_pass"):
+                    prior_max = 0.0
+                    i_idx += 1
+                    continue
+                d_i = dists_f[i_idx]
+                if (
+                    pt_i.get("id") not in ("S", "F")
+                    and d_i <= 0.30 * ref_dim
+                    and prior_max >= max(0.50 * ref_dim, d_i + 0.25 * ref_dim)
+                ):
+                    consec_out = 0
+                    j = i_idx
+                    max_away = d_i
+                    while j < len(points) - 2:
+                        if points[j + 1].get("arena_pass"):
+                            break
+                        if dists_f[j + 1] > dists_f[j]:
+                            consec_out += 1
+                            max_away = max(max_away, dists_f[j + 1])
+                            j += 1
+                        else:
+                            break
+                    swing_m = max_away - d_i
+                    if consec_out >= 3 and swing_m > 0.45 * ref_dim:
+                        macro_shuttle_swings += 1
+                        warnings.append(
+                            f"Macro shuttle swing from #{pt_i['id']}: approached within {d_i:.0f} m of F then swung back {swing_m:.0f} m away over {consec_out} consecutive legs (> 45% of {ref_dim:.0f} m)"
+                        )
+                        i_idx = j
+                        prior_max = max_away
+                        continue
+                prior_max = max(prior_max, d_i)
+                i_idx += 1
+
     # Transparent 100-point craft breakdown
     if discipline == "sprint":
         purity_pts = round(min(25.0, 10.0 + 15.0 * min(1.0, sprint_tech_ratio / 0.75)), 1)
@@ -542,6 +613,8 @@ def validate(
         mix_pts += 5.0
     elif long_macro_legs >= 1:
         mix_pts += 3.0
+    if middle_density_warn:
+        mix_pts = max(0.0, mix_pts - 4.0)
     rhythm_pts = round(cv_pts + mix_pts, 1)
 
     geom_pts = 20.0
@@ -559,6 +632,7 @@ def validate(
             geom_pts -= 4.0
     if golden_turn_ratio < 0.55:
         geom_pts -= 3.0
+    geom_pts -= min(8.0, early_finish_tease_count * 5.0 + macro_shuttle_swings * 5.0)
     geom_pts = round(max(0.0, geom_pts), 1)
 
     rc_list = course.get("route_choices") or []
@@ -607,7 +681,10 @@ def validate(
         "short_tech_threshold_m": short_thresh_m,
         "long_macro_legs": long_macro_legs,
         "long_macro_threshold_m": long_thresh_m,
+        "long_legs_gt_500m": long_legs_gt_500m,
         "consecutive_straight_legs": max_consec_straight,
+        "early_finish_tease_count": early_finish_tease_count,
+        "macro_shuttle_swings": macro_shuttle_swings,
         "golden_turn_ratio": golden_turn_ratio,
         "butterfly_crossings_55_115": butterfly_crossings,
         "route_choice_count": len(rc_list),

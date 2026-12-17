@@ -3,6 +3,7 @@
   "event_name": "Synthetic Campus Sprint M21E",
   "short_title": "Campus Sprint",
   "standard": "ISSprOM 2019-2",
+  "iof_standard": "2018",
   "discipline": "sprint",
   "class_name": "M21E",
   "scale": 4000,

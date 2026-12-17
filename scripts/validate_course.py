@@ -24,6 +24,11 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+try:
+    from iof_cd_2024 import validate_cd_cols
+except ImportError:  # pragma: no cover - validator may be copied without scripts dir on PYTHONPATH
+    validate_cd_cols = None
+
 
 def _build_raster_grid(robs: list[dict[str, Any]], bucket_m: float = 10.0) -> dict[tuple[int, int], list[dict[str, Any]]]:
     grid: dict[tuple[int, int], list[dict[str, Any]]] = {}
@@ -130,6 +135,23 @@ def validate(
     points = course["points"]
     failures: list[str] = []
     warnings: list[str] = []
+
+    cd_standard = str(course.get("iof_standard", "2024"))
+    if cd_standard not in ("2024", "2018", "legacy"):
+        warnings.append(f"Unknown iof_standard {cd_standard!r}; using IOF 2024 dictionary")
+        cd_standard = "2024"
+    if validate_cd_cols is not None:
+        for pt in points:
+            if pt.get("id") == "F":
+                continue
+            cols = dict(pt.get("iof_cols") or {})
+            if cd_standard == "2018" and str(cols.get("G") or "") in ("10.2", "11.7"):
+                cols["F"], cols["G"] = str(cols.get("G")), ""
+            if cd_standard == "2018" and str(cols.get("F") or "") in ("10.1", "10.2") and not cols.get("E"):
+                cols["E"] = "5.2"
+            result = validate_cd_cols(cols, standard=cd_standard)
+            failures.extend(f"Point {pt['id']}: {msg}" for msg in result["errors"])
+            warnings.extend(f"Point {pt['id']}: {msg}" for msg in result["warnings"])
 
     # 1. Dual-origin, bounds, placeholder & edge-margin check
     placeholder_re = re.compile(r"(待核对|\btodo\b|\btbd\b|\bplaceholder\b)", re.IGNORECASE)
@@ -749,7 +771,7 @@ def validate(
     for pt in numbered_pts:
         pid = str(pt["id"])
         h_col = str((pt.get("iof_cols") or {}).get("H") or "").strip()
-        if pid in ref_id_set or h_col == "12.2":
+        if pid in ref_id_set or h_col in ("13.2", "12.2"):
             hosted_refreshment_ids.append(pid)
             if not pt.get("arena_pass"):
                 d_col = str((pt.get("iof_cols") or {}).get("D") or "").strip()

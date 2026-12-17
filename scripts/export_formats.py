@@ -12,10 +12,87 @@ import argparse
 import base64
 import json
 import math
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
+from iof_cd_2024 import load_dictionary
+
+
+CD_COLUMNS = ("C", "D", "E", "F", "G", "H")
+CD_CODE_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)([NSEW]{1,2})?")
+
+
+def _iof_standard(course: dict[str, Any]) -> str:
+    raw = str(course.get("iof_standard", "2024")).strip()
+    return "2018" if raw.lower() in ("2018", "legacy") else "2024"
+
+
+def _cd_indexes(data: dict[str, Any]) -> tuple[dict[tuple[str, str], str], dict[tuple[str, str], set[str]]]:
+    direct: dict[tuple[str, str], str] = {}
+    aliases: dict[tuple[str, str], set[str]] = {}
+    for symbol in data["symbols"]:
+        code = str(symbol.get("code", ""))
+        column = str(symbol.get("column", "")).upper()
+        direct[(column, code)] = code
+        for alias in symbol.get("aliases", []):
+            aliases.setdefault((column, str(alias).upper()), set()).add(code)
+    return direct, aliases
+
+
+def _split_cd_code(raw: str) -> tuple[str, str]:
+    text = str(raw or "").strip().upper()
+    match = CD_CODE_RE.fullmatch(text)
+    if not match:
+        return text, ""
+    return match.group(1), match.group(2) or ""
+
+
+def _resolve_cd_code(
+    raw: str,
+    column: str,
+    standard: str,
+    data: dict[str, Any],
+    direct: dict[tuple[str, str], str],
+    aliases: dict[tuple[str, str], set[str]],
+) -> tuple[str, str | None]:
+    text = str(raw or "").strip().upper()
+    base, direction = _split_cd_code(text)
+    canonical_base = direct.get((column, base))
+    if canonical_base is None:
+        candidates = sorted(aliases.get((column, base), ()))
+        canonical_base = candidates[0] if candidates else None
+    if canonical_base is None:
+        return text, None
+    canonical = f"{canonical_base}{direction}"
+    display = text if standard == "2018" else canonical
+    return display, canonical
+
+
+def _normalize_cd_cols(
+    course: dict[str, Any],
+    data: dict[str, Any],
+    direct: dict[tuple[str, str], str],
+    aliases: dict[tuple[str, str], set[str]],
+) -> None:
+    standard = _iof_standard(course)
+    for point in course["points"]:
+        cols = dict(point.get("iof_cols") or {})
+        for column in CD_COLUMNS:
+            parts = re.split(r"[,;/]", str(cols.get(column, "")))
+            resolved_parts = []
+            for part in parts:
+                text = part.strip()
+                if not text:
+                    continue
+                display, canonical = _resolve_cd_code(text, column, standard, data, direct, aliases)
+                if canonical is None:
+                    print(f"WARNING: unknown {standard} control description code {text!r} in Col {column}")
+                resolved_parts.append(display)
+            if parts:
+                cols[column] = "/".join(resolved_parts)
+        point["iof_cols"] = cols
 
 def get_nw_y(pt: dict[str, Any]) -> float:
     return float(pt["y_m_from_north"] if "y_m_from_north" in pt else pt["y_m_nw"])
@@ -28,6 +105,11 @@ def polyline_len(pts: list) -> float:
 def normalize_course(course: dict[str, Any]) -> dict[str, Any]:
     h_m = float(course["map_height_m"])
     out = dict(course)
+    standard = _iof_standard(course)
+    out["iof_standard"] = standard
+    dictionary = load_dictionary()
+    direct, aliases = _cd_indexes(dictionary)
+    out.setdefault("iof_standard", "2024")
     norm_pts = []
     for p in course["points"]:
         d = dict(p)
@@ -36,6 +118,7 @@ def normalize_course(course: dict[str, Any]) -> dict[str, Any]:
         d["y_m"] = round(float(p["y_m"]) if "y_m" in p else (h_m - y_nw), 2)
         norm_pts.append(d)
     out["points"] = norm_pts
+    _normalize_cd_cols(out, dictionary, direct, aliases)
 
     legs = []
     tot = 0.0
@@ -125,7 +208,7 @@ def build_ppen_xml(course: dict[str, Any], features_meta: dict[str, Any] | None,
         '  <event id="1">',
         f'    <title>{course.get("event_name", "Orienteering Event")}</title>',
         f'    <map kind="OCAD" scale="{scale}" ignore-missing-fonts="false" absolute-path="{map_file}">{map_file}</map>',
-        f'    <standards map="{std_map}" description="2018" />',
+        f'    <standards map="{std_map}" description="{_iof_standard(course)}" />',
         f'    <all-controls print-scale="{scale}" description-kind="symbols" />',
         f'    <print-area automatic="false" restrict-to-page-size="true" left="{min(xs)-25:.2f}" top="{max(ys)+25:.2f}" right="{max(xs)+25:.2f}" bottom="{min(ys)-25:.2f}" page-width="1654" page-height="2339" page-margins="28" page-landscape="true" />',
         '    <numbering start="31" disallow-invertible="false" />',
@@ -138,12 +221,18 @@ def build_ppen_xml(course: dict[str, Any], features_meta: dict[str, Any] | None,
         if kind == "normal":
             lines.append(f'    <code>{pt["code"]}</code>')
         lines.append(f'    <location x="{px}" y="{py}" />')
-        for b in ["C", "D", "E", "F", "G", "H"]:
+        for b in CD_COLUMNS:
             v = (pt.get("iof_cols") or {}).get(b, "")
             if v:
-                lines.append(f'    <description box="{b}" iof-2004-ref="{v}" />')
+                for part in re.split(r"[,;/]", str(v)):
+                    part = part.strip()
+                    if part:
+                        lines.append(f'    <description box="{b}" iof-2004-ref="{part}" />')
         if kind == "finish":
-            lines.append(f'    <description box="all" iof-2004-ref="{"14.1" if course.get("taped_finish") else "14.3"}" />')
+            finish_code = "16.1" if course.get("taped_finish") else "16.3"
+            if _iof_standard(course) == "2018":
+                finish_code = "14.1" if course.get("taped_finish") else "14.3"
+            lines.append(f'    <description box="all" iof-2004-ref="{finish_code}" />')
         lines.append("  </control>")
 
     lines.extend([
@@ -417,7 +506,7 @@ img.src = "data:image/png;base64,{b64}";
 
 
 def infer_osim_kind(pt: dict[str, Any]) -> str:
-    """Map IOF 2018 CD code / Chinese feature name to O-SIM native kind enum."""
+    """Map IOF CD code / Chinese feature name to O-SIM native kind enum."""
     if pt.get("osim_kind"):
         return str(pt["osim_kind"])
     d_col = str((pt.get("iof_cols") or {}).get("D") or "").strip()
@@ -437,6 +526,10 @@ def infer_osim_kind(pt: dict[str, Any]) -> str:
         "5.1": "road",
         "5.2": "road",
         "5.11": "building",
+        "5.21": "building",
+        "5.22": "building",
+        "5.23": "field",
+        "5.24": "road",
     }
     for prefix, kind in d_map.items():
         if d_col == prefix or d_col.startswith(prefix + "."):

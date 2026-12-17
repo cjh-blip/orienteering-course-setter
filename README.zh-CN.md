@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**面向 Agent Skills 平台的规范化、实证化国际锦标赛级定向越野定线、制图校验与多格式工程交换 Skill（`v2.2.1`）。** 完整覆盖 **ISOM 2017-2 森林中距离（`1:10,000`）**、**ISOM 2017-2 森林长距离（`1:15,000` / `1:10,000`）**、**ISSprOM 2019-2 城市/校园短距离（`1:4,000` / `1:3,000`）** 与 **森林/短距离接力（`Farsta` / `Phi` 分叉制）**。
+**面向 Agent Skills 平台的规范化、实证化国际锦标赛级定向越野定线、制图校验与多格式工程交换 Skill（`v2.4.0`）。** 完整覆盖 **ISOM 2017-2 森林中距离（`1:10,000`）**、**ISOM 2017-2 森林长距离（`1:15,000` / `1:10,000`）**、**ISSprOM 2019-2 城市/校园短距离（`1:4,000` / `1:3,000`）** 与 **森林/短距离接力（`Farsta` / `Phi` 分叉制）**。
 
 本 Skill 基于 **34 场经逐图校验的国内外真实大赛原图逆向调研** 及国际定联（IOF）系列竞赛与制图规范沉淀而成，旨在替代无约束 AI 默认的“外圈旅行商环路”行为，建立确定性的定线工程闭环：场地灵魂提取（Venue Soul Extraction）、有机多边形白边裁切、自然 `60°–100°` 蝴蝶交叉、零 Dog-leg 与 Z 字折返、基于原生障碍的真选路博弈（默认 `0` 块凭空捏造 `709` 禁区）、车行可达的赛事后勤体系（`702→707→701` 远端出发与大路口/房屋旁 `713` 补水站）、100 分制 `craft_score_100` 量化工艺审计、矢量特征吸附落点与逐点放大实景拼图目检。
 
@@ -13,7 +13,7 @@
 | 森林中距离 (`1:10,000` ISOM 2017-2) | 森林长距离 (`锦标赛长距离` ISOM 2017-2) | 校园短距离 (`1:4,000` ISSprOM 2019-2) |
 | :---: | :---: | :---: |
 | ![森林中距离展示图](demos/showcase/forest_middle_event.png) | ![森林长距离展示图](demos/showcase/forest_long_event.png) | ![校园短距离展示图](demos/showcase/campus_sprint_event.png) |
-| *双翼有机白边、`60°–100°` 蝴蝶交叉、等高线优先布点、严格 `1:1` 正方格 IOF 2018 点标表。* | *原生屏障劈出均势 A/B/C 选路、远端 `702→707→701` 起跑、路网交叉口独立 `713` 纯紫红敞口水杯。* | *`6.0 mm` `703` 点圈、`520`/`521`/`411`/`301` 零穿越合规、出点方向陷阱、白描边 `704` 编号。* |
+| *双翼有机白边、`60°–100°` 蝴蝶交叉、等高线优先布点、严格 `1:1` 正方格 IOF 2024 点标表（兼容 2018 legacy）。* | *原生屏障劈出均势 A/B/C 选路、远端 `702→707→701` 起跑、路网交叉口独立 `713` 纯紫红敞口水杯。* | *`6.0 mm` `703` 点圈、`520`/`521`/`411`/`301` 零穿越合规、出点方向陷阱、白描边 `704` 编号。* |
 
 ---
 
@@ -39,7 +39,7 @@
 | **IOF 《徒步定向竞赛规则》**<br>*(FootO Rules, 含 Appendix 2 & Appendix 6, Rules 22.9–22.10)* | 各赛种获胜时间窗口（中距离 `30–35 min`、长距离 `90–100 min`、短距离 `12–15 min`）；爬升控制（通常 `<= 4%–5%` 最短合理路线长）；`702→707→701` 远端出发防窥视与动态开图缓冲；公平性与反跟跑机制；可车行到达的补水与会场后勤布局；无诱骗 `707` 终点彩带。 |
 | **IOF 《ISOM 2017-2》（第二版）** | 森林赛制标准比例尺（长距离 `1:15,000`、中距离/放大长距离 `1:10,000`）；植被可跑性×视野分级（`401`–`410`）；岩石地物严格区分（`204/205` 独立石 vs `207` 石群 vs `208/209` 石块地）；第 700 系紫红套印规格（`0.35 mm` 线宽、正片叠底/半透明压印保留底层地形）。 |
 | **IOF 《ISSprOM 2019-2》（第二版）** | 短距离标准比例尺（`1:4,000`；放大 `1:3,000`）；强制 **`6.0 mm`**（实地 `24 m`）`703` 点圈（严禁误用 `5.0 mm`）；法定致罚（DQ）不可穿越屏障（`520` 橄榄绿、`521` 建筑、`515` 墙体、`518` 护栏、`411` 绿篱/不可穿植被、`301` 水体）；`704` 编号加 `0.15 mm` 白色描边；立体多层通道唯一消歧（`512.100`/`512.200`/`512.3xx`/`522`/`532`）。 |
-| **IOF 《检查点说明表规范（2018）》** | 严格 `1:1` 正方格（标准 `6.0 × 6.0 mm`，表宽 `48.0 mm`）纯黑墨水 8 栏网格（`A`–`H`）；每 3 点加粗横线分隔；跨 8 栏居中绘制 `13.6`（`702→701`）、`14.1`（全程彩带终点）与 `14.3`（自由导航终点）；开放路径显式 `closePath=False`；精确区分 `2.4`（单石）/ `2.5`（石块地，5 实心三角）/ `2.6`（石群，2 重叠实心三角）及同点补水 `12.2`（H 栏）。 |
+| **IOF 《检查点说明表规范（2024，默认；2018 仅作 legacy）》** | 严格 `1:1` 正方格（标准 `6.0 × 6.0 mm`，表宽 `48.0 mm`）纯黑墨水 8 栏网格（`A`–`H`）；每 3 点加粗横线分隔；跨 8 栏居中绘制 `13.6`（`702→701`）、`14.1`（全程彩带终点）与 `14.3`（自由导航终点）；开放路径显式 `closePath=False`；精确区分 `2.4`（单石）/ `2.5`（石块地，5 实心三角）/ `2.6`（石群，2 重叠实心三角）及同点补水 `12.2`（H 栏）。 |
 | **制图与数据交换生态** | **OpenOrienteering Mapper (`.omap`)** 零静默丢弃通用 XML 渲染引擎；**Purple Pen (`.ppen`)** 导出（含 `<special-object kind="out-of-bounds" \| "water">` 及 `symbols.xml`）；**IOF Data Standard XML 3.0 (`CourseData`)**；SW/NW 严格守恒双口径 JSON（`y_m + y_m_from_north == map_height_m`）及可选 O-SIM 3D 中心原点 JSON。 |
 
 ### 第 700 系紫红套印与说明表制图对照（详见 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)）
@@ -49,7 +49,7 @@
 | **`701`** | 起点三角（Start） | 边长 `6.0` / `7.0` / `7.0 mm`（线宽 `0.35 mm`） | 等边三角形，几何中心落于起点地物，顶角严格指向 `#1`。 |
 | **`702`** | 领图点（Map Issue） | `3.75 × 0.90 mm` 实心紫红短杠 | 垂直于 `707` 引导虚线起端绘制；**严禁画成圆圈**。 |
 | **`703`** | 检查点圈（Control） | 直径 `5.0` / `6.0` / `6.0 mm`（线宽 `0.35 mm`） | 圆心对准精确地物特征，圆内保持透空不穿线。 |
-| **`704`** | 点位编号（Number） | 字高 `4.0 mm` 正体（短距离加 `0.15 mm` 白描边） | 避让进出 `705` 连线、相邻编号及关键路口/过街通道。 |
+| **`704`** | 点位编号（Number） | 字高 `4.0` / `6.0` / `4.0 mm` 正体（短距离加 `0.15 mm` 白描边） | 实际印刷 Cap Height；避让进出 `705` 连线、相邻编号及关键路口/过街通道。 |
 | **`705`** | 路线连线（Course Line） | 线宽 `0.35 mm` 实线 | 严格裁切在 `701` 外缘与 `703` 外周，不得穿入圆/三角内部。 |
 | **`706`** | 终点（Finish） | 双圆 `4.5/6.5`（`1:15k`）或 `5.0/7.0 mm`（`1:10k`/`1:4k`） | 同心双圆落于开阔会场广场或草坪。 |
 | **`707`** | 必经引导彩带（Marked） | `0.35 mm` 虚线（`>= 4.5 mm` / 至少 2 段） | 100% 沿合法通道与大门布设，止于 `701` 三角外边沿。 |
@@ -114,7 +114,7 @@
 - **Stage 2（矢量吸附 → 自动审计 → 强制放大拼图目检 → 四件套交付）**：吸附 `features.json` 真实矢量特征，通过 `validate_course.py` 硬红线与 `craft_metrics` 审计，切出每点与每处独立 `713` 水站的 `55×55 m`（短距）/ `130×130 m`（森林）实景核验拼图逐格排查漂移，最终导出全套交付物。
 
 ### 完整四件套工程交付（`scripts/render_course.py`, `scripts/export_formats.py`）
-1. **竞赛与核验出图**：白边纯净竞赛图（`pure_course_map.{pdf,png}`）、含严格 `1:1` IOF 2018 八栏表与动态 `713` 图例的赛事成图（`event_sheet.{pdf,png}`）、独立 300 DPI 点标说明表（`control_descriptions.{pdf,png}`）与逐点实景放大核验拼图（`verify_contact_sheet.png`）。
+1. **竞赛与核验出图**：白边纯净竞赛图（`pure_course_map.{pdf,png}`）、含严格 `1:1` IOF 2024 八栏表（兼容 2018 legacy）与动态 `713` 图例的赛事成图（`event_sheet.{pdf,png}`）、独立 300 DPI 点标说明表（`control_descriptions.{pdf,png}`）与逐点实景放大核验拼图（`verify_contact_sheet.png`）。
 2. **离线交互审图器（`course_reviewer.html`）**：支持白边开关、多 `709` 禁区开关、独立 `713` 水站图层（`refreshment_points`）、A/B/C 多选路对比及实时 SW/NW 双口径坐标 HUD。
 3. **双口径与 3D 模拟器 JSON（`course_export.json`、可选 `course_osim.json`）**：对检查点、白边顶点、选路折线与独立水站强制保证 `y_m + y_m_from_north == map_height_m`，可选 `--osim-area` 导出 O-SIM 中心原点 JSON。
 4. **定向工业标准导出**：**Purple Pen（`.ppen`）**（自动映射 `<special-object kind="out-of-bounds">` 与 `<special-object kind="water">`）及 **IOF XML 3.0（`CourseData`）**。
@@ -167,14 +167,21 @@ orienteering-course-setter/
 │   ├── 06-export-schemas.md
 │   ├── 07-athlete-testing-and-terrain-craft.md
 │   ├── 08-real-event-case-studies.md
+│   ├── 09-iof-2024-control-descriptions-dictionary.md  # A-H 字典、页码索引、硬规则
+│   ├── 10-iof-2024-feature-recipes.md  # 地图符号反查与设计器缺口说明
+│   ├── 11-iof-2024-visual-atlas.md     # 洁净室图形/点标索引（不含 PDF 摘录）
+│   ├── 12-iof-2018-to-2024-migration.md
+│   ├── iof-2024-cd-symbols.json # 机器可读 2024 字典，含 2018 旧码别名
 │   └── diagrams/               # 原创战术矢量示意图 (SVG)
 ├── scripts/
 │   ├── parse_map.py            # .omap / .pdf / .png|.jpg 解析与严格 XML 渲染器
 │   ├── validate_course.py      # 反 AI 硬红线与 craft_score_100 校验器
-│   ├── render_course.py        # 纯净图、IOF 2018 赛事成图与核验拼图渲染器
+│   ├── render_course.py        # 纯净图、IOF 2024/2018 legacy 赛事成图与核验拼图渲染器
 │   ├── export_formats.py       # 双口径 / O-SIM JSON、.ppen、IOF XML 3.0 与交互网页导出
-│   ├── iof_symbols.py          # MIT 原创 IOF 2018 几何点标符号库
-│   └── generate_demo_maps.py   # 仓内原创合成森林与校园示范底图生成器
+│   ├── iof_symbols.py          # MIT 原创 legacy 几何点标符号库
+│   ├── generate_demo_maps.py   # 仓内原创合成森林与校园示范底图生成器
+│   ├── iof_cd_2024.py          # 字典加载、旧码归一化与栏位校验
+│   └── lookup_iof_symbol.py    # CLI 字典查询：编码、别名、名称或地图符号
 ├── demos/                      # 合成底图、示范路线与 README 展示成图
 └── evals/                      # 端到端与负向红线回归测试 (run_evals.py)
 ```
@@ -188,8 +195,13 @@ pip install pymupdf pillow
 
 ### 快速验证与手动运行管线
 ```bash
-# 运行全部 E2E 与 9 陷阱回归测试
+# 运行全部 E2E 与负向回归测试
 python evals/run_evals.py
+
+# 像查字典一样查询 IOF 2024 点标说明
+python scripts/lookup_iof_symbol.py --q cliff
+python scripts/lookup_iof_symbol.py --q 417
+python scripts/lookup_iof_symbol.py --code 11.15 --standard 2018
 
 # 或处理自定义底图（.omap / .pdf / .png）
 python scripts/parse_map.py --input path/to/map.omap --out-dir ./work --strict-omap
@@ -205,7 +217,7 @@ python scripts/validate_course.py --course ./out/course_export.json --features .
 1. **国际定向运动联合会（IOF）**, *Competition Rules for Foot Orienteering Events*（含 Appendix 2: *Control Descriptions*、Appendix 6: *Competition Formats* 及 Rule 22.9–22.10 出发规范）。
 2. **国际定向运动联合会（IOF）**, *ISOM 2017-2: International Specification for Orienteering Maps*（第 2 版）。
 3. **国际定向运动联合会（IOF）**, *ISSprOM 2019-2: International Specification for Sprint Orienteering Maps*（第 2 版）。
-4. **国际定向运动联合会（IOF）**, *International Specification for Control Descriptions*（2018 版）。
+4. **国际定向运动联合会（IOF）**, *International Specification for Control Descriptions*（2024 版；2018 仅作 legacy 映射保留）。
 5. **国际定向运动联合会（IOF）**, *IOF Data Standard 3.0 (`CourseData` XML Schema)*。
 6. **OpenOrienteering Mapper (OOM)**, `.omap` XML 地图格式及官方 `ISOM 2017-2` / `ISSprOM 2019-2` / `Course_Design` 符号集。
 7. **Purple Pen (`.ppen`)**, 赛事定线工程格式与 `symbols.xml` IOF 2018 图形点标定义。

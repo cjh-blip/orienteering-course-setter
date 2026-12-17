@@ -3,6 +3,7 @@
   "event_name": "Synthetic Forest Middle Championship",
   "short_title": "Forest Middle",
   "standard": "ISOM 2017-2",
+  "iof_standard": "2018",
   "discipline": "middle",
   "class_name": "M21E",
   "scale": 10000,

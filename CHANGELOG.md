@@ -2,6 +2,13 @@
 
 All notable changes to `orienteering-course-setter` are documented in this file.
 
+## [2.4.0] - 2026-12-17
+
+- **IOF 2024 Control-Description Dictionary**: Default control descriptions now follow IOF 2024, with a machine-readable 124-entry A-H dictionary (`references/iof-2024-cd-symbols.json`), full page-indexed reference (`references/09-iof-2024-control-descriptions-dictionary.md`), migration notes (`references/12-iof-2018-to-2024-migration.md`), and explicit legacy opt-in via `"iof_standard": "2018"`.
+- **Dictionary-Style Lookup & Reverse Recipes**: Add `scripts/iof_cd_2024.py` and `scripts/lookup_iof_symbol.py` to resolve codes, aliases, English/Chinese names and base-map symbols (`201/202 -> 2.1`, `204/205 -> 2.4`, `417/418 -> 4.9`, etc.); add `references/10-iof-2024-feature-recipes.md` and `references/11-iof-2024-visual-atlas.md`, while keeping all official PDF graphics external to the repository.
+- **Generator, Validator & Designer-Gap Coverage**: Documentation and scripts now preserve the 2024/2018 standard through render/export/validate, document the three O-SIM designer issues (insert control, black cliff feature selection, tree/boulder bearing edits), and mark unknown control codes visibly instead of silently drawing them.
+- **704 Cap-Height Correction**: `render_course.py` converts printed digit cap height to PDF font size via `num_cap_mm / 0.718`, aligning actual digit heights with IOF 2024/ISSprOM (`4.0 mm`) and enlarged middle-distance maps (`5.0-5.5 mm`).
+
 ## [2.3.0] - 2026-12-16
 
 - **Raster Prep, Zoomed Tiles & Side-by-Side Comparison Tools**:

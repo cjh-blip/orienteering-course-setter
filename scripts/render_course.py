@@ -1,7 +1,7 @@
 """
 Render ISOM 2017-2 (Middle/Long) & ISSprOM 2019-2 (Sprint) competition deliverables:
   1. pure_course_map.{pdf,png}      - Pure sculpted white-edge competition map (zero sidebar)
-  2. event_sheet.{pdf,png}          - Full event sheet (dark banner + IOF 2018 CD table + legend + scale + N arrow)
+2. event_sheet.{pdf,png}          - Full event sheet (dark banner + IOF CD table + legend + scale + N arrow)
   3. verify_contact_sheet.png       - Per-control zoomed inspection grid (55x55 m sprint, 130x130 m forest)
 """
 from __future__ import annotations
@@ -9,17 +9,131 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
 import fitz
 from PIL import Image, ImageDraw, ImageFont
 
+from iof_cd_2024 import load_dictionary
 from iof_symbols import IOFSymbolRenderer
 
 MM_TO_PT = 72.0 / 25.4
 IOF_PURPLE = (176 / 255.0, 28 / 255.0, 168 / 255.0)
 STROKE_OPACITY = 0.84
+HELV_DIGIT_CAP_RATIO = 0.718
+CD_COLUMNS = ("C", "D", "E", "F", "G", "H")
+CD_CODE_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)([NSEW]{1,2})?")
+CD_RENDER_BASE_MAP = {
+    "5.21": "5.23",
+    "5.22": "5.24",
+    "5.23": "5.25",
+    "11.1": "11.7",
+    "12.1": "11.1",
+    "12.4": "11.4",
+    "12.5": "11.5",
+    "12.6": "11.6",
+    "12.7": "11.8",
+    "12.8": "11.9",
+    "12.9": "11.10",
+    "12.10": "11.11",
+    "12.11": "11.12",
+    "12.12": "11.14",
+    "12.13": "11.13",
+    "12.14": "11.15",
+    "13.1": "12.1",
+    "13.2": "12.2",
+    "14.1": "13.6",
+    "16.1": "14.1",
+    "16.3": "14.3",
+}
+CD_RENDER_DIRECT_BASES = {
+    "1.4", "1.6", "1.10", "1.11", "1.13", "1.14",
+    "2.1", "2.4", "2.5", "2.6",
+    "3.5", "3.11",
+    "4.1", "4.3", "4.5", "4.6", "4.8", "4.9",
+    "5.1", "5.2", "5.4", "5.8", "5.9", "5.10", "5.11", "5.12", "5.20",
+    "10.1", "10.2",
+}
+CD_RENDER_DIRECTIONAL_BASES = {"11.1", "11.4", "11.5", "11.6", "11.8", "11.14"}
+
+
+def _iof_standard(course: dict[str, Any]) -> str:
+    raw = str(course.get("iof_standard", "2024")).strip()
+    return "2018" if raw.lower() in ("2018", "legacy") else "2024"
+
+
+def _cd_indexes(data: dict[str, Any]) -> tuple[dict[tuple[str, str], str], dict[tuple[str, str], set[str]]]:
+    direct: dict[tuple[str, str], str] = {}
+    aliases: dict[tuple[str, str], set[str]] = {}
+    for symbol in data["symbols"]:
+        code = str(symbol.get("code", ""))
+        column = str(symbol.get("column", "")).upper()
+        direct[(column, code)] = code
+        for alias in symbol.get("aliases", []):
+            aliases.setdefault((column, str(alias).upper()), set()).add(code)
+    return direct, aliases
+
+
+def _split_cd_code(raw: str) -> tuple[str, str]:
+    text = str(raw or "").strip().upper()
+    match = CD_CODE_RE.fullmatch(text)
+    if not match:
+        return text, ""
+    return match.group(1), match.group(2) or ""
+
+
+def _resolve_cd_code(
+    raw: str,
+    column: str,
+    standard: str,
+    data: dict[str, Any],
+    direct: dict[tuple[str, str], str],
+    aliases: dict[tuple[str, str], set[str]],
+) -> tuple[str, str | None]:
+    text = str(raw or "").strip().upper()
+    base, direction = _split_cd_code(text)
+    canonical_base = direct.get((column, base))
+    if canonical_base is None:
+        candidates = sorted(aliases.get((column, base), ()))
+        canonical_base = candidates[0] if candidates else None
+    if canonical_base is None:
+        return text, None
+    canonical = f"{canonical_base}{direction}"
+    display = text if standard == "2018" else canonical
+    return display, canonical
+
+
+def _cd_render_code(canonical: str | None) -> str | None:
+    if not canonical:
+        return None
+    base, direction = _split_cd_code(canonical)
+    render_base = CD_RENDER_BASE_MAP.get(base)
+    if render_base is None and base in CD_RENDER_DIRECT_BASES:
+        render_base = base
+    if render_base is None:
+        return None
+    if direction and render_base not in CD_RENDER_DIRECTIONAL_BASES:
+        return None
+    return f"{render_base}{direction}"
+
+
+def _draw_unknown_cd(page: fitz.Page, text: str, cx_pt: float, cy_pt: float, cell: float) -> None:
+    page.insert_text(
+        fitz.Point(cx_pt - cell * 0.16, cy_pt + cell * 0.13),
+        "?",
+        fontname="hebo",
+        fontsize=cell * 0.40,
+        color=(0.68, 0.06, 0.06),
+    )
+    page.insert_text(
+        fitz.Point(cx_pt - cell * 0.30, cy_pt + cell * 0.37),
+        text[:10],
+        fontname="helv",
+        fontsize=cell * 0.13,
+        color=(0.68, 0.06, 0.06),
+    )
 
 
 def _find_cjk_fontfile(bold: bool = False) -> str | None:
@@ -117,9 +231,35 @@ def get_nw_y(pt: dict[str, Any]) -> float:
 
 def overprint_specs(scale: int) -> dict[str, float]:
     if scale >= 14000:  # ISOM 1:15,000
-        return {"start_r": 6.0 / math.sqrt(3.0), "ctrl_r": 2.5, "fin_in": 2.25, "fin_out": 3.25, "lw": 0.35, "num_mm": 3.8}
-    # ISOM 1:10,000 & ISSprOM 1:4,000 both specify 6.0 mm control circles!
-    return {"start_r": 7.0 / math.sqrt(3.0), "ctrl_r": 3.0, "fin_in": 2.5, "fin_out": 3.5, "lw": 0.35, "num_mm": 4.0}
+        return {
+            "start_r": 6.0 / math.sqrt(3.0),
+            "ctrl_r": 2.5,
+            "fin_in": 2.25,
+            "fin_out": 3.25,
+            "lw": 0.35,
+            "num_cap_mm": 4.0,
+            "num_halo_mm": 0.25,
+        }
+    if scale >= 8000:  # ISOM 1:10,000 (150% enlargement)
+        return {
+            "start_r": 7.0 / math.sqrt(3.0),
+            "ctrl_r": 3.0,
+            "fin_in": 2.5,
+            "fin_out": 3.5,
+            "lw": 0.35,
+            "num_cap_mm": 6.0,
+            "num_halo_mm": 0.25,
+        }
+    # ISSprOM 1:4,000
+    return {
+        "start_r": 7.0 / math.sqrt(3.0),
+        "ctrl_r": 3.0,
+        "fin_in": 2.5,
+        "fin_out": 3.5,
+        "lw": 0.35,
+        "num_cap_mm": 4.0,
+        "num_halo_mm": 0.15,
+    }
 
 
 def compute_course_stats(course: dict[str, Any]) -> dict[str, Any]:
@@ -339,14 +479,27 @@ def draw_overprint(
 
     shape.commit(overlay=True)
 
-    # 6. Control numbers (704) with crisp white halo
-    fs_pt = spec["num_mm"] * mm_scale
+    # 6. Control numbers (704) with crisp white halo.
+    # IOF specifies printed digit cap height, not the PDF em-square font size.
+    fs_pt = spec["num_cap_mm"] * mm_scale / HELV_DIGIT_CAP_RATIO
+    halo_pt = spec["num_halo_mm"] * mm_scale
+    halo_diag = halo_pt / math.sqrt(2.0)
     for idx in range(1, len(points) - 1):
         lbl = str(points[idx]["id"])
         lp = m_to_pt(*label_pos[idx])
         tw = fitz.get_text_length(lbl, fontname="helv", fontsize=fs_pt)
-        tx, ty = lp.x - tw * 0.5, lp.y + fs_pt * 0.36
-        for ox, oy in [(-0.7, 0), (0.7, 0), (0, -0.7), (0, 0.7), (-0.5, -0.5), (0.5, 0.5), (-0.5, 0.5), (0.5, -0.5)]:
+        tx = lp.x - tw * 0.5
+        ty = lp.y + fs_pt * (HELV_DIGIT_CAP_RATIO / 2.0)
+        for ox, oy in [
+            (-halo_pt, 0),
+            (halo_pt, 0),
+            (0, -halo_pt),
+            (0, halo_pt),
+            (-halo_diag, -halo_diag),
+            (halo_diag, halo_diag),
+            (-halo_diag, halo_diag),
+            (halo_diag, -halo_diag),
+        ]:
             page.insert_text(fitz.Point(tx + ox, ty + oy), lbl, fontname="helv", fontsize=fs_pt, color=(1, 1, 1), fill_opacity=0.90)
         page.insert_text(fitz.Point(tx, ty), lbl, fontname="helv", fontsize=fs_pt, color=IOF_PURPLE, fill_opacity=0.96)
 
@@ -361,10 +514,13 @@ def draw_cd_table(
     cell_pt: float,
     cjk_fonts: dict[bool, tuple[str, fitz.Font | None]] | None = None,
 ) -> float:
-    """Draw official IOF 2018 graphical control description sheet (strict 1:1 square cells, black ink)."""
+    """Draw an IOF 2018/2024 graphical control description sheet (strict 1:1 square cells, black ink)."""
     if cjk_fonts is None:
         cjk_fonts = _setup_cjk_fonts(page)
     points = course["points"]
+    standard = _iof_standard(course)
+    dictionary = load_dictionary()
+    direct, aliases = _cd_indexes(dictionary)
     cell = cell_pt
     row_h = cell
     col_w = 8.0 * cell
@@ -422,8 +578,11 @@ def draw_cd_table(
     if has_taped_start:
         ry_13_6 = y0 + 2.0 * row_h
         sym_lib.draw_symbol(shape, "13.6", x0 + 4.0 * cell, ry_13_6 + 0.5 * row_h, cell, color=ink)
+        if standard == "2024":
+            put_center("14.1", x0 + 4.0 * cell, ry_13_6, fs=cell * 0.16, color=ink)
 
     fin_sym = "14.1" if course.get("taped_finish") else "14.3"
+    fin_display = ("16.1" if course.get("taped_finish") else "16.3") if standard == "2024" else fin_sym
     for idx, pt in enumerate(points):
         ry = y0 + (header_rows + idx) * row_h
         cols = pt.get("iof_cols", {})
@@ -431,10 +590,20 @@ def draw_cd_table(
             sym_lib.draw_symbol(shape, "start", x0 + 0.5 * cell, ry + 0.5 * row_h, cell * 0.90, color=ink)
         elif pt["id"] == "F":
             sym_lib.draw_symbol(shape, fin_sym, x0 + 4.0 * cell, ry + 0.5 * row_h, cell, color=ink)
-        for ci, key in enumerate(["C", "D", "E", "F", "G", "H"]):
+            if standard == "2024":
+                put_center(fin_display, x0 + 4.0 * cell, ry, fs=cell * 0.16, color=ink)
+        for ci, key in enumerate(CD_COLUMNS):
             val = cols.get(key, "")
             if val:
-                sym_lib.draw_symbol(shape, val, x0 + (2 + ci + 0.5) * cell, ry + 0.5 * row_h, cell * 0.92, color=ink)
+                center_x = x0 + (2 + ci + 0.5) * cell
+                center_y = ry + 0.5 * row_h
+                display, canonical = _resolve_cd_code(val, key, standard, dictionary, direct, aliases)
+                render_code = _cd_render_code(canonical)
+                if render_code:
+                    sym_lib.draw_symbol(shape, render_code, center_x, center_y, cell * 0.92, color=ink)
+                else:
+                    print(f"WARNING: unknown {standard} control description code {val!r} in Col {key}; rendered visible marker")
+                    _draw_unknown_cd(page, display, center_x, center_y, cell)
 
     shape.draw_rect(fitz.Rect(x0, y0, x0 + col_w, y0 + total_h))
     shape.finish(color=ink, fill=None, width=1.25)
@@ -532,7 +701,7 @@ def render_contact_sheet(course: dict[str, Any], stats: dict[str, Any], pure_pdf
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Render pure map, IOF 2018 event sheet, and verification contact sheet")
+    ap = argparse.ArgumentParser(description="Render pure map, IOF 2018/2024 event sheet, and verification contact sheet")
     ap.add_argument("--course", required=True, type=Path)
     ap.add_argument("--base-pdf", required=True, type=Path)
     ap.add_argument("--out-dir", required=True, type=Path)
@@ -546,7 +715,9 @@ def main() -> None:
     map_w_m, map_h_m = float(course["map_width_m"]), float(course["map_height_m"])
     stats = compute_course_stats(course)
     m_per_mm = scale / 1000.0
-    label_pos = compute_label_positions(course["points"], offset_m=5.6 * m_per_mm)
+    spec = overprint_specs(scale)
+    label_offset_mm = max(5.6, spec["ctrl_r"] + spec["num_cap_mm"] / 2.0 + 1.0)
+    label_pos = compute_label_positions(course["points"], offset_m=label_offset_mm * m_per_mm)
     sym_lib = IOFSymbolRenderer(args.symbols_xml)
 
     base_doc = fitz.open(args.base_pdf)

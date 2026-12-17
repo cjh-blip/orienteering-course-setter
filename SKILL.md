@@ -7,7 +7,7 @@ description: >-
   anti-AI redlines (zero dog-legs, sculpted white-edge cutouts, 60-100°
   butterfly crossings, native terrain/obstacle route choices without invented
   709 OOBs, genuine A/B/C route choices, 702->707->701 remote starts); renders pure competition maps,
-  IOF 2018 control-description event sheets, and zoomed verification contact
+  IOF 2024 control-description event sheets (with 2018 legacy compatibility), and zoomed verification contact
   sheets; and exports dual-origin course JSON, Purple Pen (.ppen), IOF XML
   3.0, and an offline interactive HTML reviewer. Trigger when asked to design
   or set orienteering courses, audit an orienteering course, parse .omap /
@@ -17,7 +17,7 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   category: sports-design
 ---
 
@@ -55,7 +55,7 @@ metadata:
    - **考题剧本与骨架**：明确每一章节的**运动员考题逻辑**（速度精度切换、出点方向陷阱、宏观等时选路、远端 `702→707→701` 起跑、蝴蝶交叉与疲劳收官，接力赛附加 Farsta/Phi 分叉规划，长距离按组别明确 `WOC M21E` vs `W21E/国内精英` 体量窗口）。
 
 ### Stage 2：矢量/切片精准吸附 → 硬校验与工艺体检 → 实景拼图目检自修 → 四件套交付
-1. **三步精确地物吸附**：`base_grid.png` 定骨架 → `slice_tiles.py` 放大切片钉坐标 → 贴附 `features.json` 真实特征并写明 IOF 2018 八栏编码（参考 [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。
+1. **三步精确地物吸附**：`base_grid.png` 定骨架 → `slice_tiles.py` 放大切片钉坐标 → 贴附 `features.json` 真实特征并写明 **IOF 2024** 八栏编码；先用 `scripts/lookup_iof_symbol.py --q <地物/代码/底图符号号>` 查字典（参考 [references/09-iof-2024-control-descriptions-dictionary.md](references/09-iof-2024-control-descriptions-dictionary.md) 与 [references/10-iof-2024-feature-recipes.md](references/10-iof-2024-feature-recipes.md)），构造 `course.json`（同时含 SW `y_m` 与 NW `y_m_from_north`）。旧版 IOF 2018 数据必须显式写 `"iof_standard": "2018"`（见 [references/12-iof-2018-to-2024-migration.md](references/12-iof-2018-to-2024-migration.md)）；否则默认按 2024 校验。
 2. **自动化硬校验与工艺体检（`craft_metrics`）**：运行 `scripts/validate_course.py`，有任何 HARD FAIL 必须立即修复直至退出码为 `0`；同时核查 `craft_metrics`（目标 `craft_score_100 >= 85`、森林 `trail_control_ratio <= 0.35`、`leg_length_cv >= 0.25`、`consecutive_straight_legs <= 2`、**单一线性特征重复率 `dominant_feature_ratio <= 0.30`** 及 **`taped_finish` 彩带长度合理性**），若命中工艺告警则优化点位提升离散辨识度与节奏反差。
 3. **出图与强制实景核验**：运行 `scripts/render_course.py` 生成 `pure_course_map.{pdf,png}`、`event_sheet.{pdf,png}`、独立 300 DPI `control_descriptions.{pdf,png}` 与 `verify_contact_sheet.png`。**必须亲自查看 `verify_contact_sheet.png` 和两张主图**：
    - 核对每个蓝色十字靶心是否精准落在预定地物特征上（有无 5–25 m 飘点）；
@@ -97,7 +97,7 @@ python scripts/slice_tiles.py --base-pdf <work_dir/base_clean.pdf> --features <w
 # 2. 校验路线几何、双口径、禁区/建筑/水体碰撞（+ 可选 XML / O-SIM / HTML 校验）
 python scripts/validate_course.py --course <course.json> --features <work_dir/features.json> [--osim <out_dir/course_osim.json>]
 
-# 3. 渲染白边纯净图、IOF 2018 赛事成图、独立 300 DPI 点标说明表与逐点实景核验拼图
+# 3. 渲染白边纯净图、IOF 2024 赛事成图、独立 300 DPI 点标说明表与逐点实景核验拼图
 python scripts/render_course.py --course <course.json> --base-pdf <work_dir/base_clean.pdf> --out-dir <out_dir>
 
 # 4. 导出双口径 JSON、Purple Pen (.ppen)、IOF XML 3.0、离线 HTML 审图器（+ 可选 O-SIM 原生 JSON）
@@ -115,7 +115,11 @@ python scripts/compare_courses.py --left <ref.png> --right <out_dir/event_sheet.
 - [references/02-isom-forest-middle.md](references/02-isom-forest-middle.md) — ISOM 2017-2 森林中距离范式
 - [references/03-isom-forest-long.md](references/03-isom-forest-long.md) — ISOM 2017-2 森林长距离范式
 - [references/04-issprom-sprint.md](references/04-issprom-sprint.md) — ISSprOM 2019-2 城市/校园短距离范式
-- [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md) — 第 700 系套印尺寸与 IOF 2018 点标编码表
+- [references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md) — 第 700 系套印尺寸；`704` 数字为 Cap Height：Helvetica 字号 = 目标字高 ÷ `0.718`（`1:15,000` / `1:10,000` / `1:4,000` 与放大图换算表）；点标编码以 2024 字典为准
+- [references/09-iof-2024-control-descriptions-dictionary.md](references/09-iof-2024-control-descriptions-dictionary.md) — IOF 2024 A–H 字典、全量编号与原文页码
+- [references/10-iof-2024-feature-recipes.md](references/10-iof-2024-feature-recipes.md) — 底图地物→说明码食谱与设计器会话问题映射
+- [references/11-iof-2024-visual-atlas.md](references/11-iof-2024-visual-atlas.md) — 官方图形页码索引与洁净室重绘边界
+- [references/12-iof-2018-to-2024-migration.md](references/12-iof-2018-to-2024-migration.md) — 2018 legacy 迁移与兼容口径
 - [references/06-export-schemas.md](references/06-export-schemas.md) — `course.json` / `.ppen` / `IOF XML 3.0` 协议规范
 - [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) — 场地灵魂提取、运动员考题逻辑、60/80/95 分工艺评分矩阵与 `craft_metrics` 阈值
 - [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) — 国内外公开大赛与匿名化锦标赛样本复盘（v1→v2 升级对照）

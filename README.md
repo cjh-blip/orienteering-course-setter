@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Normative, research-grounded orienteering course-setting, cartographic validation, and multi-format exchange skill (`v2.2.1`) for AI agents.** It covers **ISOM 2017-2 Forest Middle (`1:10,000`)**, **ISOM 2017-2 Forest Long (`1:15,000` / `1:10,000`)**, **ISSprOM 2019-2 Urban/Campus Sprint (`1:4,000` / `1:3,000`)**, and **Forest / Sprint Relay (`Farsta` / `Phi` forking)**.
+**Normative, research-grounded orienteering course-setting, cartographic validation, and multi-format exchange skill (`v2.4.0`) for AI agents.** It covers **ISOM 2017-2 Forest Middle (`1:10,000`)**, **ISOM 2017-2 Forest Long (`1:15,000` / `1:10,000`)**, **ISSprOM 2019-2 Urban/Campus Sprint (`1:4,000` / `1:3,000`)**, and **Forest / Sprint Relay (`Farsta` / `Phi` forking)**.
 
 Built from a reverse-engineering study of **34 verified international and national championship maps** alongside IOF rules and specifications, the skill replaces unconstrained "TSP perimeter loop" defaults with a deterministic engineering pipeline: Venue Soul extraction, sculpted white-edge cutouts, `60°–100°` butterfly crossings, zero dog-legs or Z-zigzags, native terrain/obstacle route choices (default zero fabricated `709` OOBs), vehicle-accessible event logistics (`702→707→701` starts and major-road/house `713` water stations), transparent 100-point `craft_score_100` auditing, vector-snapped control placement, and zoomed visual contact-sheet verification.
 
@@ -13,7 +13,7 @@ Built from a reverse-engineering study of **34 verified international and nation
 | Forest Middle (`1:10,000` ISOM 2017-2) | Forest Long (`Championship Long` ISOM 2017-2) | Campus Sprint (`1:4,000` ISSprOM 2019-2) |
 | :---: | :---: | :---: |
 | ![Forest Middle Showcase](demos/showcase/forest_middle_event.png) | ![Forest Long Showcase](demos/showcase/forest_long_event.png) | ![Campus Sprint Showcase](demos/showcase/campus_sprint_event.png) |
-| *Sculpted wings, `60°–100°` butterfly crossings, contour-first controls, strict `1:1` IOF 2018 descriptions.* | *Native terrain splitters, long A/B/C balanced legs, remote `702→707→701` start, bare purple `713` cup at crossroads.* | *`6.0 mm` `703` circles, legal `520`/`521`/`411`/`301` containment, exit-direction traps, white-outlined `704` labels.* |
+| *Sculpted wings, `60°–100°` butterfly crossings, contour-first controls, strict `1:1` IOF 2024 descriptions (2018 legacy compatible).* | *Native terrain splitters, long A/B/C balanced legs, remote `702→707→701` start, bare purple `713` cup at crossroads.* | *`6.0 mm` `703` circles, legal `520`/`521`/`411`/`301` containment, exit-direction traps, white-outlined `704` labels.* |
 
 ---
 
@@ -39,7 +39,7 @@ All geometry, overprint rendering, control descriptions, and exchange exports fo
 | **IOF Competition Rules for Foot Orienteering** *(incl. Appendix 2 & Appendix 6, Rules 22.9–22.10)* | Discipline winning-time windows (`30–35 min` Middle, `90–100 min` Long, `12–15 min` Sprint); total climb normally `<= 4%–5%` of shortest reasonable route; remote timed-start separation (`702→707→701`) to eliminate route peeking; anti-following and equalized `route_choice` equity; non-deceptive `707` finish taping. |
 | **ISOM 2017-2 (2nd ed.)** | Standard forest scales (`1:15,000` Long; `1:10,000` Middle / enlarged Long); vegetation runnability × visibility tiers (`401`–`410`); rock-feature disambiguation (`204/205` boulder, `207` boulder cluster, `208/209` boulder field); 700-series magenta overprint (`0.35 mm` line weight, transparent multiply/alpha over terrain detail). |
 | **ISSprOM 2019-2 (2nd ed.)** | Standard sprint scale (`1:4,000`; `1:3,000` enlargement); mandatory **`6.0 mm`** (`24 m`) `703` circles (never `5.0 mm`); legal DQ uncrossable barriers (`520` olive green, `521` building, `515` wall, `518` fence, `411` hedge/impassable veg, `301` water); `0.15 mm` white halo on `704` numbers; multi-level disambiguation (`512.100`, `512.200`, `512.3xx`, `522`, `532`). |
-| **IOF Specification for Control Descriptions (2018)** | Strict `1:1` (`6.0 × 6.0 mm`, `48.0 mm` total width) black-ink 8-column grid (`A`–`H`); bold horizontal dividers every 3 controls plus header/start/finish boundaries; full-width centered `13.6` (`702→701`), `14.1` (taped finish), and `14.3` (free finish); explicit open-path geometry (`closePath=False`); accurate rock glyphs (`2.4` single boulder, `2.5` boulder field = 5 triangles, `2.6` boulder cluster = 2 overlapping triangles) and control water (`12.2` in Col H). |
+| **IOF Specification for Control Descriptions (2024, default; 2018 legacy)** | Strict `1:1` (`6.0 × 6.0 mm`, `48.0 mm` total width) black-ink 8-column grid (`A`–`H`); bold horizontal dividers every 3 controls plus header/start/finish boundaries; full-width centered `13.6` (`702→701`), `14.1` (taped finish), and `14.3` (free finish); explicit open-path geometry (`closePath=False`); accurate rock glyphs (`2.4` single boulder, `2.5` boulder field = 5 triangles, `2.6` boulder cluster = 2 overlapping triangles) and control water (`12.2` in Col H). |
 | **Mapping & Exchange Standards** | **OpenOrienteering Mapper (`.omap`)** generic XML engine with zero silent drops; **Purple Pen (`.ppen`)** with `<special-object kind="out-of-bounds" \| "water">` and `symbols.xml` integration; **IOF Data Standard XML 3.0 (`CourseData`)**; strict SW/NW dual-origin JSON (`y_m + y_m_from_north == map_height_m`) and optional O-SIM center-origin 3D JSON. |
 
 ### 700-Series Overprint & Control-Description Fidelity ([references/05-iof-overprint-and-cd.md](references/05-iof-overprint-and-cd.md))
@@ -49,7 +49,7 @@ All geometry, overprint rendering, control descriptions, and exchange exports fo
 | **`701`** | Start Triangle | `6.0` / `7.0` / `7.0 mm` side (`0.35 mm` lw) | Equilateral triangle centered on feature; apex points strictly toward `#1`. |
 | **`702`** | Map Issue Point | `3.75 × 0.90 mm` solid purple bar | Placed strictly perpendicular to start of `707`; **never rendered as a circle**. |
 | **`703`** | Control Circle | `Ø 5.0` / `6.0` / `6.0 mm` (`0.35 mm` lw) | Centered on exact control feature; circle interior kept clear of leg lines. |
-| **`704`** | Control Number | `4.0 mm` upright (+ `0.15 mm` white halo in Sprint) | Positioned clear of incoming/outgoing `705` legs, numbers, and critical junctions. |
+| **`704`** | Control Number | `4.0` / `6.0` / `4.0 mm` upright (`+ 0.15 mm` white halo in Sprint) | Printed cap height; positioned clear of incoming/outgoing `705` legs, numbers, and critical junctions. |
 | **`705`** | Course Line | `0.35 mm` solid purple | Trimmed cleanly at `701` triangle and `703` circle perimeters. |
 | **`706`** | Finish | `4.5/6.5` (`1:15k`) or `5.0/7.0 mm` (`1:10k`/`1:4k`) | Concentric double circle centered on open arena/square landing. |
 | **`707`** | Marked Route | `0.35 mm` dashed purple (`>= 4.5 mm` / 2 dashes) | Routed 100% along legal paths/gates; terminates at outer edge of `701` triangle. |
@@ -114,7 +114,7 @@ Detailed handbooks: [Middle](references/02-isom-forest-middle.md), [Long](refere
 - **Stage 2 — Vector Snapping → Automated Audit → Zoomed Visual Inspection → 4-Piece Delivery**: Snaps controls to extracted vector features, validates all hard redlines and `craft_metrics`, renders zoomed `55×55 m` (Sprint) / `130×130 m` (Forest) contact sheets around every control and standalone `713` water station for drift inspection, and exports the complete deliverable suite.
 
 ### Complete 4-Piece Deliverable Suite (`scripts/render_course.py`, `scripts/export_formats.py`)
-1. **Competition Maps**: Pure sculpted white-edge competition sheet (`pure_course_map.{pdf,png}`), full landscape event sheet with strict `1:1` square-cell IOF 2018 control descriptions and dynamic `713` legend (`event_sheet.{pdf,png}`), standalone 300 DPI control-description card (`control_descriptions.{pdf,png}`), and zoomed verification contact sheet (`verify_contact_sheet.png`).
+1. **Competition Maps**: Pure sculpted white-edge competition sheet (`pure_course_map.{pdf,png}`), full landscape event sheet with strict `1:1` square-cell IOF 2024 control descriptions (2018 legacy compatible) and dynamic `713` legend (`event_sheet.{pdf,png}`), standalone 300 DPI control-description card (`control_descriptions.{pdf,png}`), and zoomed verification contact sheet (`verify_contact_sheet.png`).
 2. **Offline Interactive HTML Reviewer (`course_reviewer.html`)**: White-edge mask toggle, multi-`709` OOB overlay, standalone `713` cup toggle (`refreshment_points`), A/B/C route-choice overlay comparison, and live SW/NW dual-origin coordinate HUD.
 3. **Dual-Origin & 3D Simulator JSON (`course_export.json`, optional `course_osim.json`)**: Strict `y_m + y_m_from_north == map_height_m` conservation across controls, mask vertices, route choices, and `refreshment_points`; optional `--osim-area` center-origin JSON for 3D simulators.
 4. **Industry Standard Formats**: **Purple Pen (`.ppen`)** (emitting `<special-object kind="out-of-bounds">` and `<special-object kind="water">`) and **IOF Data Standard XML 3.0 (`CourseData`)**.
@@ -167,14 +167,21 @@ orienteering-course-setter/
 │   ├── 06-export-schemas.md
 │   ├── 07-athlete-testing-and-terrain-craft.md
 │   ├── 08-real-event-case-studies.md
+│   ├── 09-iof-2024-control-descriptions-dictionary.md  # A-H dictionary, page index, hard rules
+│   ├── 10-iof-2024-feature-recipes.md  # Map-symbol reverse lookup & designer-gap notes
+│   ├── 11-iof-2024-visual-atlas.md     # Clean-room visual/pictogram index (no PDF extracts)
+│   ├── 12-iof-2018-to-2024-migration.md
+│   ├── iof-2024-cd-symbols.json # Machine-readable 2024 dictionary with 2018 aliases
 │   └── diagrams/               # Original tactical SVG illustrations
 ├── scripts/
 │   ├── parse_map.py            # .omap / .pdf / .png|.jpg parser & strict XML renderer
 │   ├── validate_course.py      # Anti-AI hard redlines & craft_score_100 validator
-│   ├── render_course.py        # Pure map, IOF 2018 event sheet & contact-sheet renderer
+│   ├── render_course.py        # Pure map, IOF 2024/2018 legacy event sheets & contact-sheet renderer
 │   ├── export_formats.py       # Dual-origin / O-SIM JSON, .ppen, IOF XML 3.0 & HTML reviewer
-│   ├── iof_symbols.py          # MIT geometric IOF 2018 control-description pictograms
-│   └── generate_demo_maps.py   # Original synthetic forest & campus test suite generator
+│   ├── iof_symbols.py          # MIT geometric legacy control-description pictograms
+│   ├── generate_demo_maps.py   # Original synthetic forest & campus test suite generator
+│   ├── iof_cd_2024.py          # Dictionary loader, code normalization & column validator
+│   └── lookup_iof_symbol.py    # CLI dictionary lookup by code, alias, name or map symbol
 ├── demos/                      # Synthetic .omap/.pdf/.png maps, demo courses & showcase PNGs
 └── evals/                      # E2E & negative regression suite (run_evals.py)
 ```
@@ -188,8 +195,13 @@ pip install pymupdf pillow
 
 ### Quickstart & Regression Verification
 ```bash
-# Run full E2E + 9-trap negative regression suite
+# Run full E2E + negative regression suite
 python evals/run_evals.py
+
+# Look up IOF 2024 control-description symbols like a dictionary
+python scripts/lookup_iof_symbol.py --q cliff
+python scripts/lookup_iof_symbol.py --q 417
+python scripts/lookup_iof_symbol.py --code 11.15 --standard 2018
 
 # Or process your own map (.omap / .pdf / .png)
 python scripts/parse_map.py --input path/to/map.omap --out-dir ./work --strict-omap
@@ -227,4 +239,4 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete legal and 
 
 ## License
 
-Released under the **MIT License** — see [LICENSE](LICENSE). All bundled synthetic base maps, tactical SVG diagrams, and built-in analytical IOF 2018 geometric control-description glyphs are 100% original.
+Released under the **MIT License** — see [LICENSE](LICENSE). All bundled synthetic base maps, tactical SVG diagrams, and built-in analytical, original geometric control-description glyphs are 100% original.

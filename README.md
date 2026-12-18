@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Normative, research-grounded orienteering course-setting, cartographic validation, and multi-format exchange skill (`v2.4.0`) for AI agents.** It covers **ISOM 2017-2 Forest Middle (`1:10,000`)**, **ISOM 2017-2 Forest Long (`1:15,000` / `1:10,000`)**, **ISSprOM 2019-2 Urban/Campus Sprint (`1:4,000` / `1:3,000`)**, and **Forest / Sprint Relay (`Farsta` / `Phi` forking)**.
+**Normative, research-grounded orienteering course-setting, cartographic validation, and multi-format exchange skill (`v2.4.1`) for AI agents.** It covers **ISOM 2017-2 Forest Middle (`1:10,000`)**, **ISOM 2017-2 Forest Long (`1:15,000` / `1:10,000`)**, **ISSprOM 2019-2 Urban/Campus Sprint (`1:4,000` / `1:3,000`)**, and **Forest / Sprint Relay (`Farsta` / `Phi` forking)**.
 
 Built from a reverse-engineering study of **34 verified international and national championship maps** alongside IOF rules and specifications, the skill replaces unconstrained "TSP perimeter loop" defaults with a deterministic engineering pipeline: Venue Soul extraction, sculpted white-edge cutouts, `60°–100°` butterfly crossings, zero dog-legs or Z-zigzags, native terrain/obstacle route choices (default zero fabricated `709` OOBs), vehicle-accessible event logistics (`702→707→701` starts and major-road/house `713` water stations), transparent 100-point `craft_score_100` auditing, vector-snapped control placement, and zoomed visual contact-sheet verification.
 
@@ -171,6 +171,8 @@ orienteering-course-setter/
 │   ├── 10-iof-2024-feature-recipes.md  # Map-symbol reverse lookup & designer-gap notes
 │   ├── 11-iof-2024-visual-atlas.md     # Clean-room visual/pictogram index (no PDF extracts)
 │   ├── 12-iof-2018-to-2024-migration.md
+│   ├── 13-iof-official-source-register.md  # Official sources, version status, no session-token links
+│   └── 14-overprint-geometry-audit.md      # Upper/Lower Purple, 709 line width/style audit
 │   ├── iof-2024-cd-symbols.json # Machine-readable 2024 dictionary with 2018 aliases
 │   └── diagrams/               # Original tactical SVG illustrations
 ├── scripts/

@@ -2,6 +2,12 @@
 
 All notable changes to `orienteering-course-setter` are documented in this file.
 
+## [2.4.1] - 2026-12-18
+
+- **Official Source Register & Version Boundary**: Add `references/13-iof-official-source-register.md` to pin current versions (`ISOM 2017-2 Rev 6 Jan 2024`, `ISSprOM 2019-2 Rev 6 Jan 2024`, Control Descriptions 2024), legacy status (2018), and observation-only status (`ISInOM 2027`, `ISOM 2030`, `ISSprOM 2031`). Stable IOF/O-Map entry pages are recorded; expiring `listtoken` session links are deliberately excluded.
+- **Overprint Geometry Audit**: Add `references/14-overprint-geometry-audit.md` documenting Upper/Lower Purple, `709` boundary width `0.25 -> 0.4 mm` from `2024-02-01`, line-style semantics, and break-line/break-circle de-noising requirements as audit items rather than unimplemented code claims.
+- **Dictionary Provenance**: Add source metadata (`standard_version`, `source_page`, `source_url`, `accessed`, `review_status`) to `references/iof-2024-cd-symbols.json` without changing the 124 symbol entries.
+- **Export Honesty**: State explicitly that locally valid `IOF XML 3.0` is an engineering implementation and does not prove IOF Eventor import compatibility.
 ## [2.4.0] - 2026-12-17
 
 - **IOF 2024 Control-Description Dictionary**: Default control descriptions now follow IOF 2024, with a machine-readable 124-entry A-H dictionary (`references/iof-2024-cd-symbols.json`), full page-indexed reference (`references/09-iof-2024-control-descriptions-dictionary.md`), migration notes (`references/12-iof-2018-to-2024-migration.md`), and explicit legacy opt-in via `"iof_standard": "2018"`.

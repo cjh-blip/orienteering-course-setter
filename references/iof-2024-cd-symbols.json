@@ -20,7 +20,12 @@
       "examples": "18-29",
       "trail_orienteering": 30
     },
-    "note": "Functional interoperability dictionary derived from the published IOF 2024 specification. Chinese names and descriptions are concise working translations, not an official IOF translation. Direction suffixes such as N, NE, E, SE, S, SW, W, NW are attached at usage time; see each directionality field."
+    "note": "Functional interoperability dictionary derived from the published IOF 2024 specification. Chinese names and descriptions are concise working translations, not an official IOF translation. Direction suffixes such as N, NE, E, SE, S, SW, W, NW are attached at usage time; see each directionality field.",
+    "standard_version": "2024",
+    "source_page": "International Specification for Control Descriptions - 2024",
+    "source_url": "https://orienteering.sport/iof/rules/control-descriptions/",
+    "accessed": "2026-12-18",
+    "review_status": "user-provided PDF cross-checked against IOF/O-Map index; page-level links kept"
   },
   "columns": {
     "A": {
@@ -73,140 +78,2515 @@
     }
   },
   "symbols": [
-    {"code":"0.1","column":"C","name_en":"Northern","name_zh":"较北 / 最北","description_zh":"两个相似地物中较北的一个，或多个相似地物中最北的一个。","page":6,"aliases":[],"map_symbols":[],"examples":[9],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向箭头可按实际方位旋转。"}},
-    {"code":"0.2","column":"C","name_en":"South Eastern","name_zh":"较东南 / 最东南","description_zh":"两个相似地物中较东南的一个，或多个相似地物中最东南的一个。","page":6,"aliases":[],"map_symbols":[],"examples":[37],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向箭头可按实际方位旋转。"}},
-    {"code":"0.3","column":"C","name_en":"Upper","name_zh":"上层 / 上方同类","description_zh":"控制地物直接位于另一个相似地物上方。","page":6,"aliases":[],"map_symbols":[],"examples":[31],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"0.4","column":"C","name_en":"Lower","name_zh":"下层 / 下方同类","description_zh":"控制地物直接位于另一个相似地物下方。","page":6,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"0.5","column":"C","name_en":"Middle","name_zh":"中间同类","description_zh":"控制地物是多个相似地物中居中的那个。","page":6,"aliases":[],"map_symbols":[],"examples":[26],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"1.1","column":"D","name_en":"Terrace","name_zh":"台地 / 阶地","description_zh":"坡地上的一段近水平地面。","page":6,"aliases":[],"map_symbols":["101","102","103"],"examples":[1],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.2","column":"D","name_en":"Spur","name_zh":"山嘴","description_zh":"从周围地面隆起伸出的等高线鼻部。","page":6,"aliases":[],"map_symbols":["101","102","103"],"examples":[2,3,4,5],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.3","column":"D","name_en":"Re-entrant","name_zh":"冲沟 / 凹谷","description_zh":"等高线内凹形成的谷地，山嘴的反面。","page":6,"aliases":[],"map_symbols":["101","102","103"],"examples":[6,7,8,9],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.4","column":"D","name_en":"Earth bank","name_zh":"土坎","description_zh":"与周围环境明显可辨的地面高度突变。","page":7,"aliases":[],"map_symbols":["104"],"examples":[10],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.5","column":"D","name_en":"Quarry","name_zh":"采石场 / 砂石坑","description_zh":"平地或坡地上的砂石、砾石或石材开采痕迹。","page":7,"aliases":[],"map_symbols":["104"],"examples":[11,12,13],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.6","column":"D","name_en":"Earth wall","name_zh":"土墙","description_zh":"高出周围地面的狭窄土墙，常为人工形成，可能局部石砌。","page":7,"aliases":[],"map_symbols":["105","106"],"examples":[14],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.7","column":"D","name_en":"Erosion gully","name_zh":"侵蚀沟","description_zh":"通常干涸的侵蚀沟。","page":7,"aliases":[],"map_symbols":["107"],"examples":[15],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.8","column":"D","name_en":"Small erosion gully","name_zh":"小侵蚀沟","description_zh":"通常干涸的小型侵蚀沟。","page":7,"aliases":[],"map_symbols":["108"],"examples":[16],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.9","column":"D","name_en":"Hill","name_zh":"山丘","description_zh":"以等高线表示的高点。","page":7,"aliases":[],"map_symbols":["101","102","103"],"examples":[17,18,19],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.10","column":"D","name_en":"Knoll","name_zh":"小丘 / 土包","description_zh":"明显的小型隆起。","page":7,"aliases":[],"map_symbols":["109","110"],"examples":[20,21,22],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.11","column":"D","name_en":"Saddle","name_zh":"鞍部","description_zh":"两个高点之间的低点。","page":7,"aliases":[],"map_symbols":["101","102","103"],"examples":[23],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.12","column":"D","name_en":"Depression","name_zh":"洼地","description_zh":"四周地面升高的低地，以等高线表示。","page":7,"aliases":[],"map_symbols":["101","102","103"],"examples":[24,25],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.13","column":"D","name_en":"Small depression","name_zh":"小洼地","description_zh":"小型浅自然洼地，四周地面升高。","page":7,"aliases":[],"map_symbols":["111"],"examples":[26],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.14","column":"D","name_en":"Pit","name_zh":"坑","description_zh":"陡壁明显的坑或穴，通常人工形成；与 8.6 合用表示岩石坑。","page":7,"aliases":[],"map_symbols":["112","203"],"examples":[27],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.15","column":"D","name_en":"Broken ground","name_zh":"破碎地","description_zh":"细碎、过多而无法逐一表示的扰动地面。","page":7,"aliases":[],"map_symbols":["113","114"],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"1.16","column":"D","name_en":"Ant hill (termite mound)","name_zh":"蚁丘 / 白蚁丘","description_zh":"蚂蚁或白蚁筑成的土丘。","page":7,"aliases":[],"map_symbols":["115"],"examples":[28],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"2.1","column":"D","name_en":"Cliff, Crag","name_zh":"悬崖 / 岩壁","description_zh":"悬崖或岩壁，可通过或不可通过均可。","page":7,"aliases":[],"map_symbols":["201","202"],"examples":[29,30,31,32,33],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏；悬崖默认旗位为崖脚中心。"}},
-    {"code":"2.2","column":"D","name_en":"Rock Pillar","name_zh":"石柱","description_zh":"高而自然的岩石突起。","page":8,"aliases":[],"map_symbols":["206"],"examples":[34],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"2.3","column":"D","name_en":"Cave","name_zh":"洞穴","description_zh":"岩壁或山坡上的洞口，可能通向地下洞道。","page":8,"aliases":[],"map_symbols":["203"],"examples":[35],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"2.4","column":"D","name_en":"Boulder","name_zh":"巨石 / 孤石","description_zh":"显著独立岩块或石块。","page":8,"aliases":[],"map_symbols":["204","205"],"examples":[36,37,38,39],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"2.5","column":"D","name_en":"Boulder field","name_zh":"石海 / 巨石地","description_zh":"巨石多到无法逐一表示的区域。","page":8,"aliases":[],"map_symbols":["208","209"],"examples":[40],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"2.6","column":"D","name_en":"Boulder cluster","name_zh":"石群","description_zh":"小而明显的巨石群，密集到无法逐一表示。","page":8,"aliases":[],"map_symbols":["207"],"examples":[41],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"2.7","column":"D","name_en":"Stony ground","name_zh":"碎石地","description_zh":"布满小石块或岩石的区域。","page":8,"aliases":[],"map_symbols":["210","211","212"],"examples":[42],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"2.8","column":"D","name_en":"Bare rock","name_zh":"裸岩","description_zh":"无土壤或植被覆盖、可跑的岩面区域。","page":8,"aliases":[],"map_symbols":["214"],"examples":[43,44],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"2.9","column":"D","name_en":"Narrow passage","name_zh":"窄通道 / 窄缝","description_zh":"两处相对悬崖或岩壁之间的缺口。","page":8,"aliases":[],"map_symbols":["201","202"],"examples":[45],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"2.10","column":"D","name_en":"Trench","name_zh":"沟槽 / 壕沟","description_zh":"岩石或人工沟槽。","page":8,"aliases":[],"map_symbols":["215"],"examples":[108],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"3.1","column":"D","name_en":"Lake","name_zh":"湖","description_zh":"通常不可穿越的大面积水域。","page":8,"aliases":[],"map_symbols":["301"],"examples":[46],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.2","column":"D","name_en":"Pond","name_zh":"池塘","description_zh":"小面积水域，可能较浅或季节性存在。","page":8,"aliases":[],"map_symbols":["301","302"],"examples":[47],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.3","column":"D","name_en":"Waterhole","name_zh":"水坑","description_zh":"积水坑或积水洼地。","page":8,"aliases":[],"map_symbols":["303"],"examples":[48],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.4","column":"D","name_en":"River, Stream, Watercourse","name_zh":"河流 / 溪流 / 水道","description_zh":"自然或人工水道，可能流水或静水。","page":8,"aliases":[],"map_symbols":["301","304","305"],"examples":[49,50,51],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.5","column":"D","name_en":"Minor water channel, Ditch","name_zh":"小水沟 / 水渠","description_zh":"可能间歇有水的小型自然或人工水道；不是沼泽。","page":8,"aliases":[],"map_symbols":["306"],"examples":[52,53,54,55,56],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.6","column":"D","name_en":"Narrow marsh","name_zh":"窄沼泽","description_zh":"窄到无法用普通沼泽符号表示的沼泽或细流。","page":8,"aliases":[],"map_symbols":["309"],"examples":[57],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.7","column":"D","name_en":"Marsh","name_zh":"沼泽","description_zh":"有沼泽植被的常年潮湿区域。","page":9,"aliases":[],"map_symbols":["307","308","310"],"examples":[58,59,60,61,62],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.8","column":"D","name_en":"Firm ground in marsh","name_zh":"沼泽中硬地","description_zh":"沼泽内部或两片沼泽之间的非沼泽硬地。","page":9,"aliases":[],"map_symbols":["307","308","310"],"examples":[63],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.9","column":"D","name_en":"Well","name_zh":"井","description_zh":"可见的水井或封闭泉井，常有人工围护。","page":9,"aliases":[],"map_symbols":["311"],"examples":[64],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.10","column":"D","name_en":"Spring","name_zh":"泉","description_zh":"有明显出水口的水源。","page":9,"aliases":[],"map_symbols":["312"],"examples":[65],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"3.11","column":"D","name_en":"Water tank, Water trough","name_zh":"水箱 / 水槽","description_zh":"人工蓄水容器或饮水槽；不是水坑。","page":9,"aliases":[],"map_symbols":["311"],"examples":[66],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-
-    {"code":"4.1","column":"D","name_en":"Open land","name_zh":"开阔地","description_zh":"无树木区域，包括草地、草甸、农田、灌丛荒地；与 8.8 合用表示沙地。","page":9,"aliases":[],"map_symbols":["213","401","403","412","413","414"],"examples":[67,68],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.2","column":"D","name_en":"Semi-open land","name_zh":"半开阔地","description_zh":"有零星树木或灌木的开阔地。","page":9,"aliases":[],"map_symbols":["402","404"],"examples":[69],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.3","column":"D","name_en":"Forest corner","name_zh":"林角","description_zh":"林地伸入开阔地的角或尖端。","page":9,"aliases":[],"map_symbols":["405","406","408","410"],"examples":[70],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.4","column":"D","name_en":"Clearing","name_zh":"林中空地","description_zh":"林地内的小块无林区域。","page":9,"aliases":[],"map_symbols":["401","403"],"examples":[71],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.5","column":"D","name_en":"Thicket","name_zh":"密灌丛 / 灌木丛","description_zh":"密集树木或灌木区域。","page":9,"aliases":[],"map_symbols":["406","408","410","411","418"],"examples":[72],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.6","column":"D","name_en":"Linear thicket","name_zh":"线状密灌丛 / 绿篱","description_zh":"线状密林或灌木带。","page":9,"aliases":[],"map_symbols":["410","411"],"examples":[73],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.7","column":"D","name_en":"Vegetation boundary","name_zh":"植被边界","description_zh":"不同植被类型之间的边界。","page":9,"aliases":[],"map_symbols":["415","416"],"examples":[74],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.8","column":"D","name_en":"Copse","name_zh":"小树林 / 林斑","description_zh":"被较密森林包围、可跑性较好的小片树林；2024 扩展了含义。","page":10,"aliases":[],"map_symbols":["405","406","408","410"],"examples":[75],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"4.9","column":"D","name_en":"Prominent tree","name_zh":"显著树 / 独立树","description_zh":"显著单独树或可辨识树群；可用 E 栏 8.9/8.10 区分针叶/阔叶。","page":10,"aliases":[],"map_symbols":["417","418"],"examples":[76],"directionality":{"allowed_suffixes":[],"note":"默认旗位在树中心；原文无树侧示例，若使用方位应按 G=12.1 规则推导并标注。"}},
-    {"code":"4.10","column":"D","name_en":"Prominent vegetation feature","name_zh":"显著植被特征","description_zh":"显著的树根盘、树桩等植被特征。","page":10,"aliases":[],"map_symbols":["419"],"examples":[77],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-
-    {"code":"5.1","column":"D","name_en":"Road","name_zh":"道路","description_zh":"可通车的道路。","page":10,"aliases":[],"map_symbols":["502","503"],"examples":[78],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.2","column":"D","name_en":"Track, Path","name_zh":"小径 / 步道","description_zh":"步行小径或机耕路。","page":10,"aliases":[],"map_symbols":["504","505","506","507"],"examples":[79,81,82,83,84],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.3","column":"D","name_en":"Ride","name_zh":"林间通道 / 骑道","description_zh":"林地中宽敞的通道或骑道。","page":10,"aliases":[],"map_symbols":["508","401","403","416"],"examples":[87],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.4","column":"D","name_en":"Bridge","name_zh":"桥","description_zh":"跨越水体、沟渠或其他线路的桥。","page":10,"aliases":[],"map_symbols":["512"],"examples":[88],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.5","column":"D","name_en":"Power line","name_zh":"电力线 / 电话线","description_zh":"架空线或缆线。","page":10,"aliases":[],"map_symbols":["510","511"],"examples":[89],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.6","column":"D","name_en":"Pylon","name_zh":"电力 / 缆车支架","description_zh":"电力线或缆车线的支架。","page":10,"aliases":[],"map_symbols":["510","511","524"],"examples":[89],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.7","column":"D","name_en":"Tunnel","name_zh":"隧道","description_zh":"穿越障碍的地下或山体通道。","page":10,"aliases":[],"map_symbols":["512"],"examples":[90],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.8","column":"D","name_en":"Wall","name_zh":"墙","description_zh":"石墙或砖墙。","page":10,"aliases":[],"map_symbols":["513","514","515"],"examples":[91,92],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.9","column":"D","name_en":"Fence","name_zh":"栅栏","description_zh":"围栏或栅栏。","page":10,"aliases":[],"map_symbols":["516","517","518"],"examples":[95],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.10","column":"D","name_en":"Crossing point","name_zh":"穿越点 / 过墙口","description_zh":"障碍上的指定穿越点。","page":11,"aliases":[],"map_symbols":["519"],"examples":[96],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.11","column":"D","name_en":"Building","name_zh":"建筑","description_zh":"建筑物；2024 扩展为也包括支撑屋顶的柱。","page":11,"aliases":[],"map_symbols":["521","522.1"],"examples":[97],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏；建筑边可当作线性地物。"}},
-    {"code":"5.12","column":"D","name_en":"Paved area","name_zh":"铺装区","description_zh":"人工铺装地面。","page":11,"aliases":[],"map_symbols":["501"],"examples":[],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.13","column":"D","name_en":"Ruin","name_zh":"废墟","description_zh":"倒塌或部分残存的建筑遗存。","page":11,"aliases":[],"map_symbols":["523"],"examples":[98],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.14","column":"D","name_en":"Prominent man-made line feature","name_zh":"显著人造线状地物","description_zh":"管线、雪车/骨架雪橇轨道等显著人造线状特征。","page":11,"aliases":[],"map_symbols":["528","529"],"examples":[99],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.15","column":"D","name_en":"Tower, Pylon","name_zh":"塔 / 塔架","description_zh":"显著的塔或塔架。","page":11,"aliases":[],"map_symbols":["524","525"],"examples":[100],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.16","column":"D","name_en":"Shooting platform","name_zh":"射击平台","description_zh":"射击用平台。","page":11,"aliases":[],"map_symbols":["525"],"examples":[101],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.17","column":"D","name_en":"Boundary stone, Cairn","name_zh":"界石 / 石堆","description_zh":"界石或人工堆石标志。","page":11,"aliases":[],"map_symbols":["526"],"examples":[102],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.18","column":"D","name_en":"Fodder rack","name_zh":"草料架","description_zh":"用于投放饲料的架子。","page":11,"aliases":[],"map_symbols":["527"],"examples":[103],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.19","column":"D","name_en":"Charcoal burning ground / Platform","name_zh":"烧炭地 / 平台","description_zh":"烧炭地或平台类显著人工地物。","page":11,"aliases":[],"map_symbols":["530","115"],"examples":[105],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.20","column":"D","name_en":"Monument or Statue","name_zh":"纪念碑 / 雕像","description_zh":"纪念碑、雕像或类似标志物。","page":11,"aliases":[],"map_symbols":["530","531"],"examples":[104],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.21","column":"D","name_en":"Canopy","name_zh":"雨棚 / 穿楼通道","description_zh":"有顶棚的通道或建筑架空穿廊。","page":11,"aliases":["5.23"],"map_symbols":["522"],"examples":[106],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-    {"code":"5.22","column":"D","name_en":"Stairway","name_zh":"阶梯","description_zh":"阶梯或楼梯通道。","page":11,"aliases":["5.24"],"map_symbols":["532"],"examples":[107],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏；可用 12.10 Top / 12.11 Foot 表示上下。"}},
-    {"code":"5.23","column":"D","name_en":"Out of Bounds area","name_zh":"禁入区","description_zh":"禁止进入的区域；不要与 713 补水符号混淆。","page":11,"aliases":["5.25"],"map_symbols":["520"],"examples":[109],"directionality":{"allowed_suffixes":[],"note":"通常不使用方位后缀。"}},
-    {"code":"5.24","column":"D","name_en":"Railway","name_zh":"铁路 / 有轨电车轨道","description_zh":"铁路或有轨电车轨道；2024 新增。","page":11,"aliases":[],"map_symbols":["509"],"examples":[],"directionality":{"allowed_suffixes":[],"note":"方位写在 G 栏。"}},
-
-    {"code":"6.1","column":"D","name_en":"Prominent feature / Special item","name_zh":"显著特殊地物 1","description_zh":"地图上有显著位置但需赛前解释含义的特殊地物。","page":12,"aliases":[],"map_symbols":["115","313","419","531"],"examples":[],"directionality":{"allowed_suffixes":[],"note":"使用前必须在赛前信息中解释。"}},
-    {"code":"6.2","column":"D","name_en":"Prominent feature / Special item","name_zh":"显著特殊地物 2","description_zh":"第二组特殊地物，使用前必须在赛前信息中解释含义。","page":12,"aliases":[],"map_symbols":["530"],"examples":[],"directionality":{"allowed_suffixes":[],"note":"使用前必须在赛前信息中解释。"}},
-    {"code":"7.n","column":"D","name_en":"Country Specific feature","name_zh":"地方性符号","description_zh":"不推荐的地方性符号；国际赛事使用必须在赛前信息中解释。","page":12,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"使用前必须在赛前信息中解释。"}},
-
-    {"code":"8.1","column":"E","name_en":"Low","name_zh":"低矮 / 平坦","description_zh":"地物特别低或平，但地图上未表示。","page":12,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.2","column":"E","name_en":"Shallow","name_zh":"浅","description_zh":"地物特别浅，但地图上未表示。","page":12,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.3","column":"E","name_en":"Deep","name_zh":"深","description_zh":"地物特别深，但地图上未表示。","page":12,"aliases":[],"map_symbols":[],"examples":[27],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.4","column":"E","name_en":"Overgrown","name_zh":"植被覆盖 / 荒芜","description_zh":"地物部分被地图上未表示的下木或灌木覆盖。","page":12,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.5","column":"E","name_en":"Open","name_zh":"较开阔","description_zh":"地物所在区域树木覆盖少于周边，但地图上未表示。","page":12,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.6","column":"E","name_en":"Rocky, Stony","name_zh":"岩石 / 碎石质","description_zh":"地物位于地图上未表示的岩石或碎石地；与 1.14 合用表示岩石坑。","page":12,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.7","column":"E","name_en":"Marshy","name_zh":"沼泽化","description_zh":"地物位于地图上未表示的沼泽地面。","page":13,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.8","column":"E","name_en":"Sandy","name_zh":"沙质","description_zh":"地物位于地图上未表示的沙地；与 4.1 合用表示沙地。","page":13,"aliases":[],"map_symbols":[],"examples":[68],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.9","column":"E","name_en":"Needle leaved","name_zh":"针叶","description_zh":"与地物相关的树为针叶树。","page":13,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.10","column":"E","name_en":"Broad leaved","name_zh":"阔叶","description_zh":"与地物相关的树为阔叶树。","page":13,"aliases":[],"map_symbols":[],"examples":[76],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"8.11","column":"E","name_en":"Ruined","name_zh":"损毁 / 倒塌","description_zh":"地物已倒塌到地面高度。","page":13,"aliases":[],"map_symbols":[],"examples":[92],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"9.1","column":"F","name_en":"Height or Depth","name_zh":"高度或深度","description_zh":"给出地物的高度或深度，单位米。","page":13,"aliases":[],"map_symbols":[],"examples":[21,22,27,29,30,31,32,36,37,39],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"9.2","column":"F","name_en":"Size","name_zh":"水平尺寸","description_zh":"给出地物的水平尺寸，单位米。","page":13,"aliases":[],"map_symbols":[],"examples":[11,61],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"9.3","column":"F","name_en":"Height on slope","name_zh":"坡上高度","description_zh":"给出地物在坡面上的高度，单位米。","page":13,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"9.4","column":"F","name_en":"Heights of two features","name_zh":"两个地物各自高度","description_zh":"点标位于两个地物之间时，给出两者各自高度。","page":13,"aliases":[],"map_symbols":[],"examples":[38],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"10.1","column":"F","name_en":"Crossing","name_zh":"交叉","description_zh":"两条线状地物相交处；D、E 两栏必须分别写两个地物。","page":"13-14","aliases":[],"map_symbols":[],"examples":[56,80,84,85,86,93,94],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"10.2","column":"F","name_en":"Junction","name_zh":"相接 / 岔口","description_zh":"两条线状地物相接处，或线状地物与面状地物边缘相接处；D、E 两栏必须分别写两个地物。","page":"13-14","aliases":[],"map_symbols":[],"examples":[51,55,79,83],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"11.1","column":"F","name_en":"Bend","name_zh":"弯曲","description_zh":"线状地物平滑转向处。","page":14,"aliases":["11.7"],"map_symbols":[],"examples":[49,53,81,87],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"12.1","column":"G","name_en":"Side","name_zh":"某侧","description_zh":"地物高出地面且旗子在侧面；常带方向后缀。","page":14,"aliases":["11.1"],"map_symbols":[],"examples":[19,28,36,37,39,41,64,66,72],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.1 后，例如 12.1W。"}},
-    {"code":"12.2","column":"G","name_en":"Edge","name_zh":"边缘","description_zh":"地物向下凹至地面的边缘，或大面积地物的边界；可带方向后缀。","page":14,"aliases":["11.2"],"map_symbols":[],"examples":[12,26,27,40,42,47,48,60,65,69],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.2 后，例如 12.2SE。"}},
-    {"code":"12.3","column":"G","name_en":"Part","name_zh":"某部分","description_zh":"大面积地物内部，但不在中心或边缘；可带方向后缀。","page":14,"aliases":["11.3"],"map_symbols":[],"examples":[2,13,18,25,44,58,63],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.3 后。"}},
-    {"code":"12.4","column":"G","name_en":"Corner (inside)","name_zh":"内角","description_zh":"地物边或线性地物转角 45°–135°，旗位在内侧；符号方向指向角的方向。","page":15,"aliases":["11.4"],"map_symbols":[],"examples":[67,91],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.4 后，例如 12.4E。"}},
-    {"code":"12.5","column":"G","name_en":"Corner (outside)","name_zh":"外角","description_zh":"地物边或线性地物转角 45°–135°，旗位在外侧。","page":15,"aliases":["11.5"],"map_symbols":[],"examples":[95,109],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.5 后，例如 12.5SE。"}},
-    {"code":"12.6","column":"G","name_en":"Tip","name_zh":"尖端","description_zh":"地物边界转角小于 45° 的尖端。","page":15,"aliases":["11.6"],"map_symbols":[],"examples":[46,59,70,75],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.6 后。"}},
-    {"code":"12.7","column":"G","name_en":"End","name_zh":"端头 / 起点","description_zh":"线性地物开始或结束的位置。","page":15,"aliases":["11.7","11.8"],"map_symbols":[],"examples":[14,16,52,57,78,88,90,92],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.7 后。"}},
-    {"code":"12.8","column":"G","name_en":"Upper part","name_zh":"上部","description_zh":"地物跨越两条以上等高线，旗位靠近上部。","page":15,"aliases":["11.9"],"map_symbols":[],"examples":[4,7],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"12.9","column":"G","name_en":"Lower part","name_zh":"下部","description_zh":"地物跨越两条以上等高线，旗位靠近下部。","page":15,"aliases":["11.10"],"map_symbols":[],"examples":[5,15],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"12.10","column":"G","name_en":"Top","name_zh":"顶部 / 上层","description_zh":"地物最高点且非默认位置；也用于两层结构的上层。","page":15,"aliases":["11.11"],"map_symbols":[],"examples":[32],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"12.11","column":"G","name_en":"Foot (no direction)","name_zh":"脚（不带方向）","description_zh":"坡脚与周围地面的交界，且非默认位置。","page":15,"aliases":["11.12"],"map_symbols":[],"examples":[10],"directionality":{"allowed_suffixes":[],"note":"不带方向；需要方向时使用 12.12。"}},
-    {"code":"12.12","column":"G","name_en":"Directional foot","name_zh":"某方向脚","description_zh":"地物较大、存在多个可能脚位时，用方向标明脚位。","page":15,"aliases":["11.14"],"map_symbols":[],"examples":[22,30],"directionality":{"allowed_suffixes":["N","NE","E","SE","S","SW","W","NW"],"note":"方向后缀附在 12.12 后，例如 12.12N。"}},
-    {"code":"12.13","column":"G","name_en":"Beneath","name_zh":"下方 / 下层","description_zh":"点标位于地物之下；也用于两层结构的下层。","page":15,"aliases":["11.13"],"map_symbols":[],"examples":[99],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"12.14","column":"G","name_en":"Between","name_zh":"之间","description_zh":"点标位于两个地物之间；两个地物必须分别写在 D、E 两栏，可同类也可异类。","page":16,"aliases":["11.15"],"map_symbols":[],"examples":[20,33,38,62],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"13.1","column":"H","name_en":"First Aid post","name_zh":"急救点","description_zh":"设有急救服务的控制点。","page":16,"aliases":["12.1"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"13.2","column":"H","name_en":"Refreshment point","name_zh":"补水点","description_zh":"设有饮品补给的控制点。","page":16,"aliases":["12.2"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-    {"code":"13.3","column":"H","name_en":"Manned control","name_zh":"有人值守点","description_zh":"有人值守的控制点。","page":16,"aliases":["12.3"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"不使用方向后缀。"}},
-
-    {"code":"14.1","column":"SPECIAL","name_en":"Distance to start triangle from timed start","name_zh":"计时起点到起跑三角的距离","description_zh":"当计时起点与起跑三角相距较远时，单列一行给出距离。","page":16,"aliases":["13.6"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"跨栏居中说明行。"}},
-    {"code":"15.1","column":"SPECIAL","name_en":"Follow taped route away from control","name_zh":"离点后沿彩带路线","description_zh":"离开控制点后沿指定距离彩带路线行进，距离按赛事填写。","page":16,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"特殊说明行。"}},
-    {"code":"15.2","column":"SPECIAL","name_en":"Follow taped route between controls","name_zh":"两点间沿彩带路线","description_zh":"控制点之间沿指定距离彩带路线行进，距离按赛事填写。","page":17,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"特殊说明行。"}},
-    {"code":"15.3","column":"SPECIAL","name_en":"Mandatory crossing point(s)","name_zh":"强制穿越点","description_zh":"必须经过指定穿越点。","page":17,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"特殊说明行。"}},
-    {"code":"15.4","column":"SPECIAL","name_en":"Mandatory passage through out of bounds area","name_zh":"强制穿过禁入区通道","description_zh":"必须经指定通道穿过禁入区。","page":17,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"特殊说明行。"}},
-    {"code":"15.5","column":"SPECIAL","name_en":"Follow taped route to map exchange","name_zh":"沿彩带路线到换图点","description_zh":"从控制点沿彩带路线到换图点，距离按赛事填写。","page":17,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"特殊说明行。"}},
-    {"code":"15.6","column":"SPECIAL","name_en":"Map flip","name_zh":"翻地图","description_zh":"要求运动员翻到地图另一面；2024 新增。","page":17,"aliases":[],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"特殊说明行，2024 新增。"}},
-    {"code":"16.1","column":"SPECIAL","name_en":"Finish with taped route","name_zh":"末点至终点：沿彩带","description_zh":"最后一点到终点有指定距离并沿彩带，距离按赛事填写。","page":17,"aliases":["14.1"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"终点说明行。"}},
-    {"code":"16.2","column":"SPECIAL","name_en":"Finish: navigate to finish funnel then tapes","name_zh":"末点至终点：先自由导航再沿彩带","description_zh":"最后一点到终点先自由导航至终点通道，再沿彩带。","page":17,"aliases":["14.2"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"终点说明行。"}},
-    {"code":"16.3","column":"SPECIAL","name_en":"Finish: navigate to finish, no tapes","name_zh":"末点至终点：自由导航无彩带","description_zh":"最后一点到终点自由导航，无彩带。","page":17,"aliases":["14.3"],"map_symbols":[],"examples":[],"directionality":{"allowed_suffixes":[],"note":"终点说明行。"}}
+    {
+      "code": "0.1",
+      "column": "C",
+      "name_en": "Northern",
+      "name_zh": "较北 / 最北",
+      "description_zh": "两个相似地物中较北的一个，或多个相似地物中最北的一个。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        9
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向箭头可按实际方位旋转。"
+      }
+    },
+    {
+      "code": "0.2",
+      "column": "C",
+      "name_en": "South Eastern",
+      "name_zh": "较东南 / 最东南",
+      "description_zh": "两个相似地物中较东南的一个，或多个相似地物中最东南的一个。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        37
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向箭头可按实际方位旋转。"
+      }
+    },
+    {
+      "code": "0.3",
+      "column": "C",
+      "name_en": "Upper",
+      "name_zh": "上层 / 上方同类",
+      "description_zh": "控制地物直接位于另一个相似地物上方。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        31
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "0.4",
+      "column": "C",
+      "name_en": "Lower",
+      "name_zh": "下层 / 下方同类",
+      "description_zh": "控制地物直接位于另一个相似地物下方。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "0.5",
+      "column": "C",
+      "name_en": "Middle",
+      "name_zh": "中间同类",
+      "description_zh": "控制地物是多个相似地物中居中的那个。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        26
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.1",
+      "column": "D",
+      "name_en": "Terrace",
+      "name_zh": "台地 / 阶地",
+      "description_zh": "坡地上的一段近水平地面。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [
+        "101",
+        "102",
+        "103"
+      ],
+      "examples": [
+        1
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.2",
+      "column": "D",
+      "name_en": "Spur",
+      "name_zh": "山嘴",
+      "description_zh": "从周围地面隆起伸出的等高线鼻部。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [
+        "101",
+        "102",
+        "103"
+      ],
+      "examples": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.3",
+      "column": "D",
+      "name_en": "Re-entrant",
+      "name_zh": "冲沟 / 凹谷",
+      "description_zh": "等高线内凹形成的谷地，山嘴的反面。",
+      "page": 6,
+      "aliases": [],
+      "map_symbols": [
+        "101",
+        "102",
+        "103"
+      ],
+      "examples": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.4",
+      "column": "D",
+      "name_en": "Earth bank",
+      "name_zh": "土坎",
+      "description_zh": "与周围环境明显可辨的地面高度突变。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "104"
+      ],
+      "examples": [
+        10
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.5",
+      "column": "D",
+      "name_en": "Quarry",
+      "name_zh": "采石场 / 砂石坑",
+      "description_zh": "平地或坡地上的砂石、砾石或石材开采痕迹。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "104"
+      ],
+      "examples": [
+        11,
+        12,
+        13
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.6",
+      "column": "D",
+      "name_en": "Earth wall",
+      "name_zh": "土墙",
+      "description_zh": "高出周围地面的狭窄土墙，常为人工形成，可能局部石砌。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "105",
+        "106"
+      ],
+      "examples": [
+        14
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.7",
+      "column": "D",
+      "name_en": "Erosion gully",
+      "name_zh": "侵蚀沟",
+      "description_zh": "通常干涸的侵蚀沟。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "107"
+      ],
+      "examples": [
+        15
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.8",
+      "column": "D",
+      "name_en": "Small erosion gully",
+      "name_zh": "小侵蚀沟",
+      "description_zh": "通常干涸的小型侵蚀沟。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "108"
+      ],
+      "examples": [
+        16
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.9",
+      "column": "D",
+      "name_en": "Hill",
+      "name_zh": "山丘",
+      "description_zh": "以等高线表示的高点。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "101",
+        "102",
+        "103"
+      ],
+      "examples": [
+        17,
+        18,
+        19
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.10",
+      "column": "D",
+      "name_en": "Knoll",
+      "name_zh": "小丘 / 土包",
+      "description_zh": "明显的小型隆起。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "109",
+        "110"
+      ],
+      "examples": [
+        20,
+        21,
+        22
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.11",
+      "column": "D",
+      "name_en": "Saddle",
+      "name_zh": "鞍部",
+      "description_zh": "两个高点之间的低点。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "101",
+        "102",
+        "103"
+      ],
+      "examples": [
+        23
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.12",
+      "column": "D",
+      "name_en": "Depression",
+      "name_zh": "洼地",
+      "description_zh": "四周地面升高的低地，以等高线表示。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "101",
+        "102",
+        "103"
+      ],
+      "examples": [
+        24,
+        25
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.13",
+      "column": "D",
+      "name_en": "Small depression",
+      "name_zh": "小洼地",
+      "description_zh": "小型浅自然洼地，四周地面升高。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "111"
+      ],
+      "examples": [
+        26
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.14",
+      "column": "D",
+      "name_en": "Pit",
+      "name_zh": "坑",
+      "description_zh": "陡壁明显的坑或穴，通常人工形成；与 8.6 合用表示岩石坑。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "112",
+        "203"
+      ],
+      "examples": [
+        27
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.15",
+      "column": "D",
+      "name_en": "Broken ground",
+      "name_zh": "破碎地",
+      "description_zh": "细碎、过多而无法逐一表示的扰动地面。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "113",
+        "114"
+      ],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "1.16",
+      "column": "D",
+      "name_en": "Ant hill (termite mound)",
+      "name_zh": "蚁丘 / 白蚁丘",
+      "description_zh": "蚂蚁或白蚁筑成的土丘。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "115"
+      ],
+      "examples": [
+        28
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "2.1",
+      "column": "D",
+      "name_en": "Cliff, Crag",
+      "name_zh": "悬崖 / 岩壁",
+      "description_zh": "悬崖或岩壁，可通过或不可通过均可。",
+      "page": 7,
+      "aliases": [],
+      "map_symbols": [
+        "201",
+        "202"
+      ],
+      "examples": [
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏；悬崖默认旗位为崖脚中心。"
+      }
+    },
+    {
+      "code": "2.2",
+      "column": "D",
+      "name_en": "Rock Pillar",
+      "name_zh": "石柱",
+      "description_zh": "高而自然的岩石突起。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "206"
+      ],
+      "examples": [
+        34
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "2.3",
+      "column": "D",
+      "name_en": "Cave",
+      "name_zh": "洞穴",
+      "description_zh": "岩壁或山坡上的洞口，可能通向地下洞道。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "203"
+      ],
+      "examples": [
+        35
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "2.4",
+      "column": "D",
+      "name_en": "Boulder",
+      "name_zh": "巨石 / 孤石",
+      "description_zh": "显著独立岩块或石块。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "204",
+        "205"
+      ],
+      "examples": [
+        36,
+        37,
+        38,
+        39
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "2.5",
+      "column": "D",
+      "name_en": "Boulder field",
+      "name_zh": "石海 / 巨石地",
+      "description_zh": "巨石多到无法逐一表示的区域。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "208",
+        "209"
+      ],
+      "examples": [
+        40
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "2.6",
+      "column": "D",
+      "name_en": "Boulder cluster",
+      "name_zh": "石群",
+      "description_zh": "小而明显的巨石群，密集到无法逐一表示。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "207"
+      ],
+      "examples": [
+        41
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "2.7",
+      "column": "D",
+      "name_en": "Stony ground",
+      "name_zh": "碎石地",
+      "description_zh": "布满小石块或岩石的区域。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "210",
+        "211",
+        "212"
+      ],
+      "examples": [
+        42
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "2.8",
+      "column": "D",
+      "name_en": "Bare rock",
+      "name_zh": "裸岩",
+      "description_zh": "无土壤或植被覆盖、可跑的岩面区域。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "214"
+      ],
+      "examples": [
+        43,
+        44
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "2.9",
+      "column": "D",
+      "name_en": "Narrow passage",
+      "name_zh": "窄通道 / 窄缝",
+      "description_zh": "两处相对悬崖或岩壁之间的缺口。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "201",
+        "202"
+      ],
+      "examples": [
+        45
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "2.10",
+      "column": "D",
+      "name_en": "Trench",
+      "name_zh": "沟槽 / 壕沟",
+      "description_zh": "岩石或人工沟槽。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "215"
+      ],
+      "examples": [
+        108
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "3.1",
+      "column": "D",
+      "name_en": "Lake",
+      "name_zh": "湖",
+      "description_zh": "通常不可穿越的大面积水域。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "301"
+      ],
+      "examples": [
+        46
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.2",
+      "column": "D",
+      "name_en": "Pond",
+      "name_zh": "池塘",
+      "description_zh": "小面积水域，可能较浅或季节性存在。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "301",
+        "302"
+      ],
+      "examples": [
+        47
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.3",
+      "column": "D",
+      "name_en": "Waterhole",
+      "name_zh": "水坑",
+      "description_zh": "积水坑或积水洼地。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "303"
+      ],
+      "examples": [
+        48
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.4",
+      "column": "D",
+      "name_en": "River, Stream, Watercourse",
+      "name_zh": "河流 / 溪流 / 水道",
+      "description_zh": "自然或人工水道，可能流水或静水。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "301",
+        "304",
+        "305"
+      ],
+      "examples": [
+        49,
+        50,
+        51
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.5",
+      "column": "D",
+      "name_en": "Minor water channel, Ditch",
+      "name_zh": "小水沟 / 水渠",
+      "description_zh": "可能间歇有水的小型自然或人工水道；不是沼泽。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "306"
+      ],
+      "examples": [
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.6",
+      "column": "D",
+      "name_en": "Narrow marsh",
+      "name_zh": "窄沼泽",
+      "description_zh": "窄到无法用普通沼泽符号表示的沼泽或细流。",
+      "page": 8,
+      "aliases": [],
+      "map_symbols": [
+        "309"
+      ],
+      "examples": [
+        57
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.7",
+      "column": "D",
+      "name_en": "Marsh",
+      "name_zh": "沼泽",
+      "description_zh": "有沼泽植被的常年潮湿区域。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "307",
+        "308",
+        "310"
+      ],
+      "examples": [
+        58,
+        59,
+        60,
+        61,
+        62
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.8",
+      "column": "D",
+      "name_en": "Firm ground in marsh",
+      "name_zh": "沼泽中硬地",
+      "description_zh": "沼泽内部或两片沼泽之间的非沼泽硬地。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "307",
+        "308",
+        "310"
+      ],
+      "examples": [
+        63
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.9",
+      "column": "D",
+      "name_en": "Well",
+      "name_zh": "井",
+      "description_zh": "可见的水井或封闭泉井，常有人工围护。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "311"
+      ],
+      "examples": [
+        64
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.10",
+      "column": "D",
+      "name_en": "Spring",
+      "name_zh": "泉",
+      "description_zh": "有明显出水口的水源。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "312"
+      ],
+      "examples": [
+        65
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "3.11",
+      "column": "D",
+      "name_en": "Water tank, Water trough",
+      "name_zh": "水箱 / 水槽",
+      "description_zh": "人工蓄水容器或饮水槽；不是水坑。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "311"
+      ],
+      "examples": [
+        66
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.1",
+      "column": "D",
+      "name_en": "Open land",
+      "name_zh": "开阔地",
+      "description_zh": "无树木区域，包括草地、草甸、农田、灌丛荒地；与 8.8 合用表示沙地。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "213",
+        "401",
+        "403",
+        "412",
+        "413",
+        "414"
+      ],
+      "examples": [
+        67,
+        68
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.2",
+      "column": "D",
+      "name_en": "Semi-open land",
+      "name_zh": "半开阔地",
+      "description_zh": "有零星树木或灌木的开阔地。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "402",
+        "404"
+      ],
+      "examples": [
+        69
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.3",
+      "column": "D",
+      "name_en": "Forest corner",
+      "name_zh": "林角",
+      "description_zh": "林地伸入开阔地的角或尖端。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "405",
+        "406",
+        "408",
+        "410"
+      ],
+      "examples": [
+        70
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.4",
+      "column": "D",
+      "name_en": "Clearing",
+      "name_zh": "林中空地",
+      "description_zh": "林地内的小块无林区域。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "401",
+        "403"
+      ],
+      "examples": [
+        71
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.5",
+      "column": "D",
+      "name_en": "Thicket",
+      "name_zh": "密灌丛 / 灌木丛",
+      "description_zh": "密集树木或灌木区域。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "406",
+        "408",
+        "410",
+        "411",
+        "418"
+      ],
+      "examples": [
+        72
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.6",
+      "column": "D",
+      "name_en": "Linear thicket",
+      "name_zh": "线状密灌丛 / 绿篱",
+      "description_zh": "线状密林或灌木带。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "410",
+        "411"
+      ],
+      "examples": [
+        73
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.7",
+      "column": "D",
+      "name_en": "Vegetation boundary",
+      "name_zh": "植被边界",
+      "description_zh": "不同植被类型之间的边界。",
+      "page": 9,
+      "aliases": [],
+      "map_symbols": [
+        "415",
+        "416"
+      ],
+      "examples": [
+        74
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.8",
+      "column": "D",
+      "name_en": "Copse",
+      "name_zh": "小树林 / 林斑",
+      "description_zh": "被较密森林包围、可跑性较好的小片树林；2024 扩展了含义。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "405",
+        "406",
+        "408",
+        "410"
+      ],
+      "examples": [
+        75
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "4.9",
+      "column": "D",
+      "name_en": "Prominent tree",
+      "name_zh": "显著树 / 独立树",
+      "description_zh": "显著单独树或可辨识树群；可用 E 栏 8.9/8.10 区分针叶/阔叶。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "417",
+        "418"
+      ],
+      "examples": [
+        76
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "默认旗位在树中心；原文无树侧示例，若使用方位应按 G=12.1 规则推导并标注。"
+      }
+    },
+    {
+      "code": "4.10",
+      "column": "D",
+      "name_en": "Prominent vegetation feature",
+      "name_zh": "显著植被特征",
+      "description_zh": "显著的树根盘、树桩等植被特征。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "419"
+      ],
+      "examples": [
+        77
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.1",
+      "column": "D",
+      "name_en": "Road",
+      "name_zh": "道路",
+      "description_zh": "可通车的道路。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "502",
+        "503"
+      ],
+      "examples": [
+        78
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.2",
+      "column": "D",
+      "name_en": "Track, Path",
+      "name_zh": "小径 / 步道",
+      "description_zh": "步行小径或机耕路。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "504",
+        "505",
+        "506",
+        "507"
+      ],
+      "examples": [
+        79,
+        81,
+        82,
+        83,
+        84
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.3",
+      "column": "D",
+      "name_en": "Ride",
+      "name_zh": "林间通道 / 骑道",
+      "description_zh": "林地中宽敞的通道或骑道。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "508",
+        "401",
+        "403",
+        "416"
+      ],
+      "examples": [
+        87
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.4",
+      "column": "D",
+      "name_en": "Bridge",
+      "name_zh": "桥",
+      "description_zh": "跨越水体、沟渠或其他线路的桥。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "512"
+      ],
+      "examples": [
+        88
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.5",
+      "column": "D",
+      "name_en": "Power line",
+      "name_zh": "电力线 / 电话线",
+      "description_zh": "架空线或缆线。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "510",
+        "511"
+      ],
+      "examples": [
+        89
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.6",
+      "column": "D",
+      "name_en": "Pylon",
+      "name_zh": "电力 / 缆车支架",
+      "description_zh": "电力线或缆车线的支架。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "510",
+        "511",
+        "524"
+      ],
+      "examples": [
+        89
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.7",
+      "column": "D",
+      "name_en": "Tunnel",
+      "name_zh": "隧道",
+      "description_zh": "穿越障碍的地下或山体通道。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "512"
+      ],
+      "examples": [
+        90
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.8",
+      "column": "D",
+      "name_en": "Wall",
+      "name_zh": "墙",
+      "description_zh": "石墙或砖墙。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "513",
+        "514",
+        "515"
+      ],
+      "examples": [
+        91,
+        92
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.9",
+      "column": "D",
+      "name_en": "Fence",
+      "name_zh": "栅栏",
+      "description_zh": "围栏或栅栏。",
+      "page": 10,
+      "aliases": [],
+      "map_symbols": [
+        "516",
+        "517",
+        "518"
+      ],
+      "examples": [
+        95
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.10",
+      "column": "D",
+      "name_en": "Crossing point",
+      "name_zh": "穿越点 / 过墙口",
+      "description_zh": "障碍上的指定穿越点。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "519"
+      ],
+      "examples": [
+        96
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.11",
+      "column": "D",
+      "name_en": "Building",
+      "name_zh": "建筑",
+      "description_zh": "建筑物；2024 扩展为也包括支撑屋顶的柱。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "521",
+        "522.1"
+      ],
+      "examples": [
+        97
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏；建筑边可当作线性地物。"
+      }
+    },
+    {
+      "code": "5.12",
+      "column": "D",
+      "name_en": "Paved area",
+      "name_zh": "铺装区",
+      "description_zh": "人工铺装地面。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "501"
+      ],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.13",
+      "column": "D",
+      "name_en": "Ruin",
+      "name_zh": "废墟",
+      "description_zh": "倒塌或部分残存的建筑遗存。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "523"
+      ],
+      "examples": [
+        98
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.14",
+      "column": "D",
+      "name_en": "Prominent man-made line feature",
+      "name_zh": "显著人造线状地物",
+      "description_zh": "管线、雪车/骨架雪橇轨道等显著人造线状特征。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "528",
+        "529"
+      ],
+      "examples": [
+        99
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.15",
+      "column": "D",
+      "name_en": "Tower, Pylon",
+      "name_zh": "塔 / 塔架",
+      "description_zh": "显著的塔或塔架。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "524",
+        "525"
+      ],
+      "examples": [
+        100
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.16",
+      "column": "D",
+      "name_en": "Shooting platform",
+      "name_zh": "射击平台",
+      "description_zh": "射击用平台。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "525"
+      ],
+      "examples": [
+        101
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.17",
+      "column": "D",
+      "name_en": "Boundary stone, Cairn",
+      "name_zh": "界石 / 石堆",
+      "description_zh": "界石或人工堆石标志。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "526"
+      ],
+      "examples": [
+        102
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.18",
+      "column": "D",
+      "name_en": "Fodder rack",
+      "name_zh": "草料架",
+      "description_zh": "用于投放饲料的架子。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "527"
+      ],
+      "examples": [
+        103
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.19",
+      "column": "D",
+      "name_en": "Charcoal burning ground / Platform",
+      "name_zh": "烧炭地 / 平台",
+      "description_zh": "烧炭地或平台类显著人工地物。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "530",
+        "115"
+      ],
+      "examples": [
+        105
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.20",
+      "column": "D",
+      "name_en": "Monument or Statue",
+      "name_zh": "纪念碑 / 雕像",
+      "description_zh": "纪念碑、雕像或类似标志物。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "530",
+        "531"
+      ],
+      "examples": [
+        104
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.21",
+      "column": "D",
+      "name_en": "Canopy",
+      "name_zh": "雨棚 / 穿楼通道",
+      "description_zh": "有顶棚的通道或建筑架空穿廊。",
+      "page": 11,
+      "aliases": [
+        "5.23"
+      ],
+      "map_symbols": [
+        "522"
+      ],
+      "examples": [
+        106
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "5.22",
+      "column": "D",
+      "name_en": "Stairway",
+      "name_zh": "阶梯",
+      "description_zh": "阶梯或楼梯通道。",
+      "page": 11,
+      "aliases": [
+        "5.24"
+      ],
+      "map_symbols": [
+        "532"
+      ],
+      "examples": [
+        107
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏；可用 12.10 Top / 12.11 Foot 表示上下。"
+      }
+    },
+    {
+      "code": "5.23",
+      "column": "D",
+      "name_en": "Out of Bounds area",
+      "name_zh": "禁入区",
+      "description_zh": "禁止进入的区域；不要与 713 补水符号混淆。",
+      "page": 11,
+      "aliases": [
+        "5.25"
+      ],
+      "map_symbols": [
+        "520"
+      ],
+      "examples": [
+        109
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "通常不使用方位后缀。"
+      }
+    },
+    {
+      "code": "5.24",
+      "column": "D",
+      "name_en": "Railway",
+      "name_zh": "铁路 / 有轨电车轨道",
+      "description_zh": "铁路或有轨电车轨道；2024 新增。",
+      "page": 11,
+      "aliases": [],
+      "map_symbols": [
+        "509"
+      ],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "方位写在 G 栏。"
+      }
+    },
+    {
+      "code": "6.1",
+      "column": "D",
+      "name_en": "Prominent feature / Special item",
+      "name_zh": "显著特殊地物 1",
+      "description_zh": "地图上有显著位置但需赛前解释含义的特殊地物。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [
+        "115",
+        "313",
+        "419",
+        "531"
+      ],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "使用前必须在赛前信息中解释。"
+      }
+    },
+    {
+      "code": "6.2",
+      "column": "D",
+      "name_en": "Prominent feature / Special item",
+      "name_zh": "显著特殊地物 2",
+      "description_zh": "第二组特殊地物，使用前必须在赛前信息中解释含义。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [
+        "530"
+      ],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "使用前必须在赛前信息中解释。"
+      }
+    },
+    {
+      "code": "7.n",
+      "column": "D",
+      "name_en": "Country Specific feature",
+      "name_zh": "地方性符号",
+      "description_zh": "不推荐的地方性符号；国际赛事使用必须在赛前信息中解释。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "使用前必须在赛前信息中解释。"
+      }
+    },
+    {
+      "code": "8.1",
+      "column": "E",
+      "name_en": "Low",
+      "name_zh": "低矮 / 平坦",
+      "description_zh": "地物特别低或平，但地图上未表示。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.2",
+      "column": "E",
+      "name_en": "Shallow",
+      "name_zh": "浅",
+      "description_zh": "地物特别浅，但地图上未表示。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.3",
+      "column": "E",
+      "name_en": "Deep",
+      "name_zh": "深",
+      "description_zh": "地物特别深，但地图上未表示。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        27
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.4",
+      "column": "E",
+      "name_en": "Overgrown",
+      "name_zh": "植被覆盖 / 荒芜",
+      "description_zh": "地物部分被地图上未表示的下木或灌木覆盖。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.5",
+      "column": "E",
+      "name_en": "Open",
+      "name_zh": "较开阔",
+      "description_zh": "地物所在区域树木覆盖少于周边，但地图上未表示。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.6",
+      "column": "E",
+      "name_en": "Rocky, Stony",
+      "name_zh": "岩石 / 碎石质",
+      "description_zh": "地物位于地图上未表示的岩石或碎石地；与 1.14 合用表示岩石坑。",
+      "page": 12,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.7",
+      "column": "E",
+      "name_en": "Marshy",
+      "name_zh": "沼泽化",
+      "description_zh": "地物位于地图上未表示的沼泽地面。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.8",
+      "column": "E",
+      "name_en": "Sandy",
+      "name_zh": "沙质",
+      "description_zh": "地物位于地图上未表示的沙地；与 4.1 合用表示沙地。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        68
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.9",
+      "column": "E",
+      "name_en": "Needle leaved",
+      "name_zh": "针叶",
+      "description_zh": "与地物相关的树为针叶树。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.10",
+      "column": "E",
+      "name_en": "Broad leaved",
+      "name_zh": "阔叶",
+      "description_zh": "与地物相关的树为阔叶树。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        76
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "8.11",
+      "column": "E",
+      "name_en": "Ruined",
+      "name_zh": "损毁 / 倒塌",
+      "description_zh": "地物已倒塌到地面高度。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        92
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "9.1",
+      "column": "F",
+      "name_en": "Height or Depth",
+      "name_zh": "高度或深度",
+      "description_zh": "给出地物的高度或深度，单位米。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        21,
+        22,
+        27,
+        29,
+        30,
+        31,
+        32,
+        36,
+        37,
+        39
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "9.2",
+      "column": "F",
+      "name_en": "Size",
+      "name_zh": "水平尺寸",
+      "description_zh": "给出地物的水平尺寸，单位米。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        11,
+        61
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "9.3",
+      "column": "F",
+      "name_en": "Height on slope",
+      "name_zh": "坡上高度",
+      "description_zh": "给出地物在坡面上的高度，单位米。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "9.4",
+      "column": "F",
+      "name_en": "Heights of two features",
+      "name_zh": "两个地物各自高度",
+      "description_zh": "点标位于两个地物之间时，给出两者各自高度。",
+      "page": 13,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        38
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "10.1",
+      "column": "F",
+      "name_en": "Crossing",
+      "name_zh": "交叉",
+      "description_zh": "两条线状地物相交处；D、E 两栏必须分别写两个地物。",
+      "page": "13-14",
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        56,
+        80,
+        84,
+        85,
+        86,
+        93,
+        94
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "10.2",
+      "column": "F",
+      "name_en": "Junction",
+      "name_zh": "相接 / 岔口",
+      "description_zh": "两条线状地物相接处，或线状地物与面状地物边缘相接处；D、E 两栏必须分别写两个地物。",
+      "page": "13-14",
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [
+        51,
+        55,
+        79,
+        83
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "11.1",
+      "column": "F",
+      "name_en": "Bend",
+      "name_zh": "弯曲",
+      "description_zh": "线状地物平滑转向处。",
+      "page": 14,
+      "aliases": [
+        "11.7"
+      ],
+      "map_symbols": [],
+      "examples": [
+        49,
+        53,
+        81,
+        87
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "12.1",
+      "column": "G",
+      "name_en": "Side",
+      "name_zh": "某侧",
+      "description_zh": "地物高出地面且旗子在侧面；常带方向后缀。",
+      "page": 14,
+      "aliases": [
+        "11.1"
+      ],
+      "map_symbols": [],
+      "examples": [
+        19,
+        28,
+        36,
+        37,
+        39,
+        41,
+        64,
+        66,
+        72
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.1 后，例如 12.1W。"
+      }
+    },
+    {
+      "code": "12.2",
+      "column": "G",
+      "name_en": "Edge",
+      "name_zh": "边缘",
+      "description_zh": "地物向下凹至地面的边缘，或大面积地物的边界；可带方向后缀。",
+      "page": 14,
+      "aliases": [
+        "11.2"
+      ],
+      "map_symbols": [],
+      "examples": [
+        12,
+        26,
+        27,
+        40,
+        42,
+        47,
+        48,
+        60,
+        65,
+        69
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.2 后，例如 12.2SE。"
+      }
+    },
+    {
+      "code": "12.3",
+      "column": "G",
+      "name_en": "Part",
+      "name_zh": "某部分",
+      "description_zh": "大面积地物内部，但不在中心或边缘；可带方向后缀。",
+      "page": 14,
+      "aliases": [
+        "11.3"
+      ],
+      "map_symbols": [],
+      "examples": [
+        2,
+        13,
+        18,
+        25,
+        44,
+        58,
+        63
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.3 后。"
+      }
+    },
+    {
+      "code": "12.4",
+      "column": "G",
+      "name_en": "Corner (inside)",
+      "name_zh": "内角",
+      "description_zh": "地物边或线性地物转角 45°–135°，旗位在内侧；符号方向指向角的方向。",
+      "page": 15,
+      "aliases": [
+        "11.4"
+      ],
+      "map_symbols": [],
+      "examples": [
+        67,
+        91
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.4 后，例如 12.4E。"
+      }
+    },
+    {
+      "code": "12.5",
+      "column": "G",
+      "name_en": "Corner (outside)",
+      "name_zh": "外角",
+      "description_zh": "地物边或线性地物转角 45°–135°，旗位在外侧。",
+      "page": 15,
+      "aliases": [
+        "11.5"
+      ],
+      "map_symbols": [],
+      "examples": [
+        95,
+        109
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.5 后，例如 12.5SE。"
+      }
+    },
+    {
+      "code": "12.6",
+      "column": "G",
+      "name_en": "Tip",
+      "name_zh": "尖端",
+      "description_zh": "地物边界转角小于 45° 的尖端。",
+      "page": 15,
+      "aliases": [
+        "11.6"
+      ],
+      "map_symbols": [],
+      "examples": [
+        46,
+        59,
+        70,
+        75
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.6 后。"
+      }
+    },
+    {
+      "code": "12.7",
+      "column": "G",
+      "name_en": "End",
+      "name_zh": "端头 / 起点",
+      "description_zh": "线性地物开始或结束的位置。",
+      "page": 15,
+      "aliases": [
+        "11.7",
+        "11.8"
+      ],
+      "map_symbols": [],
+      "examples": [
+        14,
+        16,
+        52,
+        57,
+        78,
+        88,
+        90,
+        92
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.7 后。"
+      }
+    },
+    {
+      "code": "12.8",
+      "column": "G",
+      "name_en": "Upper part",
+      "name_zh": "上部",
+      "description_zh": "地物跨越两条以上等高线，旗位靠近上部。",
+      "page": 15,
+      "aliases": [
+        "11.9"
+      ],
+      "map_symbols": [],
+      "examples": [
+        4,
+        7
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "12.9",
+      "column": "G",
+      "name_en": "Lower part",
+      "name_zh": "下部",
+      "description_zh": "地物跨越两条以上等高线，旗位靠近下部。",
+      "page": 15,
+      "aliases": [
+        "11.10"
+      ],
+      "map_symbols": [],
+      "examples": [
+        5,
+        15
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "12.10",
+      "column": "G",
+      "name_en": "Top",
+      "name_zh": "顶部 / 上层",
+      "description_zh": "地物最高点且非默认位置；也用于两层结构的上层。",
+      "page": 15,
+      "aliases": [
+        "11.11"
+      ],
+      "map_symbols": [],
+      "examples": [
+        32
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "12.11",
+      "column": "G",
+      "name_en": "Foot (no direction)",
+      "name_zh": "脚（不带方向）",
+      "description_zh": "坡脚与周围地面的交界，且非默认位置。",
+      "page": 15,
+      "aliases": [
+        "11.12"
+      ],
+      "map_symbols": [],
+      "examples": [
+        10
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不带方向；需要方向时使用 12.12。"
+      }
+    },
+    {
+      "code": "12.12",
+      "column": "G",
+      "name_en": "Directional foot",
+      "name_zh": "某方向脚",
+      "description_zh": "地物较大、存在多个可能脚位时，用方向标明脚位。",
+      "page": 15,
+      "aliases": [
+        "11.14"
+      ],
+      "map_symbols": [],
+      "examples": [
+        22,
+        30
+      ],
+      "directionality": {
+        "allowed_suffixes": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "note": "方向后缀附在 12.12 后，例如 12.12N。"
+      }
+    },
+    {
+      "code": "12.13",
+      "column": "G",
+      "name_en": "Beneath",
+      "name_zh": "下方 / 下层",
+      "description_zh": "点标位于地物之下；也用于两层结构的下层。",
+      "page": 15,
+      "aliases": [
+        "11.13"
+      ],
+      "map_symbols": [],
+      "examples": [
+        99
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "12.14",
+      "column": "G",
+      "name_en": "Between",
+      "name_zh": "之间",
+      "description_zh": "点标位于两个地物之间；两个地物必须分别写在 D、E 两栏，可同类也可异类。",
+      "page": 16,
+      "aliases": [
+        "11.15"
+      ],
+      "map_symbols": [],
+      "examples": [
+        20,
+        33,
+        38,
+        62
+      ],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "13.1",
+      "column": "H",
+      "name_en": "First Aid post",
+      "name_zh": "急救点",
+      "description_zh": "设有急救服务的控制点。",
+      "page": 16,
+      "aliases": [
+        "12.1"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "13.2",
+      "column": "H",
+      "name_en": "Refreshment point",
+      "name_zh": "补水点",
+      "description_zh": "设有饮品补给的控制点。",
+      "page": 16,
+      "aliases": [
+        "12.2"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "13.3",
+      "column": "H",
+      "name_en": "Manned control",
+      "name_zh": "有人值守点",
+      "description_zh": "有人值守的控制点。",
+      "page": 16,
+      "aliases": [
+        "12.3"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "不使用方向后缀。"
+      }
+    },
+    {
+      "code": "14.1",
+      "column": "SPECIAL",
+      "name_en": "Distance to start triangle from timed start",
+      "name_zh": "计时起点到起跑三角的距离",
+      "description_zh": "当计时起点与起跑三角相距较远时，单列一行给出距离。",
+      "page": 16,
+      "aliases": [
+        "13.6"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "跨栏居中说明行。"
+      }
+    },
+    {
+      "code": "15.1",
+      "column": "SPECIAL",
+      "name_en": "Follow taped route away from control",
+      "name_zh": "离点后沿彩带路线",
+      "description_zh": "离开控制点后沿指定距离彩带路线行进，距离按赛事填写。",
+      "page": 16,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "特殊说明行。"
+      }
+    },
+    {
+      "code": "15.2",
+      "column": "SPECIAL",
+      "name_en": "Follow taped route between controls",
+      "name_zh": "两点间沿彩带路线",
+      "description_zh": "控制点之间沿指定距离彩带路线行进，距离按赛事填写。",
+      "page": 17,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "特殊说明行。"
+      }
+    },
+    {
+      "code": "15.3",
+      "column": "SPECIAL",
+      "name_en": "Mandatory crossing point(s)",
+      "name_zh": "强制穿越点",
+      "description_zh": "必须经过指定穿越点。",
+      "page": 17,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "特殊说明行。"
+      }
+    },
+    {
+      "code": "15.4",
+      "column": "SPECIAL",
+      "name_en": "Mandatory passage through out of bounds area",
+      "name_zh": "强制穿过禁入区通道",
+      "description_zh": "必须经指定通道穿过禁入区。",
+      "page": 17,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "特殊说明行。"
+      }
+    },
+    {
+      "code": "15.5",
+      "column": "SPECIAL",
+      "name_en": "Follow taped route to map exchange",
+      "name_zh": "沿彩带路线到换图点",
+      "description_zh": "从控制点沿彩带路线到换图点，距离按赛事填写。",
+      "page": 17,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "特殊说明行。"
+      }
+    },
+    {
+      "code": "15.6",
+      "column": "SPECIAL",
+      "name_en": "Map flip",
+      "name_zh": "翻地图",
+      "description_zh": "要求运动员翻到地图另一面；2024 新增。",
+      "page": 17,
+      "aliases": [],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "特殊说明行，2024 新增。"
+      }
+    },
+    {
+      "code": "16.1",
+      "column": "SPECIAL",
+      "name_en": "Finish with taped route",
+      "name_zh": "末点至终点：沿彩带",
+      "description_zh": "最后一点到终点有指定距离并沿彩带，距离按赛事填写。",
+      "page": 17,
+      "aliases": [
+        "14.1"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "终点说明行。"
+      }
+    },
+    {
+      "code": "16.2",
+      "column": "SPECIAL",
+      "name_en": "Finish: navigate to finish funnel then tapes",
+      "name_zh": "末点至终点：先自由导航再沿彩带",
+      "description_zh": "最后一点到终点先自由导航至终点通道，再沿彩带。",
+      "page": 17,
+      "aliases": [
+        "14.2"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "终点说明行。"
+      }
+    },
+    {
+      "code": "16.3",
+      "column": "SPECIAL",
+      "name_en": "Finish: navigate to finish, no tapes",
+      "name_zh": "末点至终点：自由导航无彩带",
+      "description_zh": "最后一点到终点自由导航，无彩带。",
+      "page": 17,
+      "aliases": [
+        "14.3"
+      ],
+      "map_symbols": [],
+      "examples": [],
+      "directionality": {
+        "allowed_suffixes": [],
+        "note": "终点说明行。"
+      }
+    }
   ]
 }

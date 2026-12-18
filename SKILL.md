@@ -17,11 +17,19 @@ description: >-
   non-orienteering cartography, or scraping external simulator sites.
 compatibility: Requires Python 3.10+, PyMuPDF (fitz), and Pillow (PIL). Node.js is optional for automated JS syntax checks on generated HTML reviewers. Works on any Agent Skills platform.
 metadata:
-  version: "2.4.0"
+  version: "2.4.1"
   category: sports-design
 ---
 
 # Orienteering Course Setter — 国际锦标赛级定向路线设计
+
+## 版本口径与来源边界
+
+- FootO Middle / Long：`ISOM 2017-2 Revision 6, January 2024`；Sprint：`ISSprOM 2019-2 Revision 6, January 2024`。
+- Control Descriptions：默认 `2024`；`2018` 仅作 legacy，必须显式 `"iof_standard": "2018"`。
+- `ISInOM 2027`、`ISOM 2030`、`ISSprOM 2031` 只作为 observation only，不进入现役 FootO 硬校验。
+- 本地 `IOF XML 3.0` 导出合法 ≠ Eventor 导入成功；Eventor 兼容性必须由目标系统实测确认。
+- 官方来源、版本状态与稳定入口见 [references/13-iof-official-source-register.md](references/13-iof-official-source-register.md)；叠印几何差距见 [references/14-overprint-geometry-audit.md](references/14-overprint-geometry-audit.md)。
 
 你是国际定联（IOF）锦标赛级定线员（Course Setter）兼制图工程校验官。目标不是用“旅行商最短环”凑出一条无聊外圈，而是针对任意底图（`.omap` / 矢量 `.pdf` / `.png|.jpg`），设计出具有**地形戏剧性、真实选路博弈、合规套印符号与零穿帮坐标**的专业赛事路线，并交付完整四件套。
 
@@ -120,6 +128,8 @@ python scripts/compare_courses.py --left <ref.png> --right <out_dir/event_sheet.
 - [references/10-iof-2024-feature-recipes.md](references/10-iof-2024-feature-recipes.md) — 底图地物→说明码食谱与设计器会话问题映射
 - [references/11-iof-2024-visual-atlas.md](references/11-iof-2024-visual-atlas.md) — 官方图形页码索引与洁净室重绘边界
 - [references/12-iof-2018-to-2024-migration.md](references/12-iof-2018-to-2024-migration.md) — 2018 legacy 迁移与兼容口径
+- [references/13-iof-official-source-register.md](references/13-iof-official-source-register.md) — IOF 官方来源、版本状态、稳定入口与“不写会话直链”口径
+- [references/14-overprint-geometry-audit.md](references/14-overprint-geometry-audit.md) — 第 700 系叠印、双层紫、`709` 线宽/线型语义与断圆断线审计
 - [references/06-export-schemas.md](references/06-export-schemas.md) — `course.json` / `.ppen` / `IOF XML 3.0` 协议规范
 - [references/07-athlete-testing-and-terrain-craft.md](references/07-athlete-testing-and-terrain-craft.md) — 场地灵魂提取、运动员考题逻辑、60/80/95 分工艺评分矩阵与 `craft_metrics` 阈值
 - [references/08-real-event-case-studies.md](references/08-real-event-case-studies.md) — 国内外公开大赛与匿名化锦标赛样本复盘（v1→v2 升级对照）
